@@ -418,14 +418,18 @@ def board_data(team: Team) -> dict:
     """What a department TV shows: steps waiting in the team, oldest first."""
     steps = (
         TicketStep.objects.filter(team=team, state=TicketStep.State.ACTIVE)
-        .select_related("ticket", "claimed_by")
+        .select_related("ticket__creator_team", "ticket__creator", "claimed_by")
         .order_by("activated_at")
     )
     rows = [
         {
             "ticket": step.ticket.public_id,
-            "title": "—" if step.ticket.is_confidential else step.ticket.title,
+            "title": None if step.ticket.is_confidential else step.ticket.title,
+            "confidential": step.ticket.is_confidential,
             "step": step.name,
+            "sent_by": step.ticket.creator_team.name
+            if step.ticket.creator_team
+            else str(step.ticket.creator),
             "status": step.ticket.status,
             "claimed_by": step.claimed_by.first_name or step.claimed_by.username
             if step.claimed_by

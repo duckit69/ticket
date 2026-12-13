@@ -79,6 +79,8 @@ class Ticket(models.Model):
     closed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        verbose_name = _("ticket")
+        verbose_name_plural = _("tickets")
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["status", "created_at"])]
 
@@ -139,6 +141,8 @@ class TicketStep(models.Model):
     skippable = models.BooleanField(default=False)
 
     class Meta:
+        verbose_name = _("ticket step")
+        verbose_name_plural = _("ticket steps")
         ordering = ["position", "id"]
         constraints = [
             models.CheckConstraint(
@@ -174,6 +178,8 @@ class Comment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = _("comment")
+        verbose_name_plural = _("comments")
         ordering = ["created_at"]
 
     def __str__(self):
@@ -219,6 +225,8 @@ class TicketEvent(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        verbose_name = _("ticket event")
+        verbose_name_plural = _("ticket events")
         ordering = ["id"]
 
     def __str__(self):

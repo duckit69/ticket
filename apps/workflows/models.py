@@ -13,6 +13,7 @@ parallel (for example IT and Facilities at the same time).
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Team
 
@@ -28,6 +29,10 @@ class WorkflowTemplate(models.Model):
         help_text="Members do not see these tickets in their queue; the manager assigns them.",
     )
     is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = _("workflow template")
+        verbose_name_plural = _("workflow templates")
 
     def __str__(self):
         return self.name
@@ -45,6 +50,8 @@ class TemplateVersion(models.Model):
     notes = models.CharField(max_length=200, blank=True, help_text="What changed in this version")
 
     class Meta:
+        verbose_name = _("template version")
+        verbose_name_plural = _("template versions")
         ordering = ["template", "-number"]
         constraints = [
             models.UniqueConstraint(fields=["template", "number"], name="unique_version_number")
@@ -100,6 +107,8 @@ class StepDefinition(models.Model):
     )
 
     class Meta:
+        verbose_name = _("template step")
+        verbose_name_plural = _("template steps")
         ordering = ["version", "position", "id"]
 
     def __str__(self):

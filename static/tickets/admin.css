@@ -1,0 +1,80 @@
+/* Django admin, quiet: white header, ink text, Tradifoot blue for links and buttons only. */
+
+html[data-theme="light"],
+:root {
+  --primary: var(--accent);
+  --secondary: var(--accent);
+  --accent: #2747a8;
+  --primary-fg: #fff;
+
+  --body-fg: var(--ink);
+  --body-quiet-color: var(--ink-soft);
+  --hairline-color: var(--rule);
+
+  --header-color: var(--ink-soft);
+  --header-branding-color: var(--ink);
+  --header-bg: var(--paper);
+  --header-link-color: var(--ink);
+
+  --breadcrumbs-bg: #f6f7f9;
+  --breadcrumbs-fg: var(--ink-soft);
+  --breadcrumbs-link-fg: var(--accent);
+
+  --link-fg: var(--accent);
+  --link-hover-color: var(--ink);
+  --link-selected-fg: var(--ink);
+
+  --darkened-bg: #f6f7f9;
+  --selected-row: #eef2fb;
+
+  --button-bg: var(--ink);
+  --button-hover-bg: var(--accent);
+  --default-button-bg: var(--accent);
+  --default-button-hover-bg: var(--ink);
+
+  --font-family-primary: var(--text);
+}
+
+#header {
+  border-bottom: 1px solid var(--rule);
+}
+
+#site-name a,
+#site-name a:link,
+#site-name a:visited {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 17px;
+}
+
+#site-name a span {
+  margin-inline-start: 5px;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+/* Section titles: sentence case on a light band instead of white caps on colour */
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: transparent;
+  color: var(--ink);
+  border-bottom: 2px solid var(--ink);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+#user-tools,
+#logout-form button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+}
+
+/* The API key is shown once in a warning message: make it impossible to miss */
+.messagelist .warning {
+  border-inline-start: 4px solid var(--late);
+  font-weight: 500;
+}

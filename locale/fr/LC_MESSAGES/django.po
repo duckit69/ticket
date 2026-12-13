@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 08:41+0100\n"
+"POT-Creation-Date: 2026-12-13 13:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: apps/accounts/apps.py:7
+msgid "Accounts"
+msgstr "Comptes"
+
 #: apps/accounts/models.py:23
 msgid "Standard"
 msgstr "Standard"
@@ -36,17 +41,46 @@ msgstr "Département"
 msgid "Store"
 msgstr "Magasin"
 
-#: apps/accounts/models.py:61
+#: apps/accounts/models.py:49
+msgid "team"
+msgstr "équipe"
+
+#: apps/accounts/models.py:50
+msgid "teams"
+msgstr "équipes"
+
+#: apps/accounts/models.py:63
 msgid "Manager"
 msgstr "Responsable"
 
-#: apps/accounts/models.py:62
+#: apps/accounts/models.py:64
 msgid "Member"
 msgstr "Membre"
 
-#: apps/accounts/models.py:63
+#: apps/accounts/models.py:65
 msgid "Viewer (TV screen)"
 msgstr "Lecteur (écran TV)"
+
+#: apps/accounts/models.py:72
+#| msgid "Member"
+msgid "membership"
+msgstr "appartenance"
+
+#: apps/accounts/models.py:73
+msgid "memberships"
+msgstr "appartenances"
+
+#: apps/accounts/models.py:107
+msgid "API client"
+msgstr "client API"
+
+#: apps/accounts/models.py:108
+msgid "API clients"
+msgstr "clients API"
+
+#: apps/notifications/apps.py:7
+msgid "Notifications"
+msgstr "Notifications"
 
 #: apps/notifications/messages.py:13
 #, python-format
@@ -83,11 +117,38 @@ msgstr "Nouveau commentaire sur %(ticket)s."
 msgid "%(ticket)s was updated."
 msgstr "%(ticket)s a été modifié."
 
+#: apps/notifications/models.py:20
+msgid "notification"
+msgstr "notification"
+
+#: apps/notifications/models.py:21
+msgid "notifications"
+msgstr "notifications"
+
+#: apps/tickets/apps.py:7 templates/board/board.html:6
+msgid "Tickets"
+msgstr "Tickets"
+
+#: apps/tickets/board.py:81
+#, python-format
+msgid "%(minutes)d min"
+msgstr "%(minutes)d min"
+
+#: apps/tickets/board.py:83
+#, python-format
+msgid "%(hours)d h %(minutes)02d"
+msgstr "%(hours)d h %(minutes)02d"
+
+#: apps/tickets/board.py:84
+#, python-format
+msgid "%(days)d d"
+msgstr "%(days)d j"
+
 #: apps/tickets/models.py:27
 msgid "Open"
 msgstr "Ouvert"
 
-#: apps/tickets/models.py:28 templates/board/board.html:31
+#: apps/tickets/models.py:28
 msgid "In progress"
 msgstr "En cours"
 
@@ -107,21 +168,86 @@ msgstr "Clôturé"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: apps/tickets/models.py:99
+#: apps/tickets/models.py:82
+#| msgid "Tickets"
+msgid "ticket"
+msgstr "ticket"
+
+#: apps/tickets/models.py:83
+#| msgid "Tickets"
+msgid "tickets"
+msgstr "tickets"
+
+#: apps/tickets/models.py:101
 msgid "Pending"
 msgstr "À venir"
 
-#: apps/tickets/models.py:100
+#: apps/tickets/models.py:102
 msgid "Active"
 msgstr "Actif"
 
-#: apps/tickets/models.py:101
+#: apps/tickets/models.py:103
 msgid "Done"
 msgstr "Terminé"
 
-#: apps/tickets/models.py:102
+#: apps/tickets/models.py:104
 msgid "Skipped"
 msgstr "Sauté"
+
+#: apps/tickets/models.py:144
+#| msgid "Tickets"
+msgid "ticket step"
+msgstr "étape de ticket"
+
+#: apps/tickets/models.py:145
+#| msgid "Tickets"
+msgid "ticket steps"
+msgstr "étapes de ticket"
+
+#: apps/tickets/models.py:181
+msgid "comment"
+msgstr "commentaire"
+
+#: apps/tickets/models.py:182
+msgid "comments"
+msgstr "commentaires"
+
+#: apps/tickets/models.py:228
+msgid "ticket event"
+msgstr "événement"
+
+#: apps/tickets/models.py:229
+#| msgid "Tickets"
+msgid "ticket events"
+msgstr "événements"
+
+#: apps/workflows/apps.py:7
+msgid "Workflow templates"
+msgstr "Modèles de parcours"
+
+#: apps/workflows/models.py:34
+msgid "workflow template"
+msgstr "modèle de parcours"
+
+#: apps/workflows/models.py:35
+msgid "workflow templates"
+msgstr "modèles de parcours"
+
+#: apps/workflows/models.py:53
+msgid "template version"
+msgstr "version de modèle"
+
+#: apps/workflows/models.py:54
+msgid "template versions"
+msgstr "versions de modèle"
+
+#: apps/workflows/models.py:110
+msgid "template step"
+msgstr "étape de modèle"
+
+#: apps/workflows/models.py:111
+msgid "template steps"
+msgstr "étapes de modèle"
 
 #: config/settings.py:121
 msgid "French"
@@ -135,55 +261,74 @@ msgstr "Arabe"
 msgid "English"
 msgstr "Anglais"
 
-#: templates/board/board.html:7
-msgid "Tickets"
-msgstr "Tickets"
+#: config/urls.py:26
+msgid "Teams, people, templates and API keys"
+msgstr "Équipes, personnes, modèles et clés API"
 
-#: templates/board/board.html:30
-msgid "Waiting"
-msgstr "En attente"
+#: templates/board/board.html:20
+msgid "to take"
+msgstr "à prendre"
 
-#: templates/board/board.html:37
-msgid "Ticket"
-msgstr "Ticket"
+#: templates/board/board.html:25 templates/board/board.html:37
+#, python-format
+msgid "and %(n)s more"
+msgid_plural "and %(n)s more"
+msgstr[0] "et %(n)s autre"
+msgstr[1] "et %(n)s autres"
 
-#: templates/board/board.html:37
-msgid "Title"
-msgstr "Titre"
+#: templates/board/board.html:27
+msgid "Nothing to take. New tickets will appear here."
+msgstr "Rien à prendre. Les nouveaux tickets s'afficheront ici."
 
-#: templates/board/board.html:38
-msgid "Step"
-msgstr "Étape"
-
-#: templates/board/board.html:38
-msgid "Taken by"
-msgstr "Pris par"
+#: templates/board/board.html:32
+msgid "in progress"
+msgstr "en cours"
 
 #: templates/board/board.html:39
-msgid "Waiting since"
+msgid "Nobody is working on a ticket right now."
+msgstr "Personne ne traite de ticket en ce moment."
+
+#: templates/board/board.html:44
+msgid "Connection lost – showing the last update."
+msgstr "Connexion perdue – affichage de la dernière mise à jour."
+
+#: templates/board/label.html:2
+msgid "Waiting for"
 msgstr "En attente depuis"
 
-#: templates/board/board.html:47
-msgid "Nobody yet"
-msgstr "Personne pour l'instant"
+#: templates/board/label.html:3
+msgid "new"
+msgstr "nouveau"
 
-#: templates/board/board.html:54
-msgid "Nothing waiting. Well done!"
-msgstr "Rien en attente. Bravo !"
+#: templates/board/label.html:3
+msgid "Confidential ticket"
+msgstr "Ticket confidentiel"
 
-#: templates/registration/login.html:6 templates/registration/login.html:19
-#: templates/registration/login.html:24
+#: templates/registration/login.html:6 templates/registration/login.html:16
+#: templates/registration/login.html:27
 msgid "Sign in"
 msgstr "Connexion"
 
-#: templates/registration/login.html:20
-msgid "Wrong username or password."
-msgstr "Identifiant ou mot de passe incorrect."
+#: templates/registration/login.html:18
+msgid "Wrong username or password. Check both and try again."
+msgstr ""
+"Identifiant ou mot de passe incorrect. Vérifiez les deux et réessayez."
 
-#: templates/registration/login.html:21
+#: templates/registration/login.html:20
 msgid "Username"
 msgstr "Identifiant"
 
-#: templates/registration/login.html:22
+#: templates/registration/login.html:23
 msgid "Password"
 msgstr "Mot de passe"
+
+#: templates/registration/login.html:28
+msgid ""
+"Forgot your password? Ask your manager or the IT department to reset it."
+msgstr ""
+"Mot de passe oublié ? Demandez à votre responsable ou au service "
+"informatique de le réinitialiser."
+
+#: templates/registration/login.html:32
+msgid "Language"
+msgstr "Langue"

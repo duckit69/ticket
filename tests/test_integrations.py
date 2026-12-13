@@ -219,7 +219,8 @@ def test_board_api(org, api, templates):
     assert api(org.hr_ana).get("/api/v1/boards/IT/").status_code == 404
 
     hr_board = api(org.hr_boss).get("/api/v1/boards/HR/").data
-    assert hr_board["steps"][0]["title"] == "—"  # confidential titles are hidden on TVs
+    assert hr_board["steps"][0]["title"] is None  # confidential titles are hidden on TVs
+    assert hr_board["steps"][0]["confidential"] is True
 
 
 def test_board_page_in_arabic(org):
@@ -281,4 +282,4 @@ def test_arabic_board_labels(org):
     browser = Client()
     browser.force_login(org.it_tv)
     page = browser.get("/board/IT/", {"lang": "ar"}).content.decode()
-    assert "لا شيء في الانتظار" in page
+    assert "لا شيء للأخذ" in page

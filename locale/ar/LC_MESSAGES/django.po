@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 08:41+0100\n"
+"POT-Creation-Date: 2026-12-13 13:10+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,8 +15,12 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
-"&& n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#: apps/accounts/apps.py:7
+msgid "Accounts"
+msgstr "الحسابات"
+
 #: apps/accounts/models.py:23
 msgid "Standard"
 msgstr "عادي"
@@ -37,17 +41,46 @@ msgstr "قسم"
 msgid "Store"
 msgstr "محل"
 
-#: apps/accounts/models.py:61
+#: apps/accounts/models.py:49
+msgid "team"
+msgstr "فريق"
+
+#: apps/accounts/models.py:50
+msgid "teams"
+msgstr "الفرق"
+
+#: apps/accounts/models.py:63
 msgid "Manager"
 msgstr "مسؤول"
 
-#: apps/accounts/models.py:62
+#: apps/accounts/models.py:64
 msgid "Member"
 msgstr "عضو"
 
-#: apps/accounts/models.py:63
+#: apps/accounts/models.py:65
 msgid "Viewer (TV screen)"
 msgstr "مشاهد (شاشة تلفاز)"
+
+#: apps/accounts/models.py:72
+#| msgid "Member"
+msgid "membership"
+msgstr "عضوية"
+
+#: apps/accounts/models.py:73
+msgid "memberships"
+msgstr "العضويات"
+
+#: apps/accounts/models.py:107
+msgid "API client"
+msgstr "تطبيق API"
+
+#: apps/accounts/models.py:108
+msgid "API clients"
+msgstr "تطبيقات API"
+
+#: apps/notifications/apps.py:7
+msgid "Notifications"
+msgstr "الإشعارات"
 
 #: apps/notifications/messages.py:13
 #, python-format
@@ -84,11 +117,38 @@ msgstr "تعليق جديد على %(ticket)s."
 msgid "%(ticket)s was updated."
 msgstr "تم تحديث %(ticket)s."
 
+#: apps/notifications/models.py:20
+msgid "notification"
+msgstr "إشعار"
+
+#: apps/notifications/models.py:21
+msgid "notifications"
+msgstr "الإشعارات"
+
+#: apps/tickets/apps.py:7 templates/board/board.html:6
+msgid "Tickets"
+msgstr "التذاكر"
+
+#: apps/tickets/board.py:81
+#, python-format
+msgid "%(minutes)d min"
+msgstr "%(minutes)d د"
+
+#: apps/tickets/board.py:83
+#, python-format
+msgid "%(hours)d h %(minutes)02d"
+msgstr "%(hours)d سا %(minutes)02d"
+
+#: apps/tickets/board.py:84
+#, python-format
+msgid "%(days)d d"
+msgstr "%(days)d ي"
+
 #: apps/tickets/models.py:27
 msgid "Open"
 msgstr "مفتوح"
 
-#: apps/tickets/models.py:28 templates/board/board.html:31
+#: apps/tickets/models.py:28
 msgid "In progress"
 msgstr "قيد المعالجة"
 
@@ -108,21 +168,86 @@ msgstr "مغلق"
 msgid "Cancelled"
 msgstr "ملغى"
 
-#: apps/tickets/models.py:99
+#: apps/tickets/models.py:82
+#| msgid "Tickets"
+msgid "ticket"
+msgstr "تذكرة"
+
+#: apps/tickets/models.py:83
+#| msgid "Tickets"
+msgid "tickets"
+msgstr "التذاكر"
+
+#: apps/tickets/models.py:101
 msgid "Pending"
 msgstr "قادم"
 
-#: apps/tickets/models.py:100
+#: apps/tickets/models.py:102
 msgid "Active"
 msgstr "نشط"
 
-#: apps/tickets/models.py:101
+#: apps/tickets/models.py:103
 msgid "Done"
 msgstr "منجز"
 
-#: apps/tickets/models.py:102
+#: apps/tickets/models.py:104
 msgid "Skipped"
 msgstr "تم تخطيه"
+
+#: apps/tickets/models.py:144
+#| msgid "Tickets"
+msgid "ticket step"
+msgstr "مرحلة التذكرة"
+
+#: apps/tickets/models.py:145
+#| msgid "Tickets"
+msgid "ticket steps"
+msgstr "مراحل التذكرة"
+
+#: apps/tickets/models.py:181
+msgid "comment"
+msgstr "تعليق"
+
+#: apps/tickets/models.py:182
+msgid "comments"
+msgstr "التعليقات"
+
+#: apps/tickets/models.py:228
+msgid "ticket event"
+msgstr "حدث"
+
+#: apps/tickets/models.py:229
+#| msgid "Tickets"
+msgid "ticket events"
+msgstr "الأحداث"
+
+#: apps/workflows/apps.py:7
+msgid "Workflow templates"
+msgstr "نماذج المسارات"
+
+#: apps/workflows/models.py:34
+msgid "workflow template"
+msgstr "نموذج مسار"
+
+#: apps/workflows/models.py:35
+msgid "workflow templates"
+msgstr "نماذج المسارات"
+
+#: apps/workflows/models.py:53
+msgid "template version"
+msgstr "نسخة النموذج"
+
+#: apps/workflows/models.py:54
+msgid "template versions"
+msgstr "نسخ النماذج"
+
+#: apps/workflows/models.py:110
+msgid "template step"
+msgstr "مرحلة النموذج"
+
+#: apps/workflows/models.py:111
+msgid "template steps"
+msgstr "مراحل النموذج"
 
 #: config/settings.py:121
 msgid "French"
@@ -136,55 +261,76 @@ msgstr "العربية"
 msgid "English"
 msgstr "الإنجليزية"
 
-#: templates/board/board.html:7
-msgid "Tickets"
-msgstr "التذاكر"
+#: config/urls.py:26
+msgid "Teams, people, templates and API keys"
+msgstr "الفرق والأشخاص والنماذج ومفاتيح API"
 
-#: templates/board/board.html:30
-msgid "Waiting"
-msgstr "في الانتظار"
+#: templates/board/board.html:20
+msgid "to take"
+msgstr "للأخذ"
 
-#: templates/board/board.html:37
-msgid "Ticket"
-msgstr "التذكرة"
+#: templates/board/board.html:25 templates/board/board.html:37
+#, python-format
+msgid "and %(n)s more"
+msgid_plural "and %(n)s more"
+msgstr[0] "و%(n)s أخرى"
+msgstr[1] "و%(n)s أخرى"
+msgstr[2] "و%(n)s أخرى"
+msgstr[3] "و%(n)s أخرى"
+msgstr[4] "و%(n)s أخرى"
+msgstr[5] "و%(n)s أخرى"
 
-#: templates/board/board.html:37
-msgid "Title"
-msgstr "العنوان"
+#: templates/board/board.html:27
+msgid "Nothing to take. New tickets will appear here."
+msgstr "لا شيء للأخذ. ستظهر التذاكر الجديدة هنا."
 
-#: templates/board/board.html:38
-msgid "Step"
-msgstr "المرحلة"
-
-#: templates/board/board.html:38
-msgid "Taken by"
-msgstr "يعالجها"
+#: templates/board/board.html:32
+msgid "in progress"
+msgstr "قيد المعالجة"
 
 #: templates/board/board.html:39
-msgid "Waiting since"
+msgid "Nobody is working on a ticket right now."
+msgstr "لا أحد يعالج تذكرة حاليا."
+
+#: templates/board/board.html:44
+msgid "Connection lost – showing the last update."
+msgstr "انقطع الاتصال – عرض آخر تحديث."
+
+#: templates/board/label.html:2
+msgid "Waiting for"
 msgstr "في الانتظار منذ"
 
-#: templates/board/board.html:47
-msgid "Nobody yet"
-msgstr "لا أحد بعد"
+#: templates/board/label.html:3
+msgid "new"
+msgstr "جديد"
 
-#: templates/board/board.html:54
-msgid "Nothing waiting. Well done!"
-msgstr "لا شيء في الانتظار. أحسنتم!"
+#: templates/board/label.html:3
+msgid "Confidential ticket"
+msgstr "تذكرة سرية"
 
-#: templates/registration/login.html:6 templates/registration/login.html:19
-#: templates/registration/login.html:24
+#: templates/registration/login.html:6 templates/registration/login.html:16
+#: templates/registration/login.html:27
 msgid "Sign in"
 msgstr "تسجيل الدخول"
 
-#: templates/registration/login.html:20
-msgid "Wrong username or password."
-msgstr "اسم المستخدم أو كلمة المرور غير صحيحة."
+#: templates/registration/login.html:18
+msgid "Wrong username or password. Check both and try again."
+msgstr "اسم المستخدم أو كلمة المرور غير صحيحة. تحقق منهما وأعد المحاولة."
 
-#: templates/registration/login.html:21
+#: templates/registration/login.html:20
 msgid "Username"
 msgstr "اسم المستخدم"
 
-#: templates/registration/login.html:22
+#: templates/registration/login.html:23
 msgid "Password"
 msgstr "كلمة المرور"
+
+#: templates/registration/login.html:28
+msgid ""
+"Forgot your password? Ask your manager or the IT department to reset it."
+msgstr ""
+"نسيت كلمة المرور؟ اطلب من مسؤولك أو من قسم الإعلام الآلي إعادة تعيينها."
+
+#: templates/registration/login.html:32
+msgid "Language"
+msgstr "اللغة"

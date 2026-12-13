@@ -1,0 +1,119 @@
+/* Sign-in: one narrow column on a white page. */
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  font-family: var(--text);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+main {
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 360px;
+  padding: 48px 24px;
+}
+
+.wordmark {
+  margin: 0 0 56px;
+  font-weight: 500;
+  font-size: 17px;
+}
+
+.wordmark span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+h1 {
+  margin: 0 0 32px;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+label {
+  display: block;
+  margin: 0 0 20px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+input:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 9px;
+}
+
+button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--accent);
+}
+
+.error {
+  margin: 0 0 24px;
+  color: var(--late);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.help {
+  margin: 24px 0 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.languages {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin: 0;
+  padding: 24px;
+  list-style: none;
+  font-size: 14px;
+}
+
+.languages a {
+  color: var(--ink-faint);
+  text-decoration: none;
+}
+
+.languages a:hover {
+  color: var(--ink);
+}
+
+.languages a[aria-current="true"] {
+  color: var(--ink);
+  font-weight: 500;
+}

@@ -18,81 +18,86 @@ STORE = "ticket store"  # marker: the step goes to the store chosen on the ticke
 TEMPLATES = [
     {
         "key": "onboarding",
-        "name": "Onboarding (new worker)",
+        "name": "Arrivée d'un employé",
         "confidential": True,
         "steps": [
             (
                 "HR",
-                "Validate the new hire",
+                "Valider l'embauche",
                 [
-                    {"name": "full_name", "label": "Full name", "type": "text", "required": True},
-                    {"name": "job_title", "label": "Job title", "type": "text", "required": True},
-                    {"name": "start_date", "label": "Start date", "type": "date", "required": True},
+                    {"name": "full_name", "label": "Nom complet", "type": "text", "required": True},
+                    {"name": "job_title", "label": "Poste", "type": "text", "required": True},
+                    {
+                        "name": "start_date",
+                        "label": "Date d'arrivée",
+                        "type": "date",
+                        "required": True,
+                    },
                 ],
             ),
             (
                 "IT",
-                "Create email and accounts",
+                "Créer l'e-mail et les comptes",
                 [
                     {
                         "name": "work_email",
-                        "label": "Work email",
+                        "label": "E-mail professionnel",
                         "type": "email",
                         "required": True,
                     },
-                    {"name": "accounts", "label": "Accounts created", "type": "textarea"},
+                    {"name": "accounts", "label": "Comptes créés", "type": "textarea"},
                 ],
             ),
-            ("HR", "Final HR validation", []),
-            (STORE, "Welcome the new worker", []),
+            ("HR", "Validation RH finale", []),
+            (STORE, "Accueillir le nouvel employé", []),
         ],
     },
     {
         "key": "offboarding",
-        "name": "Offboarding (leaving worker)",
+        "name": "Départ d'un employé",
         "confidential": True,
         "steps": [
             (
                 "HR",
-                "Confirm the departure",
+                "Confirmer le départ",
                 [
-                    {"name": "full_name", "label": "Full name", "type": "text", "required": True},
-                    {"name": "last_day", "label": "Last day", "type": "date", "required": True},
+                    {"name": "full_name", "label": "Nom complet", "type": "text", "required": True},
+                    {"name": "last_day", "label": "Dernier jour", "type": "date", "required": True},
                 ],
             ),
             (
                 "IT",
-                "Disable accounts and collect equipment",
+                "Désactiver les comptes et récupérer le matériel",
                 [
                     {
                         "name": "accounts_disabled",
-                        "label": "Accounts disabled",
+                        "label": "Comptes désactivés",
                         "type": "checkbox",
                         "required": True,
                     },
                 ],
             ),
-            ("HR", "Close the file", []),
+            ("HR", "Clôturer le dossier", []),
         ],
     },
     {
         "key": "equipment-request",
-        "name": "Equipment request",
+        "name": "Demande de matériel",
         "confidential": False,
         "steps": [
             (
                 "IT",
-                "Review the request",
+                "Étudier la demande",
                 [
-                    {"name": "item", "label": "Item", "type": "text", "required": True},
-                    {"name": "quantity", "label": "Quantity", "type": "number", "required": True},
+                    {"name": "item", "label": "Article", "type": "text", "required": True},
+                    {"name": "quantity", "label": "Quantité", "type": "number", "required": True},
                 ],
             ),
             (
                 "IT",
-                "Prepare and deliver",
+                "Préparer et livrer",
                 [
-                    {"name": "delivered_on", "label": "Delivered on", "type": "date"},
+                    {"name": "delivered_on", "label": "Livré le", "type": "date"},
                 ],
             ),
         ],

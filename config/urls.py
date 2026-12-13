@@ -3,10 +3,12 @@ from django.contrib.auth import views as auth_views
 from django.db import connection
 from django.http import JsonResponse
 from django.urls import include, path
+from django.utils.translation import gettext_lazy as _
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
+from apps.accounts.views import LoginView
 from apps.notifications.views import MarkReadView, NotificationListView
 from apps.tickets.board import board_page
 from apps.tickets.views import (
@@ -18,6 +20,10 @@ from apps.tickets.views import (
     TicketTypeListView,
     TicketViewSet,
 )
+
+admin.site.site_header = "Tradifoot Tickets"
+admin.site.site_title = "Tradifoot Tickets"
+admin.site.index_title = _("Teams, people, templates and API keys")
 
 router = SimpleRouter()
 router.register("tickets", TicketViewSet, basename="ticket")
@@ -49,7 +55,7 @@ urlpatterns = [
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
     path("api/<str:version>/", include(api_v1)),
     path("board/<str:code>/", board_page, name="board"),
-    path("accounts/login/", auth_views.LoginView.as_view(), name="login"),
+    path("accounts/login/", LoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
     path("admin/", admin.site.urls),
     path("healthz", health, name="health"),

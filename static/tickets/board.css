@@ -1,0 +1,165 @@
+/*
+ * Department TV board, read from across the room.
+ * White page, two lists, no boxes. The waiting time leads each row because it is
+ * what the team acts on. Red time = waited more than a day; blue dot = arrived in
+ * the last 10 minutes. Sizes use vw so a 32" or a 65" TV, 1080p or 4K, looks the same.
+ */
+
+html {
+  background: var(--paper);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 3.2vw 4vw;
+  font-family: var(--text);
+  font-size: clamp(16px, 1.1vw, 40px);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2vw;
+  margin-bottom: 3.6vw;
+}
+
+.team {
+  margin: 0;
+  font-size: 2.4em;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.clock {
+  margin: 0;
+  text-align: end;
+  line-height: 1.2;
+}
+
+.clock time {
+  display: block;
+  font-size: 2.4em;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock small {
+  font-size: 0.95em;
+  color: var(--ink-soft);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5vw;
+}
+
+.column h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 0;
+  padding-bottom: 0.7em;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.25em;
+  font-weight: 500;
+}
+
+.column h2 .count {
+  font-weight: 300;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 6.4em 1fr;
+  column-gap: 1.4em;
+  padding: 1.05em 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row .waited {
+  grid-row: span 2;
+  font-size: 1.7em;
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row.late .waited {
+  color: var(--late);
+  font-weight: 400;
+}
+
+.row .title {
+  margin: 0;
+  font-size: 1.35em;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.row .title .new {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-end: 0.45em;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.15em;
+}
+
+.row .meta {
+  margin: 0.3em 0 0;
+  color: var(--ink-soft);
+}
+
+.row .meta .who {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.empty,
+.more {
+  margin: 0;
+  padding: 1.05em 0;
+  color: var(--ink-soft);
+}
+
+.stale {
+  position: fixed;
+  inset-block-end: 2vw;
+  inset-inline-end: 4vw;
+  margin: 0;
+  color: var(--late);
+}
+
+/* Portrait screens and small windows: one column */
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  body {
+    font-size: 16px;
+    padding: 20px;
+  }
+  .columns {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .top {
+    margin-bottom: 28px;
+  }
+}
