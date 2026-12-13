@@ -1,0 +1,189 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-13 08:41+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+#: apps/accounts/models.py:23
+msgid "Standard"
+msgstr "Standard"
+
+#: apps/accounts/models.py:24
+msgid "High"
+msgstr "Élevé"
+
+#: apps/accounts/models.py:25
+msgid "Unlimited"
+msgstr "Illimité"
+
+#: apps/accounts/models.py:38
+msgid "Department"
+msgstr "Département"
+
+#: apps/accounts/models.py:39
+msgid "Store"
+msgstr "Magasin"
+
+#: apps/accounts/models.py:61
+msgid "Manager"
+msgstr "Responsable"
+
+#: apps/accounts/models.py:62
+msgid "Member"
+msgstr "Membre"
+
+#: apps/accounts/models.py:63
+msgid "Viewer (TV screen)"
+msgstr "Lecteur (écran TV)"
+
+#: apps/notifications/messages.py:13
+#, python-format
+msgid "%(ticket)s is waiting for %(step)s."
+msgstr "%(ticket)s attend %(step)s."
+
+#: apps/notifications/messages.py:14
+#, python-format
+msgid "%(ticket)s was assigned to you."
+msgstr "%(ticket)s vous a été attribué."
+
+#: apps/notifications/messages.py:15
+#, python-format
+msgid "%(ticket)s was sent back to you."
+msgstr "%(ticket)s vous a été renvoyé."
+
+#: apps/notifications/messages.py:16
+#, python-format
+msgid "%(ticket)s is resolved. Please confirm or reopen it."
+msgstr "%(ticket)s est résolu. Confirmez-le ou rouvrez-le."
+
+#: apps/notifications/messages.py:17
+#, python-format
+msgid "%(ticket)s was reopened."
+msgstr "%(ticket)s a été rouvert."
+
+#: apps/notifications/messages.py:18
+#, python-format
+msgid "New comment on %(ticket)s."
+msgstr "Nouveau commentaire sur %(ticket)s."
+
+#: apps/notifications/messages.py:20
+#, python-format
+msgid "%(ticket)s was updated."
+msgstr "%(ticket)s a été modifié."
+
+#: apps/tickets/models.py:27
+msgid "Open"
+msgstr "Ouvert"
+
+#: apps/tickets/models.py:28 templates/board/board.html:31
+msgid "In progress"
+msgstr "En cours"
+
+#: apps/tickets/models.py:29
+msgid "Waiting on requester"
+msgstr "En attente du demandeur"
+
+#: apps/tickets/models.py:30
+msgid "Resolved"
+msgstr "Résolu"
+
+#: apps/tickets/models.py:31
+msgid "Closed"
+msgstr "Clôturé"
+
+#: apps/tickets/models.py:32
+msgid "Cancelled"
+msgstr "Annulé"
+
+#: apps/tickets/models.py:99
+msgid "Pending"
+msgstr "À venir"
+
+#: apps/tickets/models.py:100
+msgid "Active"
+msgstr "Actif"
+
+#: apps/tickets/models.py:101
+msgid "Done"
+msgstr "Terminé"
+
+#: apps/tickets/models.py:102
+msgid "Skipped"
+msgstr "Sauté"
+
+#: config/settings.py:121
+msgid "French"
+msgstr "Français"
+
+#: config/settings.py:121
+msgid "Arabic"
+msgstr "Arabe"
+
+#: config/settings.py:121
+msgid "English"
+msgstr "Anglais"
+
+#: templates/board/board.html:7
+msgid "Tickets"
+msgstr "Tickets"
+
+#: templates/board/board.html:30
+msgid "Waiting"
+msgstr "En attente"
+
+#: templates/board/board.html:37
+msgid "Ticket"
+msgstr "Ticket"
+
+#: templates/board/board.html:37
+msgid "Title"
+msgstr "Titre"
+
+#: templates/board/board.html:38
+msgid "Step"
+msgstr "Étape"
+
+#: templates/board/board.html:38
+msgid "Taken by"
+msgstr "Pris par"
+
+#: templates/board/board.html:39
+msgid "Waiting since"
+msgstr "En attente depuis"
+
+#: templates/board/board.html:47
+msgid "Nobody yet"
+msgstr "Personne pour l'instant"
+
+#: templates/board/board.html:54
+msgid "Nothing waiting. Well done!"
+msgstr "Rien en attente. Bravo !"
+
+#: templates/registration/login.html:6 templates/registration/login.html:19
+#: templates/registration/login.html:24
+msgid "Sign in"
+msgstr "Connexion"
+
+#: templates/registration/login.html:20
+msgid "Wrong username or password."
+msgstr "Identifiant ou mot de passe incorrect."
+
+#: templates/registration/login.html:21
+msgid "Username"
+msgstr "Identifiant"
+
+#: templates/registration/login.html:22
+msgid "Password"
+msgstr "Mot de passe"

@@ -1,0 +1,57 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ language }}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="refresh" content="{{ refresh }}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ team.name }} – {% translate "Tickets" %}</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background: #10141a; color: #e8ecf1; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 24px 40px; }
+    h1 { margin: 0; font-size: 2.4rem; }
+    .counts { display: flex; gap: 24px; }
+    .count { background: #1c232d; border-radius: 12px; padding: 12px 24px; text-align: center; }
+    .count b { display: block; font-size: 2.6rem; }
+    .count.waiting b { color: #f5b041; }
+    .count.progress b { color: #5dade2; }
+    table { width: calc(100% - 80px); margin: 0 40px; border-collapse: collapse; font-size: 1.5rem; }
+    th { text-align: start; color: #8a96a8; font-weight: 500; padding: 8px; border-bottom: 1px solid #2a3340; }
+    td { padding: 14px 8px; border-bottom: 1px solid #1f2630; }
+    .id { font-variant-numeric: tabular-nums; color: #8a96a8; white-space: nowrap; }
+    .free { color: #f5b041; }
+    .empty { text-align: center; color: #8a96a8; padding: 80px; font-size: 1.8rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ team.name }}</h1>
+    <div class="counts">
+      <div class="count waiting"><b>{{ waiting }}</b>{% translate "Waiting" %}</div>
+      <div class="count progress"><b>{{ in_progress }}</b>{% translate "In progress" %}</div>
+    </div>
+  </header>
+  {% if steps %}
+  <table>
+    <thead><tr>
+      <th>{% translate "Ticket" %}</th><th>{% translate "Title" %}</th>
+      <th>{% translate "Step" %}</th><th>{% translate "Taken by" %}</th>
+      <th>{% translate "Waiting since" %}</th>
+    </tr></thead>
+    <tbody>
+    {% for row in steps %}
+      <tr>
+        <td class="id">{{ row.ticket }}</td>
+        <td>{{ row.title }}</td>
+        <td>{{ row.step }}</td>
+        <td>{% if row.claimed_by %}{{ row.claimed_by }}{% else %}<span class="free">{% translate "Nobody yet" %}</span>{% endif %}</td>
+        <td>{{ row.waiting_since|timesince }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">{% translate "Nothing waiting. Well done!" %}</p>
+  {% endif %}
+</body>
+</html>

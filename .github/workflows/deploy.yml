@@ -1,0 +1,70 @@
+# Deploys the image built by CI to the company server.
+#
+# Starts after CI succeeds on main and waits for a manual approval
+# (Settings > Environments > production > Required reviewers).
+# Needs these secrets in the "production" environment:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_PATH (folder with docker-compose.yml and .env)
+#
+# Steps on the server: pull the new image, back up the database, run migrations,
+# restart, check /healthz. If the health check fails it goes back to the previous image.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit to deploy (default: latest main)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: production
+    steps:
+      - name: Image to deploy (registry names must be lowercase)
+        env:
+          SHA: ${{ inputs.sha || github.event.workflow_run.head_sha || github.sha }}
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:${SHA}" >> "$GITHUB_ENV"
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: IMAGE
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.DEPLOY_PATH }}"
+            PREVIOUS=$(cat .deployed_image 2>/dev/null || echo "")
+
+            export IMAGE
+            docker compose pull web
+            mkdir -p backups
+            docker compose exec -T db pg_dump -U tickets tickets | gzip > "backups/before-$(date +%Y%m%d-%H%M%S).sql.gz"
+            docker compose run --rm web python manage.py migrate --noinput
+            docker compose up -d web scheduler
+
+            for i in $(seq 1 20); do
+              if curl -fsS "http://localhost:${PORT:-8000}/healthz" > /dev/null; then
+                echo "$IMAGE" > .deployed_image
+                echo "Deployed $IMAGE"
+                exit 0
+              fi
+              sleep 3
+            done
+
+            echo "Health check failed."
+            if [ -n "$PREVIOUS" ]; then
+              echo "Going back to $PREVIOUS"
+              IMAGE="$PREVIOUS" docker compose up -d web scheduler
+            fi
+            exit 1

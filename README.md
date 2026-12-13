@@ -1,0 +1,84 @@
+# Tradifoot Tickets
+
+Ticket and workflow service between Tradifoot **stores** and **departments**.
+
+- Stores (through their manager) and departments send tickets to departments, stores or people.
+- A ticket waits in a **queue**; one person **claims** it and works on it.
+- Known processes (onboarding, offboarding, equipment request) follow **templates** you edit in the admin;
+  other tickets are **general** and the creator chooses where they go (one after another or all at once).
+- A step can be **sent back**; the creator **confirms** when it is done (auto-close after 7 days).
+- The creator always sees **where** the ticket is, never **who** has it.
+- Every change is an **event**: full history, KPIs later, and a feed for other apps.
+- Other apps use the versioned REST API `/api/v1` (JWT for people, API keys for apps, rate limits per tier).
+- Department TVs show `/board/<team>/` in French, Arabic or English.
+
+| Read next | |
+| --- | --- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built and why |
+| [docs/API.md](docs/API.md) | How other apps use the API |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | Server, CI/CD, backups |
+
+## Run it on your PC (WSL)
+
+```bash
+sudo apt install gettext            # once, for the French/Arabic translations
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements/dev.txt
+pre-commit install                  # ruff runs on every commit
+
+export DJANGO_DEBUG=1               # SQLite + in-memory cache, no setup needed
+python manage.py migrate
+python manage.py compilemessages
+python manage.py createsuperuser    # your super admin account (separate from your daily account)
+python manage.py seed_templates     # onboarding, offboarding, equipment request
+python manage.py runserver
+```
+
+Then open:
+
+- http://localhost:8000/admin/ – teams, people, templates, API keys
+- http://localhost:8000/api/docs/ – interactive API documentation
+- http://localhost:8000/board/IT/ – a department TV board
+
+Import teams and people from CSV instead of typing them (see the command's help for the columns):
+
+```bash
+python manage.py import_org --teams teams.csv --people people.csv
+```
+
+## Everyday commands
+
+```bash
+make test        # all tests (SQLite); CI runs them on PostgreSQL 16 + Redis
+make lint        # ruff check + format check
+make format      # fix formatting
+make check       # what CI checks before deploying (migrations, security settings)
+```
+
+To run the tests on PostgreSQL like CI (this also runs the real concurrency tests):
+
+```bash
+DATABASE_URL=postgres://tickets:tickets@localhost:5432/tickets REDIS_URL=redis://localhost:6379/0 make test
+```
+
+## Where the code is
+
+```
+config/                 settings (all from environment variables), URLs
+apps/accounts/          users, teams (departments + stores), memberships, API keys, rate tiers
+apps/workflows/         templates, versions, steps, step forms
+apps/tickets/
+    models.py           Ticket, TicketStep, Comment, TicketEvent
+    services.py         ★ every change to a ticket (start reading here)
+    policies.py         who may do what
+    queries.py          who sees which tickets
+    views.py            REST API (thin: calls services.py)
+    serializers.py      JSON shapes (full view vs creator's tracking view)
+    idempotency.py      Idempotency-Key for safe retries
+    board.py            TV page
+apps/notifications/     in-app notifications
+tests/                  one file per topic, readable as a specification
+```
+
+Rules for changes: business rules go in `services.py` / `policies.py`, never in views;
+every change to a ticket must emit an event; add a test with every rule.

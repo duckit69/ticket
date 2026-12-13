@@ -1,0 +1,56 @@
+# Production stack on the company server.
+#   docker compose up -d                 start everything
+#   docker compose run --rm web python manage.py migrate
+# The deploy job of the CI does both (see .github/workflows/deploy.yml).
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tickets
+      POSTGRES_USER: tickets
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tickets -d tickets"]
+      interval: 10s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  web:
+    image: ${IMAGE:-ghcr.io/tradifoot/tradifoot-tickets:latest}
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tickets:${POSTGRES_PASSWORD}@db:5432/tickets
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "${PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # Hourly jobs: auto-close resolved tickets, clean old idempotency keys.
+  scheduler:
+    image: ${IMAGE:-ghcr.io/tradifoot/tradifoot-tickets:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://tickets:${POSTGRES_PASSWORD}@db:5432/tickets
+      REDIS_URL: redis://redis:6379/0
+    command: >
+      sh -c "while true; do python manage.py close_resolved_tickets; sleep 3600; done"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

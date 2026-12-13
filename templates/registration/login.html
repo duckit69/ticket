@@ -1,0 +1,27 @@
+{% load i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'fr' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Sign in" %}</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f4f6f8; }
+    form { background: white; padding: 32px; border-radius: 12px; box-shadow: 0 2px 12px #0001; min-width: 300px; }
+    label { display: block; margin-top: 12px; }
+    input { width: 100%; padding: 8px; box-sizing: border-box; }
+    button { margin-top: 20px; width: 100%; padding: 10px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <form method="post">
+    {% csrf_token %}
+    <h1>{% translate "Sign in" %}</h1>
+    {% if form.errors %}<p class="error">{% translate "Wrong username or password." %}</p>{% endif %}
+    <label>{% translate "Username" %} <input name="username" autofocus required></label>
+    <label>{% translate "Password" %} <input type="password" name="password" required></label>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit">{% translate "Sign in" %}</button>
+  </form>
+</body>
+</html>
