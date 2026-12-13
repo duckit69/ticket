@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "My requests" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "My requests" %}</h1>
+    <p class="sub">{% translate "The tickets you sent and where they are now." %}</p>
+  </div>
+  <a class="button" href="{% url 'web:new' %}">{% icon "plus" 16 %}{% translate "New ticket" %}</a>
+</div>
+
+{% if page.object_list %}
+<ol class="request-list">
+  {% for ticket in page %}
+  <li>
+    <a class="request-row" href="{% url 'web:ticket' ticket.public_id %}">
+      <span class="request-main">
+        <span class="ticket-id">{{ ticket.public_id }}</span>
+        <span class="request-title">{{ ticket.title }}</span>
+        <span class="tags">{% include "web/_type_tag.html" %}</span>
+      </span>
+      <span class="mini-route" aria-label="{% translate 'Route' %}">
+        {% for step in ticket.steps.all %}<span class="dot {{ step.state }}" title="{{ step.queue_label }}"></span>{% endfor %}
+        <span class="mini-where">{% include "web/_where.html" %}</span>
+      </span>
+      <span class="request-status">{% include "web/_pill.html" %}<span class="muted">{{ ticket.updated_at|waited }}</span></span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% include "web/_pager.html" %}
+{% else %}
+<div class="empty-state">
+  <p>{% translate "You have not sent any ticket yet." %}</p>
+  <a class="button" href="{% url 'web:new' %}">{% icon "plus" 16 %}{% translate "Send your first ticket" %}</a>
+</div>
+{% endif %}
+{% endblock %}

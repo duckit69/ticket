@@ -1,0 +1,85 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "All tickets" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "All tickets" %}</h1>
+    <p class="sub">{% blocktranslate count n=page.paginator.count %}{{ n }} ticket you can see{% plural %}{{ n }} tickets you can see{% endblocktranslate %}</p>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <label>{% translate "Status" %}
+    <select name="status">
+      <option value="">{% translate "All" %}</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% translate "Type" %}
+    <select name="type">
+      <option value="">{% translate "All" %}</option>
+      <option value="general" {% if filters.type == 'general' %}selected{% endif %}>{% translate "General" %}</option>
+      {% for t in templates %}<option value="{{ t.key }}" {% if filters.type == t.key %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% translate "Store" %}
+    <select name="store">
+      <option value="">{% translate "All" %}</option>
+      {% for s in stores %}<option value="{{ s.code }}" {% if filters.store == s.code %}selected{% endif %}>{{ s.code }} {{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% translate "Sort" %}
+    <select name="sort">
+      <option value="updated" {% if sort == 'updated' %}selected{% endif %}>{% translate "Last updated" %}</option>
+      <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>{% translate "Waiting longest" %}</option>
+      <option value="created" {% if sort == 'created' %}selected{% endif %}>{% translate "Newest" %}</option>
+    </select>
+  </label>
+  <label class="grow">{% translate "Search" %}
+    <input type="search" name="search" value="{{ filters.search|default:'' }}" placeholder="{% translate 'Title or ticket number' %}">
+  </label>
+  <button class="button">{% icon "filter" 16 %}{% translate "Apply" %}</button>
+  {% if query %}<a class="button ghost" href="{% url 'web:list' %}">{% translate "Clear" %}</a>{% endif %}
+</form>
+
+{% if page.object_list %}
+<div class="table-wrap">
+<table class="tickets">
+  <thead>
+    <tr>
+      <th scope="col">{% translate "Ticket" %}</th>
+      <th scope="col">{% translate "Request" %}</th>
+      <th scope="col">{% translate "Sent by" %}</th>
+      <th scope="col">{% translate "Where it is" %}</th>
+      <th scope="col">{% translate "Status" %}</th>
+      <th scope="col">{% translate "Taken by" %}</th>
+      <th scope="col">{% translate "Updated" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for ticket in page %}
+    <tr>
+      <td class="nowrap"><a class="ticket-id" href="{% url 'web:ticket' ticket.public_id %}">{{ ticket.public_id }}</a></td>
+      <td class="request">
+        <a href="{% url 'web:ticket' ticket.public_id %}">{{ ticket.title }}</a>
+        {% if ticket.description %}<span class="excerpt">{{ ticket.description|truncatechars:90 }}</span>{% endif %}
+        <span class="tags">{% include "web/_type_tag.html" %}</span>
+      </td>
+      <td><bdi>{% if ticket.creator_team %}{{ ticket.creator_team.name }}{% else %}{{ ticket.creator }}{% endif %}</bdi></td>
+      <td>{% include "web/_where.html" %}</td>
+      <td>{% include "web/_pill.html" %}</td>
+      <td>{% if ticket.pk in handled %}{% for step in ticket.steps.all %}{% if step.state == 'active' and step.claimed_by %}<span class="avatar small t{{ step.claimed_by.username|tint }}" title="{{ step.claimed_by }}">{{ step.claimed_by|initials }}</span>{% endif %}{% endfor %}{% endif %}</td>
+      <td class="nowrap muted" title="{{ ticket.updated_at }}">{{ ticket.updated_at|waited }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "web/_pager.html" %}
+{% else %}
+<div class="empty-state">
+  <p>{% translate "No ticket matches these filters." %}</p>
+  <a class="button ghost" href="{% url 'web:list' %}">{% translate "Clear the filters" %}</a>
+</div>
+{% endif %}
+{% endblock %}

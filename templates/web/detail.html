@@ -1,0 +1,182 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{{ ticket.public_id }}{% endblock %}
+{% block content %}
+<div class="ticket-head">
+  <p class="crumbs"><a href="{% url 'web:list' %}">{% translate "Tickets" %}</a> / <span class="ticket-id">{{ ticket.public_id }}</span></p>
+  <h1>{{ ticket.title }}</h1>
+  <div class="head-meta">{% include "web/_pill.html" %}{% include "web/_type_tag.html" %}</div>
+</div>
+
+{# The route: where the ticket goes, where it is now #}
+<ol class="route" aria-label="{% translate 'Route of the ticket' %}">
+  <li class="stop done"><span class="stop-dot">{% icon "check" 14 %}</span><span class="stop-name"><bdi>{% if ticket.creator_team %}{{ ticket.creator_team.name }}{% else %}{{ ticket.creator }}{% endif %}</bdi></span><span class="stop-note">{% translate "Sent" %}</span></li>
+  {% for stop in route %}
+  <li class="stop {{ stop.state }}"{% if stop.state == 'current' %} aria-current="step"{% endif %}>
+    <span class="stop-dot">{% if stop.state == 'done' %}{% icon "check" 14 %}{% else %}{{ forloop.counter }}{% endif %}</span>
+    <span class="stop-name">{% for step in stop.steps %}<bdi>{{ step.queue_label }}</bdi>{% if not forloop.last %} + {% endif %}{% endfor %}</span>
+    <span class="stop-note">{% for step in stop.steps %}{% if step.name != step.queue_label %}{{ step.name }}{% endif %}{% if step.state == 'skipped' %} ({% translate "skipped" %}){% endif %}{% endfor %}</span>
+  </li>
+  {% endfor %}
+</ol>
+
+<div class="ticket-grid">
+  <div class="ticket-main">
+
+    {% if ticket.description %}
+    <section class="panel">
+      <h2 class="panel-title">{% translate "Request" %}</h2>
+      <p class="description">{{ ticket.description|linebreaksbr }}</p>
+    </section>
+    {% endif %}
+
+    {# What I can do on each active step #}
+    {% for a in step_actions %}
+    <section class="panel step-panel">
+      <div class="step-head">
+        <div>
+          <h2 class="panel-title">{{ a.step.name }}</h2>
+          <p class="muted">{% blocktranslate with queue=a.step.queue_label t=a.step.activated_at|waited %}{{ queue }}, waiting for {{ t }}{% endblocktranslate %}</p>
+        </div>
+        {% if a.step.claimed_by %}<span class="holder"><span class="avatar t{{ a.step.claimed_by.username|tint }}">{{ a.step.claimed_by|initials }}</span>{{ a.step.claimed_by }}</span>
+        {% else %}<span class="holder muted">{% translate "Nobody has it yet" %}</span>{% endif %}
+      </div>
+
+      <div class="actions">
+        {% if a.claim %}{% include "web/_action_button.html" with action="claim" label=_("Take it") icon_name="hand" primary=True %}{% endif %}
+        {% if a.unclaim %}{% include "web/_action_button.html" with action="unclaim" label=_("Release") icon_name="undo-2" %}{% endif %}
+        {% if a.assign %}
+        <form method="post" action="{% url 'web:action' ticket.public_id 'assign' %}" class="inline-form">
+          {% csrf_token %}<input type="hidden" name="step" value="{{ a.step.pk }}"><input type="hidden" name="version" value="{{ ticket.version }}">
+          <label class="visually-hidden" for="assignee-{{ a.step.pk }}">{% translate "Assign to" %}</label>
+          <select id="assignee-{{ a.step.pk }}" name="assignee" required>
+            <option value="">{% translate "Assign to…" %}</option>
+            {% for person in a.assignees %}<option value="{{ person.username }}">{{ person }}</option>{% endfor %}
+          </select>
+          <button class="button ghost">{% icon "user-plus" 16 %}{% translate "Assign" %}</button>
+        </form>
+        {% endif %}
+      </div>
+
+      {% if a.work %}
+      <details class="action-form" {% if a.step.claimed_by_id == user.pk %}open{% endif %}>
+        <summary>{% icon "check" 16 %}{% translate "Finish this step" %}</summary>
+        <form method="post" action="{% url 'web:action' ticket.public_id 'complete' %}">
+          {% csrf_token %}<input type="hidden" name="step" value="{{ a.step.pk }}"><input type="hidden" name="version" value="{{ ticket.version }}">
+          {% for field in a.step.fields %}{% include "web/_step_field.html" %}{% endfor %}
+          <label>{% translate "Comment for the requester (optional)" %}<textarea name="comment" rows="2"></textarea></label>
+          <label>{% translate "Then send it to (optional)" %}
+            <select name="forward_to">
+              <option value="">{% translate "Nobody else: continue the route" %}</option>
+              {% for t in forward_teams %}<option value="team:{{ t.code }}">{{ t.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <button class="button">{% translate "Finish step" %}</button>
+        </form>
+      </details>
+      <details class="action-form">
+        <summary>{% icon "rotate-ccw" 16 %}{% translate "Send back" %}</summary>
+        <form method="post" action="{% url 'web:action' ticket.public_id 'send_back' %}">
+          {% csrf_token %}<input type="hidden" name="step" value="{{ a.step.pk }}"><input type="hidden" name="version" value="{{ ticket.version }}">
+          <label>{% translate "What is missing or wrong?" %}<textarea name="reason" rows="2" required></textarea></label>
+          <button class="button ghost">{% translate "Send back to the previous step" %}</button>
+        </form>
+      </details>
+      {% endif %}
+      {% if a.skip %}
+      <details class="action-form">
+        <summary>{% icon "skip-forward" 16 %}{% translate "Skip this step" %}</summary>
+        <form method="post" action="{% url 'web:action' ticket.public_id 'skip' %}">
+          {% csrf_token %}<input type="hidden" name="step" value="{{ a.step.pk }}"><input type="hidden" name="version" value="{{ ticket.version }}">
+          <label>{% translate "Why can it be skipped?" %}<textarea name="reason" rows="2" required></textarea></label>
+          <button class="button ghost">{% translate "Skip step" %}</button>
+        </form>
+      </details>
+      {% endif %}
+    </section>
+    {% endfor %}
+
+    {# What the creator can do #}
+    {% if creator_actions.resubmit %}
+    <section class="panel callout">
+      <h2 class="panel-title">{% translate "This ticket was sent back to you" %}</h2>
+      {% if last_team_comment %}<blockquote class="reason">{{ last_team_comment.body|linebreaksbr }}</blockquote>{% endif %}
+      <p class="muted">{% translate "Answer below, then send it again." %}</p>
+      <form method="post" action="{% url 'web:action' ticket.public_id 'resubmit' %}">
+        {% csrf_token %}<input type="hidden" name="version" value="{{ ticket.version }}">
+        <label>{% translate "Your answer" %}<textarea name="comment" rows="2"></textarea></label>
+        <button class="button">{% icon "send" 16 %}{% translate "Send again" %}</button>
+      </form>
+    </section>
+    {% endif %}
+    {% if creator_actions.confirm %}
+    <section class="panel callout good">
+      <h2 class="panel-title">{% translate "Is everything done?" %}</h2>
+      <p class="muted">{% translate "Confirm to close the ticket. Without an answer it closes by itself after 7 days." %}</p>
+      <div class="actions">
+        {% include "web/_action_button.html" with action="confirm" label=_("Yes, close it") icon_name="check" primary=True %}
+      </div>
+      <details class="action-form">
+        <summary>{% icon "rotate-ccw" 16 %}{% translate "No, reopen it" %}</summary>
+        <form method="post" action="{% url 'web:action' ticket.public_id 'reopen' %}">
+          {% csrf_token %}<input type="hidden" name="version" value="{{ ticket.version }}">
+          <label>{% translate "What is still wrong?" %}<textarea name="reason" rows="2" required></textarea></label>
+          <button class="button ghost">{% translate "Reopen" %}</button>
+        </form>
+      </details>
+    </section>
+    {% endif %}
+
+    {# Activity: history and comments together #}
+    <section class="panel">
+      <h2 class="panel-title">{% translate "Activity" %}</h2>
+      <form class="comment-form" method="post" action="{% url 'web:action' ticket.public_id 'comment' %}">
+        {% csrf_token %}
+        <label class="visually-hidden" for="comment-body">{% translate "Comment" %}</label>
+        <textarea id="comment-body" name="body" rows="2" required placeholder="{% translate 'Write a comment…' %}"></textarea>
+        <div class="comment-tools">
+          {% if handler %}<label class="check"><input type="checkbox" name="internal" value="1"> {% icon "lock" 14 %}{% translate "Internal note (the requester will not see it)" %}</label>{% endif %}
+          <button class="button">{% icon "message-square" 16 %}{% translate "Comment" %}</button>
+        </div>
+      </form>
+      <ol class="timeline">
+        {% for item in activity %}
+        {% if item.kind == 'comment' %}
+        <li class="t-comment{% if item.internal %} internal{% endif %}">
+          <span class="avatar small t{% if item.who %}{{ item.who.username|tint }}{% else %}0{% endif %}">{% if item.who %}{{ item.who|initials }}{% else %}{% icon "building-2" 12 %}{% endif %}</span>
+          <div class="bubble">
+            <p class="bubble-head"><b>{% if item.mine %}{% translate "You" %}{% elif item.who %}{{ item.who }}{% else %}{% translate "The team" %}{% endif %}</b>{% if item.internal %}<span class="tag lock">{% icon "lock" 12 %}{% translate "Internal" %}</span>{% endif %}<span class="muted" title="{{ item.at }}">{{ item.at|ago }}</span></p>
+            <p>{{ item.body|linebreaksbr }}</p>
+          </div>
+        </li>
+        {% else %}
+        <li class="t-event">{% if item.actor %}<span class="avatar tiny t{{ item.actor.username|tint }}" title="{% if item.mine %}{% translate 'You' %}{% else %}{{ item.actor }}{% endif %}">{{ item.actor|initials }}</span>{% else %}<span class="t-dot"></span>{% endif %}<span>{{ item.text }}{% if item.actor %} <span class="muted">{% if item.mine %}{% translate "by you" %}{% else %}{% blocktranslate with name=item.actor %}by {{ name }}{% endblocktranslate %}{% endif %}</span>{% endif %}</span><span class="muted" title="{{ item.at }}">{{ item.at|ago }}</span></li>
+        {% endif %}
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <aside class="ticket-side">
+    <section class="panel">
+      <dl class="facts">
+        <dt>{% translate "Status" %}</dt><dd>{% include "web/_pill.html" %}</dd>
+        <dt>{% translate "Where it is" %}</dt><dd>{% include "web/_where.html" %}</dd>
+        <dt>{% translate "Sent by" %}</dt><dd><bdi>{{ ticket.creator }}</bdi>{% if ticket.creator_team %}<br><span class="muted">{{ ticket.creator_team.name }}</span>{% endif %}</dd>
+        {% if ticket.store %}<dt>{% translate "Store" %}</dt><dd>{{ ticket.store.code }} <span class="muted">{{ ticket.store.name }}</span></dd>{% endif %}
+        <dt>{% translate "Created" %}</dt><dd>{{ ticket.created_at|date:"j M Y, H:i" }}</dd>
+        <dt>{% translate "Updated" %}</dt><dd>{{ ticket.updated_at|date:"j M Y, H:i" }}</dd>
+      </dl>
+    </section>
+    {% if creator_actions.cancel %}
+    <details class="action-form danger">
+      <summary>{% icon "circle-x" 16 %}{% translate "Cancel this ticket" %}</summary>
+      <form method="post" action="{% url 'web:action' ticket.public_id 'cancel' %}">
+        {% csrf_token %}<input type="hidden" name="version" value="{{ ticket.version }}">
+        <label>{% translate "Reason (optional)" %}<textarea name="reason" rows="2"></textarea></label>
+        <button class="button danger">{% translate "Cancel ticket" %}</button>
+      </form>
+    </details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

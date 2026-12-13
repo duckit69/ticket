@@ -20,6 +20,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F, Max, Min
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from apps.accounts.models import Membership, Team, User
 from apps.notifications.services import notify_for_event
@@ -75,12 +76,12 @@ def create_ticket(
       - general: the creator lists `targets`, one after another or all at once (parallel).
     """
     if not title.strip():
-        raise InvalidData("A title is required.", {"title": "Required."})
+        raise InvalidData(_("A title is required."), {"title": "Required."})
     creator_team = _resolve_creator_team(actor, creator_team)
     if store is None and creator_team is not None and creator_team.is_store:
         store = creator_team
     if store is not None and not store.is_store:
-        raise InvalidData("This team is not a store.", {"store": "Must be a store."})
+        raise InvalidData(_("This team is not a store."), {"store": "Must be a store."})
 
     with transaction.atomic():
         ticket = Ticket(
@@ -112,7 +113,7 @@ def create_ticket(
 def _resolve_creator_team(actor: User, team: Team | None) -> Team | None:
     if team is not None:
         if not policies.can_create_from(actor, team):
-            raise NotAllowed("You cannot create tickets for this team.")
+            raise NotAllowed(_("You cannot create tickets for this team."))
         return team
 
     candidates = [
@@ -125,9 +126,9 @@ def _resolve_creator_team(actor: User, team: Team | None) -> Team | None:
     if actor.is_superuser:
         return None
     if not candidates:
-        raise NotAllowed("You are not allowed to create tickets.")
+        raise NotAllowed(_("You are not allowed to create tickets."))
     raise InvalidData(
-        "You belong to several teams: choose the one you are sending from.",
+        _("You belong to several teams: choose the one you are sending from."),
         {"creator_team": "Required."},
     )
 
@@ -136,14 +137,16 @@ def _steps_from_template(ticket: Ticket, key: str, store: Team | None) -> list[T
     template = WorkflowTemplate.objects.filter(key=key, is_active=True).first()
     version = template.current_version() if template else None
     if version is None:
-        raise InvalidData(f"No published template {key!r}.", {"template": "Unknown."})
+        raise InvalidData(
+            _("No published template %(key)r.") % {"key": key}, {"template": "Unknown."}
+        )
 
     ticket.template_version = version
     ticket.is_confidential = template.is_confidential
     steps = []
     for definition in version.steps.select_related("team"):
         if definition.goes_to_ticket_store and store is None:
-            raise InvalidData("This template needs a store.", {"store": "Required."})
+            raise InvalidData(_("This template needs a store."), {"store": "Required."})
         steps.append(
             TicketStep(
                 position=definition.position,
@@ -158,9 +161,11 @@ def _steps_from_template(ticket: Ticket, key: str, store: Team | None) -> list[T
 
 def _steps_from_targets(ticket: Ticket, targets: list[Target], parallel: bool) -> list[TicketStep]:
     if not targets:
-        raise InvalidData("Choose at least one destination.", {"targets": "Required."})
+        raise InvalidData(_("Choose at least one destination."), {"targets": "Required."})
     if len(targets) > MAX_TARGETS:
-        raise InvalidData(f"At most {MAX_TARGETS} destinations.", {"targets": "Too many."})
+        raise InvalidData(
+            _("At most %(n)d destinations.") % {"n": MAX_TARGETS}, {"targets": "Too many."}
+        )
     return [
         TicketStep(
             position=0 if parallel else index,
@@ -191,9 +196,9 @@ def claim_step(actor: User, ticket: Ticket, step_id: int, expected_version=None)
         if step.claimed_by_id == actor.pk:
             return change.ticket  # already yours: nothing to do
         if step.claimed_by_id is not None:
-            raise Conflict("Someone else already took this step.")
+            raise Conflict(_("Someone else already took this step."))
         if not policies.can_claim(actor, step):
-            raise NotAllowed("You cannot take this step.")
+            raise NotAllowed(_("You cannot take this step."))
         _set_claim(step, actor)
         change.emit(Event.STEP_CLAIMED, step=step)
     return change.ticket
@@ -203,11 +208,11 @@ def unclaim_step(actor: User, ticket: Ticket, step_id: int, expected_version=Non
     with _change(ticket, actor, expected_version) as change:
         step = _active_step(change.ticket, step_id)
         if step.claimed_by_id is None:
-            raise Conflict("Nobody has this step.")
+            raise Conflict(_("Nobody has this step."))
         if step.user_id:
-            raise Conflict("This step was sent to one person; a manager can reassign it.")
+            raise Conflict(_("This step was sent to one person; a manager can reassign it."))
         if step.claimed_by_id != actor.pk and not policies.can_manage_step(actor, step):
-            raise NotAllowed("Only the person on it or a manager can release this step.")
+            raise NotAllowed(_("Only the person on it or a manager can release this step."))
         released = step.claimed_by.username
         _set_claim(step, None)
         change.emit(Event.STEP_UNCLAIMED, step=step, released=released)
@@ -220,11 +225,11 @@ def assign_step(
     with _change(ticket, actor, expected_version) as change:
         step = _active_step(change.ticket, step_id)
         if not policies.can_manage_step(actor, step):
-            raise NotAllowed("Only a manager of this team can assign.")
+            raise NotAllowed(_("Only a manager of this team can assign."))
         if step.user_id and not actor.is_superuser:
-            raise NotAllowed("Only a super admin can reassign a step sent to one person.")
+            raise NotAllowed(_("Only a super admin can reassign a step sent to one person."))
         if not policies.can_be_assigned(assignee, step):
-            raise InvalidData("This person is not in the team.", {"assignee": "Not in team."})
+            raise InvalidData(_("This person is not in the team."), {"assignee": "Not in team."})
 
         previous = step.claimed_by.username if step.claimed_by else None
         if step.user_id:
@@ -261,7 +266,7 @@ def complete_step(
         try:
             step.data = clean_step_data(step.fields, data or {})
         except ValidationError as error:
-            raise InvalidData("Some fields are missing or wrong.", error.message_dict) from None
+            raise InvalidData(_("Some fields are missing or wrong."), error.message_dict) from None
 
         step.state = State.DONE
         step.completed_by = actor
@@ -284,9 +289,9 @@ def skip_step(
     with _change(ticket, actor, expected_version) as change:
         step = _active_step(change.ticket, step_id)
         if not step.skippable:
-            raise Conflict("This step cannot be skipped.")
+            raise Conflict(_("This step cannot be skipped."))
         if not policies.can_manage_step(actor, step):
-            raise NotAllowed("Only a manager of this team can skip a step.")
+            raise NotAllowed(_("Only a manager of this team can skip a step."))
         _require_text(reason, "reason")
 
         step.state = State.SKIPPED
@@ -334,7 +339,7 @@ def resubmit(actor: User, ticket: Ticket, comment: str = "", expected_version=No
     with _change(ticket, actor, expected_version) as change:
         _check_creator(actor, change.ticket)
         if change.ticket.status != TicketStatus.WAITING_ON_REQUESTER:
-            raise Conflict("The ticket is not waiting for you.")
+            raise Conflict(_("The ticket is not waiting for you."))
         if comment.strip():
             _add_comment(change, comment, internal=False)
         change.ticket.status = TicketStatus.OPEN
@@ -359,7 +364,7 @@ def reopen(actor: User, ticket: Ticket, reason: str, expected_version=None) -> T
         _require_text(reason, "reason")
         last = _last_done_position(change.ticket)
         if last is None:
-            raise Conflict("No completed step to send the ticket back to.")
+            raise Conflict(_("No completed step to send the ticket back to."))
         comment = _add_comment(change, reason, internal=False)
         change.ticket.status = TicketStatus.OPEN
         change.ticket.resolved_at = None
@@ -372,7 +377,7 @@ def cancel(actor: User, ticket: Ticket, reason: str = "", expected_version=None)
     with _change(ticket, actor, expected_version) as change:
         _check_creator(actor, change.ticket)
         if change.ticket.is_finished:
-            raise Conflict("The ticket is already finished.")
+            raise Conflict(_("The ticket is already finished."))
         if reason.strip():
             _add_comment(change, reason, internal=False)
         change.ticket.status = TicketStatus.CANCELLED
@@ -388,7 +393,7 @@ def update_ticket(actor: User, ticket: Ticket, changes: dict, expected_version=N
     with _change(ticket, actor, expected_version) as change:
         _check_creator(actor, change.ticket)
         if change.ticket.is_finished:
-            raise Conflict("A finished ticket cannot be edited.")
+            raise Conflict(_("A finished ticket cannot be edited."))
         changed = []
         for name, value in changes.items():
             if name in allowed and getattr(change.ticket, name) != value:
@@ -408,7 +413,7 @@ def add_comment(actor: User, ticket: Ticket, body: str, internal: bool = False) 
     """Comments do not change the ticket's version, so they never block someone's edit."""
     _require_text(body, "body")
     if internal and not is_handler(actor, ticket):
-        raise NotAllowed("Only people working on the ticket can write internal notes.")
+        raise NotAllowed(_("Only people working on the ticket can write internal notes."))
     with _change(ticket, actor, bump_version=False) as change:
         comment = _add_comment(change, body, internal)
     return comment
@@ -482,16 +487,16 @@ def _refresh_status(ticket: Ticket):
 def _active_step(ticket: Ticket, step_id) -> TicketStep:
     step = ticket.steps.select_related("team", "claimed_by").filter(pk=step_id).first()
     if step is None:
-        raise InvalidData("This step does not belong to the ticket.", {"step": "Unknown."})
+        raise InvalidData(_("This step does not belong to the ticket."), {"step": "Unknown."})
     if ticket.is_finished or step.state != State.ACTIVE:
-        raise Conflict("This step is not active.")
+        raise Conflict(_("This step is not active."))
     step.ticket = ticket  # policies read ticket.is_confidential
     return step
 
 
 def _check_can_work(actor: User, step: TicketStep, change: _Change):
     if not policies.can_work_on(actor, step):
-        raise NotAllowed("You cannot work on this step.")
+        raise NotAllowed(_("You cannot work on this step."))
     if step.claimed_by_id is None:
         _set_claim(step, actor)
         change.emit(Event.STEP_CLAIMED, step=step)
@@ -499,17 +504,17 @@ def _check_can_work(actor: User, step: TicketStep, change: _Change):
 
 def _check_creator(actor: User, ticket: Ticket):
     if not policies.can_act_as_creator(actor, ticket):
-        raise NotAllowed("Only the ticket creator can do this.")
+        raise NotAllowed(_("Only the ticket creator can do this."))
 
 
 def _require_status(ticket: Ticket, status):
     if ticket.status != status:
-        raise Conflict(f"The ticket must be {status} for this.")
+        raise Conflict(_("The ticket must be %(status)s for this.") % {"status": status})
 
 
 def _require_text(value: str, field: str):
     if not (value or "").strip():
-        raise InvalidData(f"{field} is required.", {field: "Required."})
+        raise InvalidData(_("%(field)s is required.") % {"field": field}, {field: "Required."})
 
 
 def _set_claim(step: TicketStep, user: User | None):
@@ -567,7 +572,9 @@ def _reopen_position(change: _Change, position: int):
 
 def _insert_steps_after(change: _Change, position: int, targets: list[Target]):
     if len(targets) > MAX_TARGETS:
-        raise InvalidData(f"At most {MAX_TARGETS} destinations.", {"forward_to": "Too many."})
+        raise InvalidData(
+            _("At most %(n)d destinations.") % {"n": MAX_TARGETS}, {"forward_to": "Too many."}
+        )
     ticket = change.ticket
     ticket.steps.filter(position__gt=position).update(position=F("position") + 1)
     for target in targets:

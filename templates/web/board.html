@@ -1,0 +1,37 @@
+{% extends "web/base.html" %}{% load i18n static web %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block main_class %}board-page{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ team.name }}</h1>
+    <p class="sub">{% if team.kind == 'store' %}{% translate "Store" %} {{ team.code }}{% else %}{% translate "Tickets waiting for your team" %}{% endif %}</p>
+  </div>
+  <div class="head-tools">
+    {% if teams|length > 1 %}
+    <form method="get" class="team-switch">
+      <label for="team" class="visually-hidden">{% translate "Team" %}</label>
+      <select id="team" name="team" onchange="this.form.submit()">
+        {% for t in teams %}<option value="{{ t.code }}" {% if t.code == team.code %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+      </select>
+      <noscript><button>{% translate "Show" %}</button></noscript>
+    </form>
+    {% endif %}
+    <a class="button ghost" href="{% url 'board' team.code %}" target="_blank" rel="noopener">{% icon "tv" 16 %}{% translate "TV screen" %}</a>
+  </div>
+</div>
+
+<div class="kanban" id="kanban">
+  {% for column in columns %}
+  <section class="lane lane-{{ column.key }}" aria-labelledby="lane-{{ column.key }}">
+    <h2 id="lane-{{ column.key }}"><span>{{ column.title }}</span><span class="lane-count">{{ column.cards|length }}</span></h2>
+    <ol class="cards">
+      {% for card in column.cards %}{% include "web/_card.html" %}
+      {% empty %}<li class="lane-empty">{% if column.key == 'to_take' %}{% translate "Nothing to take." %}{% elif column.key == 'in_progress' %}{% translate "Nobody is on a ticket." %}{% else %}{% translate "None." %}{% endif %}</li>
+      {% endfor %}
+    </ol>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/refresh.js' %}" data-target="kanban" data-seconds="60"></script>{% endblock %}

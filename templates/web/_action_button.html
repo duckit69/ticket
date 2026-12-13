@@ -1,0 +1,4 @@
+{% load web %}<form method="post" action="{% url 'web:action' ticket.public_id action %}" class="inline-form">
+  {% csrf_token %}{% if a %}<input type="hidden" name="step" value="{{ a.step.pk }}">{% endif %}<input type="hidden" name="version" value="{{ ticket.version }}">
+  <button class="button{% if not primary %} ghost{% endif %}">{% icon icon_name 16 %}{{ label }}</button>
+</form>

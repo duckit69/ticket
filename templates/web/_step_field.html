@@ -1,0 +1,12 @@
+{% with name="data_"|add:field.name %}
+{% if field.type == "checkbox" %}
+<label class="check"><input type="checkbox" name="{{ name }}"{% if field.required %} required{% endif %}> {{ field.label|default:field.name }}</label>
+{% else %}
+<label><span>{{ field.label|default:field.name }}{% if field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</span>
+  {% if field.type == "textarea" %}<textarea name="{{ name }}" rows="3"{% if field.required %} required{% endif %}></textarea>
+  {% elif field.type == "choice" %}<select name="{{ name }}"{% if field.required %} required{% endif %}><option value=""></option>{% for c in field.choices %}<option>{{ c }}</option>{% endfor %}</select>
+  {% else %}<input name="{{ name }}" type="{% if field.type == 'email' %}email{% elif field.type == 'date' %}date{% elif field.type == 'number' %}number{% else %}text{% endif %}"{% if field.type == 'number' %} step="any"{% endif %}{% if field.required %} required{% endif %}>
+  {% endif %}
+</label>
+{% endif %}
+{% endwith %}

@@ -1,0 +1,18 @@
+{% load i18n web %}<li class="card{% if card.step and card.since|is_late %} late{% endif %}">
+  <a class="card-link" href="{% url 'web:ticket' card.ticket.public_id %}">
+    <span class="card-id">{{ card.ticket.public_id }}</span>
+    <span class="card-title">{% if card.ticket.is_confidential and role == 'viewer' %}{% translate "Confidential ticket" %}{% else %}{{ card.ticket.title }}{% endif %}</span>
+  </a>
+  {% if card.ticket.template_version or card.ticket.is_confidential %}<div class="card-tags">{% include "web/_type_tag.html" with ticket=card.ticket no_general=True %}</div>{% endif %}
+  <p class="card-from">{% icon "store" 14 %}<bdi>{{ card.sent_by }}</bdi></p>
+  <div class="card-foot">
+    <span class="card-age" title="{% translate 'Waiting for' %}">{% icon "clock" 14 %}{{ card.since|waited }}</span>
+    {% if card.who %}<span class="avatar small t{{ card.who.username|tint }}" title="{{ card.who }}">{{ card.who|initials }}</span>
+    {% elif card.can_claim %}
+    <form method="post" action="{% url 'web:action' card.ticket.public_id 'claim' %}">
+      {% csrf_token %}<input type="hidden" name="step" value="{{ card.step.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button class="take">{% icon "hand" 14 %}{% translate "Take" %}</button>
+    </form>
+    {% endif %}
+  </div>
+</li>

@@ -2,6 +2,7 @@
 <html lang="{{ language }}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
+  <link rel="icon" href="{% static 'web/favicon.svg' %}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ team.name }} · {% translate "Tickets" %}</title>
   <link rel="preload" href="{% static 'tickets/fonts/readex-pro-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>

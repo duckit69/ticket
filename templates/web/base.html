@@ -1,0 +1,55 @@
+{% load i18n static web %}{% get_current_language as LANG %}<!DOCTYPE html>
+<html lang="{{ LANG }}" dir="{% if LANG == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Tradifoot Tickets</title>
+  <link rel="icon" href="{% static 'web/favicon.svg' %}">
+  <link rel="stylesheet" href="{% static 'tickets/base.css' %}">
+  <link rel="stylesheet" href="{% static 'web/app.css' %}">
+</head>
+<body>
+  <a class="skip" href="#content">{% translate "Skip to content" %}</a>
+
+  <nav class="sidebar" aria-label="{% translate 'Main menu' %}">
+    <a class="brand" href="{% url 'web:home' %}">Tradifoot <span>Tickets</span></a>
+    <a class="new-ticket" href="{% url 'web:new' %}">{% icon "plus" %}<span>{% translate "New ticket" %}</span></a>
+    <ul>
+      <li><a href="{% url 'web:board' %}" {% if section == 'board' %}aria-current="page"{% endif %}>{% icon "square-kanban" %}<span>{% translate "Board" %}</span></a></li>
+      <li><a href="{% url 'web:list' %}" {% if section == 'list' %}aria-current="page"{% endif %}>{% icon "list" %}<span>{% translate "All tickets" %}</span></a></li>
+      <li><a href="{% url 'web:my-requests' %}" {% if section == 'mine' %}aria-current="page"{% endif %}>{% icon "inbox" %}<span>{% translate "My requests" %}</span></a></li>
+      <li><a href="{% url 'web:notifications' %}" {% if section == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" %}<span>{% translate "Notifications" %}</span>{% if unread_count %}<b class="badge">{{ unread_count }}</b>{% endif %}</a></li>
+    </ul>
+    {% if user.is_superuser %}
+    <ul class="secondary">
+      <li><a href="{% url 'admin:index' %}">{% icon "settings" %}<span>{% translate "Settings" %}</span></a></li>
+    </ul>
+    {% endif %}
+  </nav>
+
+  <div class="main">
+    <header class="topbar">
+      <form class="search" action="{% url 'web:search' %}" role="search">
+        {% icon "search" %}
+        <input name="q" type="search" placeholder="{% translate 'Search a ticket number or a title' %}" aria-label="{% translate 'Search' %}" value="{{ request.GET.search|default:'' }}">
+      </form>
+      <div class="me">
+        <span class="avatar t{{ user.username|tint }}" title="{{ user }}">{{ user|initials }}</span>
+        <span class="me-name">{{ user }}</span>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-button" title="{% translate 'Sign out' %}" aria-label="{% translate 'Sign out' %}">{% icon "log-out" %}</button></form>
+      </div>
+    </header>
+
+    {% if messages %}
+    <div class="flash" role="status">
+      {% for message in messages %}<p class="{{ message.tags }}">{% if message.tags == 'success' %}{% icon "check" 16 %}{% else %}{% icon "circle-x" 16 %}{% endif %}{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <main id="content" class="{% block main_class %}{% endblock %}">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

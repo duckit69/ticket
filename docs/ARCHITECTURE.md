@@ -68,7 +68,7 @@ of them are done or skipped. Example – onboarding v1:
 
 **Visibility.** The creator sees their tickets in *tracking* view: status, steps and queue names, comments,
 no person names, no internal notes, no form data. Handlers see the *full* view: anyone who has, had or was given
-a step; managers of every team the ticket went through; members of a team where a step is waiting now
+a step; managers of every team the ticket went through; members of every team the ticket has reached
 (not for confidential tickets); super admins.
 
 **Sending back** returns the ticket to the previous position, to the same people who did it. From the first

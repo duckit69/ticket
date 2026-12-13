@@ -1,0 +1,97 @@
+{% extends "web/base.html" %}{% load i18n web %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% block title %}{% translate "New ticket" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "New ticket" %}</h1>
+    <p class="sub">{% translate "Choose what you need. Known processes already know their route." %}</p>
+  </div>
+</div>
+
+{% if not can_create %}
+<div class="empty-state">
+  <p>{% translate "Your account cannot send tickets. In a store, only the store manager sends tickets." %}</p>
+</div>
+{% else %}
+<form method="post" class="new-form">
+  {% csrf_token %}
+
+  <fieldset class="types">
+    <legend>{% translate "What do you need?" %}</legend>
+    <label class="type-option">
+      <input type="radio" name="type" value="general" {% if chosen.type == 'general' or not chosen.type %}checked{% endif %}>
+      <span class="type-body">
+        <span class="type-name">{% translate "General request" %}</span>
+        <span class="type-route">{% translate "You choose who receives it" %}</span>
+      </span>
+    </label>
+    {% for template, version in templates %}
+    <label class="type-option">
+      <input type="radio" name="type" value="{{ template.key }}" {% if chosen.type == template.key %}checked{% endif %}>
+      <span class="type-body">
+        <span class="type-name"><span class="swatch t{{ template.key|tint }}"></span>{{ template.name }}{% if template.is_confidential %} {% icon "lock" 13 %}{% endif %}</span>
+        <span class="type-route">{% for step in version.steps.all %}<bdi>{% if step.goes_to_ticket_store %}{% translate "the store" %}{% else %}{{ step.team.name }}{% endif %}</bdi>{% if not forloop.last %}<span class="arrow" aria-hidden="true">{% if LANGUAGE_BIDI %}←{% else %}→{% endif %}</span>{% endif %}{% endfor %}</span>
+      </span>
+    </label>
+    {% endfor %}
+  </fieldset>
+
+  <div class="panel form-panel">
+    <label><span>{% translate "Title" %} <span class="required" aria-hidden="true">*</span></span>
+      <input name="title" required maxlength="200" value="{{ chosen.title|default:'' }}" placeholder="{% translate 'e.g. Cash desk 2 frozen on the payment screen' %}">
+    </label>
+    <label>{% translate "Details" %}
+      <textarea name="description" rows="4" placeholder="{% translate 'What happened, since when, what you already tried' %}">{{ chosen.description|default:'' }}</textarea>
+    </label>
+
+    <div class="only-general">
+      <fieldset class="targets">
+        <legend>{% translate "Send to" %} <span class="required" aria-hidden="true">*</span></legend>
+        <p class="hint">{% translate "Departments" %}</p>
+        <div class="chips">
+          {% for team in departments %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span>{{ team.name }}</span></label>{% endfor %}
+        </div>
+        <p class="hint">{% translate "Stores" %}</p>
+        <div class="chips">
+          {% for team in stores %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span>{{ team.code }} {{ team.name }}</span></label>{% endfor %}
+        </div>
+        {% if people %}
+        <label class="person-pick">{% translate "Or one person" %}
+          <select name="targets">
+            <option value="">—</option>
+            {% for person in people %}<option value="user:{{ person.username }}">{{ person }}</option>{% endfor %}
+          </select>
+        </label>
+        {% endif %}
+      </fieldset>
+      <fieldset class="mode">
+        <legend>{% translate "If you choose several" %}</legend>
+        <label class="check"><input type="radio" name="parallel" value="0" {% if chosen.parallel != '1' %}checked{% endif %}> {% translate "One after another, in the order above" %}</label>
+        <label class="check"><input type="radio" name="parallel" value="1" {% if chosen.parallel == '1' %}checked{% endif %}> {% translate "All at the same time" %}</label>
+      </fieldset>
+    </div>
+
+    <label>{% translate "Store concerned" %}
+      <select name="store">
+        <option value="">{% translate "No store" %}</option>
+        {% for s in stores %}<option value="{{ s.code }}" {% if chosen.store == s.code %}selected{% endif %}>{{ s.code }} {{ s.name }}</option>{% endfor %}
+      </select>
+      <span class="hint">{% translate "Required for processes that end in a store, such as a new worker's arrival." %}</span>
+    </label>
+
+    {% if creator_teams|length > 1 %}
+    <label>{% translate "Send as" %}
+      <select name="creator_team" required>
+        {% for t in creator_teams %}<option value="{{ t.code }}" {% if chosen.creator_team == t.code %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% endif %}
+
+    <div class="form-end">
+      <a class="button ghost" href="{% url 'web:home' %}">{% translate "Cancel" %}</a>
+      <button class="button">{% icon "send" 16 %}{% translate "Send ticket" %}</button>
+    </div>
+  </div>
+</form>
+{% endif %}
+{% endblock %}

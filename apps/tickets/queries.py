@@ -6,7 +6,7 @@ Which tickets a user can see.
       super admins: all
       anyone who has, had or was given a step
       managers of any team the ticket went through
-      members of a team where a step is waiting now (not confidential tickets)
+      members of every team the ticket has reached (not confidential tickets)
 """
 
 from django.db.models import Q
@@ -26,11 +26,11 @@ def _handler_condition(user) -> Q:
     steps_of_user = TicketStep.objects.filter(
         Q(claimed_by=user) | Q(completed_by=user) | Q(user=user) | Q(team__in=managed)
     ).values("ticket")
-    waiting_in_my_queue = TicketStep.objects.filter(
-        team__in=working, state=TicketStep.State.ACTIVE, ticket__is_confidential=False
+    reached_my_team = TicketStep.objects.filter(
+        team__in=working, activated_at__isnull=False, ticket__is_confidential=False
     ).values("ticket")
 
-    return Q(pk__in=steps_of_user) | Q(pk__in=waiting_in_my_queue)
+    return Q(pk__in=steps_of_user) | Q(pk__in=reached_my_team)
 
 
 def visible_tickets(user):
@@ -61,4 +61,16 @@ def my_queue(user):
         )
         .select_related("ticket", "team", "claimed_by")
         .order_by("ticket__created_at")
+    )
+
+
+def handled_ids(user, tickets) -> set[int]:
+    """Of these tickets, the ids where the user sees the full view (one query for a whole page)."""
+    ids = [ticket.pk for ticket in tickets]
+    if user.is_superuser:
+        return set(ids)
+    return set(
+        Ticket.objects.filter(pk__in=ids)
+        .filter(_handler_condition(user))
+        .values_list("pk", flat=True)
     )

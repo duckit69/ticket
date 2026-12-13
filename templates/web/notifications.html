@@ -1,0 +1,25 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "Notifications" %}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>{% translate "Notifications" %}</h1></div>
+  {% if unread_count %}
+  <form method="post">{% csrf_token %}<button class="button ghost">{% icon "check" 16 %}{% translate "Mark all as read" %}</button></form>
+  {% endif %}
+</div>
+{% if items %}
+<ol class="notes">
+  {% for item in items %}
+  <li class="{% if not item.n.is_read %}unread{% endif %}">
+    <a href="{% url 'web:ticket' item.n.event.ticket.public_id %}">
+      <span class="note-text">{{ item.text }}</span>
+      <span class="note-title">{{ item.n.event.ticket.title }}</span>
+      <span class="muted">{{ item.n.created_at|ago }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<div class="empty-state"><p>{% translate "No notifications. You will see here when a ticket arrives for you or comes back to you." %}</p></div>
+{% endif %}
+{% endblock %}

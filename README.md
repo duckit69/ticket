@@ -10,6 +10,8 @@ Ticket and workflow service between Tradifoot **stores** and **departments**.
 - The creator always sees **where** the ticket is, never **who** has it.
 - Every change is an **event**: full history, KPIs later, and a feed for other apps.
 - Other apps use the versioned REST API `/api/v1` (JWT for people, API keys for apps, rate limits per tier).
+- People work in the **web app** (French, Arabic, English): a kanban board per team, a ticket list with
+  filters, "my requests", and a ticket page showing the route (e.g. RH → Informatique → RH → Magasin 011).
 - Department TVs show `/board/<team>/` in French, Arabic or English.
 
 | Read next | |
@@ -36,6 +38,7 @@ python manage.py runserver
 
 Then open:
 
+- http://localhost:8000/ – the web app (board, tickets, new ticket)
 - http://localhost:8000/admin/ – teams, people, templates, API keys
 - http://localhost:8000/api/docs/ – interactive API documentation
 - http://localhost:8000/board/IT/ – a department TV board
@@ -77,6 +80,8 @@ apps/tickets/
     idempotency.py      Idempotency-Key for safe retries
     board.py            TV page
 apps/notifications/     in-app notifications
+apps/web/               the web app: views call services.py, templates in templates/web/,
+                        styles in static/web/app.css, icons from Lucide (ISC licence)
 tests/                  one file per topic, readable as a specification
 ```
 
