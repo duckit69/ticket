@@ -14,9 +14,12 @@ edited, so they are the full history, the source for KPIs, and the feed
 other apps read.
 """
 
+import uuid
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Team
@@ -184,6 +187,45 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comment {self.pk} on {self.ticket_id}"
+
+
+def _stored_name(attachment, original_name):
+    """Files are stored as tickets/2026/12/<random>.<ext>; the real name stays in the database."""
+    extension = original_name.rsplit(".", 1)[-1].lower() if "." in original_name else "bin"
+    return f"tickets/{timezone.now():%Y/%m}/{uuid.uuid4().hex}.{extension}"
+
+
+class Attachment(models.Model):
+    """
+    A file on a ticket. Posted with a comment (or with the ticket itself, comment empty).
+    It follows its comment: files of an internal note are hidden from the requester.
+    Downloads always go through a permission check (no public URL).
+    """
+
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="attachments")
+    comment = models.ForeignKey(
+        Comment, null=True, blank=True, on_delete=models.CASCADE, related_name="attachments"
+    )
+    file = models.FileField(upload_to=_stored_name, max_length=200)
+    name = models.CharField(max_length=200, help_text="Original file name, cleaned")
+    content_type = models.CharField(max_length=120)
+    size = models.PositiveIntegerField()
+    inline = models.BooleanField(default=False, help_text="A picture the browser may display")
+    is_internal = models.BooleanField(default=False)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("attachment")
+        verbose_name_plural = _("attachments")
+        ordering = ["created_at", "id"]
+
+    def __str__(self):
+        return self.name
+
+    @property
+    def is_picture(self) -> bool:
+        return self.inline
 
 
 class TicketEvent(models.Model):

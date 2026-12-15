@@ -12,6 +12,7 @@ Ticket and workflow service between Tradifoot **stores** and **departments**.
 - Other apps use the versioned REST API `/api/v1` (JWT for people, API keys for apps, rate limits per tier).
 - People work in the **web app** (French, Arabic, English): a kanban board per team, a ticket list with
   filters, "my requests", and a ticket page showing the route (e.g. RH → Informatique → RH → Magasin 011).
+- Files on tickets: photos (straight from a phone camera), PDF and Office files, checked and private to the ticket.
 - Department TVs show `/board/<team>/` in French, Arabic or English.
 
 | Read next | |

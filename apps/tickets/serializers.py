@@ -13,7 +13,7 @@ from rest_framework import serializers
 from apps.accounts.models import Team, User
 from apps.workflows.models import WorkflowTemplate
 
-from .models import Comment, Ticket, TicketEvent, TicketStep
+from .models import Attachment, Comment, Ticket, TicketEvent, TicketStep
 from .services import Target
 
 # --- Small pieces -----------------------------------------------------------
@@ -271,20 +271,45 @@ class AssignSerializer(serializers.Serializer):
 
 
 class CommentCreateSerializer(serializers.Serializer):
-    body = serializers.CharField()
+    """JSON, or multipart/form-data with one or more `files` (body may then be empty)."""
+
+    body = serializers.CharField(required=False, allow_blank=True, default="")
     internal = serializers.BooleanField(default=False)
+    files = serializers.ListField(child=serializers.FileField(), required=False, default=list)
 
 
 # --- Comments and history ---------------------------------------------------
 
 
+class AttachmentSerializer(serializers.ModelSerializer):
+    download = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Attachment
+        fields = [
+            "id",
+            "name",
+            "content_type",
+            "size",
+            "is_internal",
+            "comment",
+            "created_at",
+            "download",
+        ]
+
+    def get_download(self, attachment) -> str:
+        """Path of the protected download (same login as the API)."""
+        return f"/api/v1/tickets/{attachment.ticket.public_id}/attachments/{attachment.pk}/"
+
+
 class CommentSerializer(serializers.ModelSerializer):
     author = serializers.SerializerMethodField()
     is_mine = serializers.SerializerMethodField()
+    attachments = AttachmentSerializer(many=True, read_only=True)
 
     class Meta:
         model = Comment
-        fields = ["id", "author", "is_mine", "body", "is_internal", "created_at"]
+        fields = ["id", "author", "is_mine", "body", "is_internal", "attachments", "created_at"]
 
     @extend_schema_field(UserRefSerializer(allow_null=True))
     def get_author(self, comment):

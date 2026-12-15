@@ -6,6 +6,7 @@ Small helpers for the web templates.
   {{ text|tint }}               a stable colour number 0-7 for avatars and tags
   {{ moment|waited }}           "12 min", "3 h 05", "2 j"
   {{ moment|ago }}              "just now", "12 min ago"
+  {{ bytes|size }}              "12 KB", "1.4 MB"
   {{ moment|is_late }}          True after a day
 """
 
@@ -14,7 +15,7 @@ from functools import cache
 from pathlib import Path
 
 from django import template
-from django.utils import timezone
+from django.utils import formats, timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
@@ -63,6 +64,16 @@ def minutes_since(moment) -> int:
 @register.filter
 def waited(moment) -> str:
     return short_duration(minutes_since(moment))
+
+
+@register.filter
+def size(num_bytes) -> str:
+    """12 KB / 1.4 MB, in the reader's language (Ko / Mo in French)."""
+    kilobytes = max(1, round((num_bytes or 0) / 1024))
+    if kilobytes < 1024:
+        return _("%(n)s KB") % {"n": kilobytes}
+    megabytes = formats.number_format(round(kilobytes / 1024, 1), decimal_pos=1)
+    return _("%(n)s MB") % {"n": megabytes}
 
 
 @register.filter

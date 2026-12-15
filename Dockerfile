@@ -23,7 +23,7 @@ RUN DJANGO_DEBUG=0 DJANGO_SECRET_KEY=build-only-not-used-at-runtime \
     && DJANGO_DEBUG=0 DJANGO_SECRET_KEY=build-only-not-used-at-runtime \
     python manage.py collectstatic --noinput
 
-RUN useradd --create-home --uid 1000 app && chown -R app /app
+RUN useradd --create-home --uid 1000 app && mkdir -p /app/media && chown -R app /app
 USER app
 
 EXPOSE 8000

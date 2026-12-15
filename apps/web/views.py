@@ -6,6 +6,7 @@ apps/tickets/services.py, every permission through apps/tickets/policies.py.
 A failed action (not allowed, already taken...) comes back as a message on the page.
 """
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -21,6 +22,8 @@ from django.views.decorators.http import require_POST
 from apps.accounts.models import Membership, Team, User
 from apps.notifications.messages import describe
 from apps.tickets import policies, services
+from apps.tickets.attachments import ACCEPT
+from apps.tickets.downloads import attachment_for, file_response
 from apps.tickets.errors import TicketError
 from apps.tickets.filters import TicketFilter
 from apps.tickets.models import Ticket, TicketStatus, TicketStep
@@ -231,6 +234,11 @@ def ticket_detail(request, public_id):
             .order_by("-created_at")
             .first(),
             "forward_teams": Team.objects.filter(is_active=True).order_by("kind", "name"),
+            "request_files": ticket.attachments.filter(comment__isnull=True),
+            "all_files": ticket.attachments.all()
+            if handler
+            else ticket.attachments.filter(is_internal=False),
+            "accept": ACCEPT,
             "section": "list",
         },
     )
@@ -348,7 +356,13 @@ def ticket_action(request, public_id, action):
         elif action == "cancel":
             services.cancel(user, ticket, post.get("reason", ""), version)
         elif action == "comment":
-            services.add_comment(user, ticket, post.get("body", ""), post.get("internal") == "1")
+            services.add_comment(
+                user,
+                ticket,
+                post.get("body", ""),
+                post.get("internal") == "1",
+                files=request.FILES.getlist("files"),
+            )
     except TicketError as error:
         messages.error(request, _error_text(error))
     else:
@@ -399,6 +413,7 @@ def new_ticket(request):
                 parallel=post.get("parallel") == "1",
                 creator_team=Team.objects.filter(code=post.get("creator_team")).first(),
                 store=Team.objects.filter(code=post.get("store"), kind=Team.Kind.STORE).first(),
+                files=request.FILES.getlist("files"),
             )
         except TicketError as error:
             messages.error(request, _error_text(error))
@@ -419,12 +434,23 @@ def new_ticket(request):
             .distinct()
             .order_by("first_name", "username"),
             "creator_teams": creator_teams,
+            "accept": ACCEPT,
             "chosen": chosen,
             "chosen_targets": chosen.getlist("targets") if hasattr(chosen, "getlist") else [],
             "can_create": bool(creator_teams) or request.user.is_superuser,
             "section": "new",
         },
     )
+
+
+# --- Files ------------------------------------------------------------------
+
+
+@login_required
+def download(request, pk):
+    """A ticket file, after checking that this person may see it. ?inline=1 shows pictures."""
+    attachment = attachment_for(request.user, pk)
+    return file_response(attachment, inline=request.GET.get("inline") == "1")
 
 
 # --- Notifications and search -----------------------------------------------
@@ -462,4 +488,7 @@ def unread_count(request) -> dict:
     """Context processor: the bell's number and the teams for the side menu."""
     if not request.user.is_authenticated:
         return {}
-    return {"unread_count": request.user.notifications.filter(is_read=False).count()}
+    return {
+        "unread_count": request.user.notifications.filter(is_read=False).count(),
+        "max_upload_mb": settings.MAX_UPLOAD_MB,
+    }

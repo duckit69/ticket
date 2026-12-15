@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-13 15:10+0100\n"
+"POT-Creation-Date: 2026-12-15 14:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,7 +38,7 @@ msgid "Department"
 msgstr "قسم"
 
 #: apps/accounts/models.py:39 templates/web/board.html:8
-#: templates/web/detail.html:165 templates/web/list.html:25
+#: templates/web/detail.html:168 templates/web/list.html:25
 msgid "Store"
 msgstr "محل"
 
@@ -131,6 +131,51 @@ msgstr "الإشعارات"
 msgid "Tickets"
 msgstr "التذاكر"
 
+#: apps/tickets/attachments.py:105
+#, python-format
+msgid "%(name)s: this type of file is not accepted."
+msgstr "%(name)s: هذا النوع من الملفات غير مقبول."
+
+#: apps/tickets/attachments.py:106
+msgid "Accepted: photos, PDF, Word, Excel, PowerPoint, CSV and text files."
+msgstr "المقبول: الصور، PDF، Word، Excel، PowerPoint، CSV والملفات النصية."
+
+#: apps/tickets/attachments.py:110
+#, python-format
+msgid "%(name)s is larger than %(mb)d MB."
+msgstr "%(name)s أكبر من %(mb)d ميغابايت."
+
+#: apps/tickets/attachments.py:111
+msgid "Too large."
+msgstr "كبير جدا."
+
+#: apps/tickets/attachments.py:114
+#, python-format
+msgid "%(name)s is empty."
+msgstr "%(name)s فارغ."
+
+#: apps/tickets/attachments.py:114
+msgid "Empty."
+msgstr "فارغ."
+
+#: apps/tickets/attachments.py:121
+#, python-format
+msgid "%(name)s does not look like a real %(ext)s file."
+msgstr "%(name)s لا يبدو ملف %(ext)s حقيقيا."
+
+#: apps/tickets/attachments.py:123
+msgid "Content does not match the extension."
+msgstr "المحتوى لا يطابق الامتداد."
+
+#: apps/tickets/attachments.py:132
+#, python-format
+msgid "At most %(n)d files at a time."
+msgstr "%(n)d ملفات كحد أقصى في المرة الواحدة."
+
+#: apps/tickets/attachments.py:133
+msgid "Too many files."
+msgstr "ملفات كثيرة جدا."
+
 #: apps/tickets/board.py:82
 #, python-format
 msgid "%(minutes)d min"
@@ -146,272 +191,280 @@ msgstr "%(hours)d سا %(minutes)02d"
 msgid "%(days)d d"
 msgstr "%(days)d ي"
 
-#: apps/tickets/models.py:27
+#: apps/tickets/models.py:30
 msgid "Open"
 msgstr "مفتوح"
 
-#: apps/tickets/models.py:28 apps/web/views.py:95
+#: apps/tickets/models.py:31 apps/web/views.py:95
 msgid "In progress"
 msgstr "قيد المعالجة"
 
-#: apps/tickets/models.py:29 apps/web/views.py:100
+#: apps/tickets/models.py:32 apps/web/views.py:100
 msgid "Waiting on requester"
 msgstr "في انتظار صاحب الطلب"
 
-#: apps/tickets/models.py:30
+#: apps/tickets/models.py:33
 msgid "Resolved"
 msgstr "تم الحل"
 
-#: apps/tickets/models.py:31 apps/web/activity.py:64
+#: apps/tickets/models.py:34 apps/web/activity.py:65
 msgid "Closed"
 msgstr "مغلق"
 
-#: apps/tickets/models.py:32 apps/web/activity.py:65
+#: apps/tickets/models.py:35 apps/web/activity.py:66
 msgid "Cancelled"
 msgstr "ملغى"
 
-#: apps/tickets/models.py:82
+#: apps/tickets/models.py:85
 msgid "ticket"
 msgstr "تذكرة"
 
-#: apps/tickets/models.py:83
+#: apps/tickets/models.py:86
 msgid "tickets"
 msgstr "التذاكر"
 
-#: apps/tickets/models.py:101
+#: apps/tickets/models.py:104
 msgid "Pending"
 msgstr "قادم"
 
-#: apps/tickets/models.py:102
+#: apps/tickets/models.py:105
 msgid "Active"
 msgstr "نشط"
 
-#: apps/tickets/models.py:103
+#: apps/tickets/models.py:106
 msgid "Done"
 msgstr "منجز"
 
-#: apps/tickets/models.py:104
+#: apps/tickets/models.py:107
 msgid "Skipped"
 msgstr "تم تخطيه"
 
-#: apps/tickets/models.py:144
+#: apps/tickets/models.py:147
 msgid "ticket step"
 msgstr "مرحلة التذكرة"
 
-#: apps/tickets/models.py:145
+#: apps/tickets/models.py:148
 msgid "ticket steps"
 msgstr "مراحل التذكرة"
 
-#: apps/tickets/models.py:181
+#: apps/tickets/models.py:184
 msgid "comment"
 msgstr "تعليق"
 
-#: apps/tickets/models.py:182
+#: apps/tickets/models.py:185
 msgid "comments"
 msgstr "التعليقات"
 
-#: apps/tickets/models.py:228
+#: apps/tickets/models.py:219
+msgid "attachment"
+msgstr "مرفق"
+
+#: apps/tickets/models.py:220
+msgid "attachments"
+msgstr "المرفقات"
+
+#: apps/tickets/models.py:270
 msgid "ticket event"
 msgstr "حدث"
 
-#: apps/tickets/models.py:229
+#: apps/tickets/models.py:271
 msgid "ticket events"
 msgstr "الأحداث"
 
-#: apps/tickets/services.py:79
+#: apps/tickets/services.py:82
 msgid "A title is required."
 msgstr "العنوان مطلوب."
 
-#: apps/tickets/services.py:84
+#: apps/tickets/services.py:87
 msgid "This team is not a store."
 msgstr "هذا الفريق ليس محلا."
 
-#: apps/tickets/services.py:116
+#: apps/tickets/services.py:126
 msgid "You cannot create tickets for this team."
 msgstr "لا يمكنك إنشاء تذاكر لهذا الفريق."
 
-#: apps/tickets/services.py:129
+#: apps/tickets/services.py:139
 msgid "You are not allowed to create tickets."
 msgstr "غير مسموح لك بإنشاء تذاكر."
 
-#: apps/tickets/services.py:131
+#: apps/tickets/services.py:141
 msgid "You belong to several teams: choose the one you are sending from."
 msgstr "أنت عضو في عدة فرق: اختر الفريق الذي ترسل باسمه."
 
-#: apps/tickets/services.py:140
+#: apps/tickets/services.py:151
 #, python-format
 msgid "No published template %(key)r."
 msgstr "لا يوجد نموذج منشور %(key)r."
 
-#: apps/tickets/services.py:147
+#: apps/tickets/services.py:159
 msgid "This template needs a store."
 msgstr "هذا النموذج يتطلب محلا."
 
-#: apps/tickets/services.py:162
+#: apps/tickets/services.py:174
 msgid "Choose at least one destination."
 msgstr "اختر جهة واحدة على الأقل."
 
-#: apps/tickets/services.py:164 apps/tickets/services.py:571
+#: apps/tickets/services.py:177 apps/tickets/services.py:593
 #, python-format
 msgid "At most %(n)d destinations."
 msgstr "%(n)d جهات كحد أقصى."
 
-#: apps/tickets/services.py:195
+#: apps/tickets/services.py:209
 msgid "Someone else already took this step."
 msgstr "شخص آخر أخذ هذه المرحلة بالفعل."
 
-#: apps/tickets/services.py:197
+#: apps/tickets/services.py:211
 msgid "You cannot take this step."
 msgstr "لا يمكنك أخذ هذه المرحلة."
 
-#: apps/tickets/services.py:207
+#: apps/tickets/services.py:221
 msgid "Nobody has this step."
 msgstr "لا أحد لديه هذه المرحلة."
 
-#: apps/tickets/services.py:209
+#: apps/tickets/services.py:223
 msgid "This step was sent to one person; a manager can reassign it."
 msgstr "أُرسلت هذه المرحلة إلى شخص محدد؛ يمكن لمسؤول إعادة إسنادها."
 
-#: apps/tickets/services.py:211
+#: apps/tickets/services.py:225
 msgid "Only the person on it or a manager can release this step."
 msgstr "فقط من يعالجها أو مسؤول يمكنه تحريرها."
 
-#: apps/tickets/services.py:224
+#: apps/tickets/services.py:238
 msgid "Only a manager of this team can assign."
 msgstr "فقط مسؤول هذا الفريق يمكنه الإسناد."
 
-#: apps/tickets/services.py:226
+#: apps/tickets/services.py:240
 msgid "Only a super admin can reassign a step sent to one person."
 msgstr "فقط المشرف العام يمكنه إعادة إسناد مرحلة أُرسلت لشخص."
 
-#: apps/tickets/services.py:228
+#: apps/tickets/services.py:242
 msgid "This person is not in the team."
 msgstr "هذا الشخص ليس في الفريق."
 
-#: apps/tickets/services.py:265
+#: apps/tickets/services.py:279
 msgid "Some fields are missing or wrong."
 msgstr "بعض الحقول ناقصة أو خاطئة."
 
-#: apps/tickets/services.py:288
+#: apps/tickets/services.py:302
 msgid "This step cannot be skipped."
 msgstr "لا يمكن تخطي هذه المرحلة."
 
-#: apps/tickets/services.py:290
+#: apps/tickets/services.py:304
 msgid "Only a manager of this team can skip a step."
 msgstr "فقط مسؤول هذا الفريق يمكنه تخطي مرحلة."
 
-#: apps/tickets/services.py:338
+#: apps/tickets/services.py:352
 msgid "The ticket is not waiting for you."
 msgstr "التذكرة ليست في انتظارك."
 
-#: apps/tickets/services.py:363
+#: apps/tickets/services.py:377
 msgid "No completed step to send the ticket back to."
 msgstr "لا توجد مرحلة منجزة لإعادة التذكرة إليها."
 
-#: apps/tickets/services.py:376
+#: apps/tickets/services.py:390
 msgid "The ticket is already finished."
 msgstr "التذكرة منتهية بالفعل."
 
-#: apps/tickets/services.py:392
+#: apps/tickets/services.py:406
 msgid "A finished ticket cannot be edited."
 msgstr "لا يمكن تعديل تذكرة منتهية."
 
-#: apps/tickets/services.py:412
+#: apps/tickets/services.py:433
 msgid "Only people working on the ticket can write internal notes."
 msgstr "فقط من يعالجون التذكرة يمكنهم كتابة ملاحظات داخلية."
 
-#: apps/tickets/services.py:486
+#: apps/tickets/services.py:507
 msgid "This step does not belong to the ticket."
 msgstr "هذه المرحلة لا تخص التذكرة."
 
-#: apps/tickets/services.py:488
+#: apps/tickets/services.py:509
 msgid "This step is not active."
 msgstr "هذه المرحلة غير نشطة."
 
-#: apps/tickets/services.py:495
+#: apps/tickets/services.py:516
 msgid "You cannot work on this step."
 msgstr "لا يمكنك معالجة هذه المرحلة."
 
-#: apps/tickets/services.py:503
+#: apps/tickets/services.py:524
 msgid "Only the ticket creator can do this."
 msgstr "فقط صاحب التذكرة يمكنه ذلك."
 
-#: apps/tickets/services.py:508
+#: apps/tickets/services.py:529
 #, python-format
 msgid "The ticket must be %(status)s for this."
 msgstr "يجب أن تكون التذكرة «%(status)s» لذلك."
 
-#: apps/tickets/services.py:513
+#: apps/tickets/services.py:534
 #, python-format
 msgid "%(field)s is required."
 msgstr "%(field)s مطلوب."
 
-#: apps/web/activity.py:49
+#: apps/web/activity.py:50
 msgid "Ticket created"
 msgstr "أُنشئت التذكرة"
 
-#: apps/web/activity.py:50
+#: apps/web/activity.py:51
 msgid "Title or description changed"
 msgstr "تم تعديل العنوان أو الوصف"
 
-#: apps/web/activity.py:51
+#: apps/web/activity.py:52
 #, python-format
 msgid "Arrived at %(queue)s"
 msgstr "وصلت إلى %(queue)s"
 
-#: apps/web/activity.py:52
+#: apps/web/activity.py:53
 #, python-format
 msgid "Taken in charge at %(queue)s"
 msgstr "تم التكفل بها في %(queue)s"
 
-#: apps/web/activity.py:53
+#: apps/web/activity.py:54
 #, python-format
 msgid "Released at %(queue)s"
 msgstr "تم تحريرها في %(queue)s"
 
-#: apps/web/activity.py:54
+#: apps/web/activity.py:55
 #, python-format
 msgid "Assigned at %(queue)s"
 msgstr "تم إسنادها في %(queue)s"
 
-#: apps/web/activity.py:56
+#: apps/web/activity.py:57
 #, python-format
 msgid "Assigned to %(name)s"
 msgstr "أُسندت إلى %(name)s"
 
-#: apps/web/activity.py:57
+#: apps/web/activity.py:58
 #, python-format
 msgid "%(queue)s finished its step"
 msgstr "أنهى %(queue)s مرحلته"
 
-#: apps/web/activity.py:58
+#: apps/web/activity.py:59
 #, python-format
 msgid "Step skipped at %(queue)s"
 msgstr "تم تخطي المرحلة في %(queue)s"
 
-#: apps/web/activity.py:59
+#: apps/web/activity.py:60
 #, python-format
 msgid "Forwarded to %(queue)s"
 msgstr "حُوّلت إلى %(queue)s"
 
-#: apps/web/activity.py:60
+#: apps/web/activity.py:61
 #, python-format
 msgid "Sent back by %(queue)s"
 msgstr "أعادها %(queue)s"
 
-#: apps/web/activity.py:61
+#: apps/web/activity.py:62
 msgid "Sent again by the requester"
 msgstr "أعاد صاحب الطلب إرسالها"
 
-#: apps/web/activity.py:62
+#: apps/web/activity.py:63
 msgid "Resolved, waiting for the requester to confirm"
 msgstr "تم الحل، في انتظار تأكيد صاحب الطلب"
 
-#: apps/web/activity.py:63
+#: apps/web/activity.py:64
 msgid "Reopened by the requester"
 msgstr "أعاد صاحب الطلب فتحها"
 
-#: apps/web/activity.py:64
+#: apps/web/activity.py:65
 msgid "Closed automatically"
 msgstr "أُغلقت تلقائيا"
 
@@ -419,11 +472,25 @@ msgstr "أُغلقت تلقائيا"
 msgid "Web app"
 msgstr "تطبيق الويب"
 
-#: apps/web/templatetags/web.py:73
+#: apps/web/templatetags/web.py:74
+#, python-format
+#| msgid "%(n)s file"
+#| msgid_plural "%(n)s files"
+msgid "%(n)s KB"
+msgstr "%(n)s ك.ب"
+
+#: apps/web/templatetags/web.py:76
+#, python-format
+#| msgid "%(n)s file"
+#| msgid_plural "%(n)s files"
+msgid "%(n)s MB"
+msgstr "%(n)s م.ب"
+
+#: apps/web/templatetags/web.py:84
 msgid "just now"
 msgstr "الآن"
 
-#: apps/web/templatetags/web.py:74
+#: apps/web/templatetags/web.py:85
 #, python-format
 msgid "%(t)s ago"
 msgstr "منذ %(t)s"
@@ -436,55 +503,55 @@ msgstr "للأخذ"
 msgid "Resolved this week"
 msgstr "تم حلها هذا الأسبوع"
 
-#: apps/web/views.py:293
+#: apps/web/views.py:300
 msgid "You took the ticket."
 msgstr "أخذت التذكرة."
 
-#: apps/web/views.py:294
+#: apps/web/views.py:301
 msgid "You released the ticket."
 msgstr "حررت التذكرة."
 
-#: apps/web/views.py:295
+#: apps/web/views.py:302
 msgid "Ticket assigned."
 msgstr "تم إسناد التذكرة."
 
-#: apps/web/views.py:296
+#: apps/web/views.py:303
 msgid "Step finished."
 msgstr "انتهت المرحلة."
 
-#: apps/web/views.py:297
+#: apps/web/views.py:304
 msgid "Ticket sent back."
 msgstr "أُعيدت التذكرة."
 
-#: apps/web/views.py:298
+#: apps/web/views.py:305
 msgid "Step skipped."
 msgstr "تم تخطي المرحلة."
 
-#: apps/web/views.py:299
+#: apps/web/views.py:306
 msgid "Ticket sent again."
 msgstr "أُعيد إرسال التذكرة."
 
-#: apps/web/views.py:300
+#: apps/web/views.py:307
 msgid "Ticket closed. Thank you."
 msgstr "أُغلقت التذكرة. شكرا."
 
-#: apps/web/views.py:301
+#: apps/web/views.py:308
 msgid "Ticket reopened."
 msgstr "أُعيد فتح التذكرة."
 
-#: apps/web/views.py:302
+#: apps/web/views.py:309
 msgid "Ticket cancelled."
 msgstr "أُلغيت التذكرة."
 
-#: apps/web/views.py:303
+#: apps/web/views.py:310
 msgid "Comment added."
 msgstr "أُضيف التعليق."
 
-#: apps/web/views.py:325
+#: apps/web/views.py:332
 msgid "Choose who to assign."
 msgstr "اختر لمن تُسند."
 
-#: apps/web/views.py:402
+#: apps/web/views.py:421
 #, python-format
 msgid "Ticket %(id)s sent."
 msgstr "أُرسلت التذكرة %(id)s."
@@ -606,6 +673,15 @@ msgstr "اللغة"
 #: templates/web/_card.html:14
 msgid "Take"
 msgstr "أخذ"
+
+#: templates/web/_file_input.html:2
+msgid "Add files"
+msgstr "إضافة ملفات"
+
+#: templates/web/_file_input.html:5
+#, python-format
+msgid "Photos, PDF, Office files. Up to %(mb)s MB each."
+msgstr "صور، PDF، ملفات Office. حتى %(mb)s ميغابايت لكل ملف."
 
 #: templates/web/_pager.html:2
 msgid "Pages"
@@ -731,188 +807,199 @@ msgstr "تم تخطيها"
 msgid "Request"
 msgstr "الطلب"
 
-#: templates/web/detail.html:38
+#: templates/web/detail.html:39
 #, python-format
 msgid "%(queue)s, waiting for %(t)s"
 msgstr "%(queue)s، في الانتظار منذ %(t)s"
 
-#: templates/web/detail.html:41
+#: templates/web/detail.html:42
 msgid "Nobody has it yet"
 msgstr "لم يأخذها أحد بعد"
 
-#: templates/web/detail.html:45
+#: templates/web/detail.html:46
 msgid "Take it"
 msgstr "أخذها"
 
-#: templates/web/detail.html:46
+#: templates/web/detail.html:47
 msgid "Release"
 msgstr "تحرير"
 
-#: templates/web/detail.html:50
+#: templates/web/detail.html:51
 msgid "Assign to"
 msgstr "إسناد إلى"
 
-#: templates/web/detail.html:52
+#: templates/web/detail.html:53
 msgid "Assign to…"
 msgstr "إسناد إلى…"
 
-#: templates/web/detail.html:55
+#: templates/web/detail.html:56
 msgid "Assign"
 msgstr "إسناد"
 
-#: templates/web/detail.html:62
+#: templates/web/detail.html:63
 msgid "Finish this step"
 msgstr "إنهاء هذه المرحلة"
 
-#: templates/web/detail.html:66
+#: templates/web/detail.html:67
 msgid "Comment for the requester (optional)"
 msgstr "تعليق لصاحب الطلب (اختياري)"
 
-#: templates/web/detail.html:67
+#: templates/web/detail.html:68
 msgid "Then send it to (optional)"
 msgstr "ثم إرسالها إلى (اختياري)"
 
-#: templates/web/detail.html:69
+#: templates/web/detail.html:70
 msgid "Nobody else: continue the route"
 msgstr "لا أحد آخر: متابعة المسار"
 
-#: templates/web/detail.html:73
+#: templates/web/detail.html:74
 msgid "Finish step"
 msgstr "إنهاء المرحلة"
 
-#: templates/web/detail.html:77
+#: templates/web/detail.html:78
 msgid "Send back"
 msgstr "إعادة"
 
-#: templates/web/detail.html:80
+#: templates/web/detail.html:81
 msgid "What is missing or wrong?"
 msgstr "ما الناقص أو الخاطئ؟"
 
-#: templates/web/detail.html:81
+#: templates/web/detail.html:82
 msgid "Send back to the previous step"
 msgstr "إعادة إلى المرحلة السابقة"
 
-#: templates/web/detail.html:87
+#: templates/web/detail.html:88
 msgid "Skip this step"
 msgstr "تخطي هذه المرحلة"
 
-#: templates/web/detail.html:90
+#: templates/web/detail.html:91
 msgid "Why can it be skipped?"
 msgstr "لماذا يمكن تخطيها؟"
 
-#: templates/web/detail.html:91
+#: templates/web/detail.html:92
 msgid "Skip step"
 msgstr "تخطي المرحلة"
 
-#: templates/web/detail.html:101
+#: templates/web/detail.html:102
 msgid "This ticket was sent back to you"
 msgstr "أُعيدت إليك هذه التذكرة"
 
-#: templates/web/detail.html:103
+#: templates/web/detail.html:104
 msgid "Answer below, then send it again."
 msgstr "أجب أدناه ثم أعد إرسالها."
 
-#: templates/web/detail.html:106
+#: templates/web/detail.html:107
 msgid "Your answer"
 msgstr "ردك"
 
-#: templates/web/detail.html:107
+#: templates/web/detail.html:108
 msgid "Send again"
 msgstr "إعادة الإرسال"
 
-#: templates/web/detail.html:113
+#: templates/web/detail.html:114
 msgid "Is everything done?"
 msgstr "هل تم كل شيء؟"
 
-#: templates/web/detail.html:114
+#: templates/web/detail.html:115
 msgid ""
 "Confirm to close the ticket. Without an answer it closes by itself after 7 "
 "days."
 msgstr "أكّد لإغلاق التذكرة. بدون رد تُغلق تلقائيا بعد 7 أيام."
 
-#: templates/web/detail.html:116
+#: templates/web/detail.html:117
 msgid "Yes, close it"
 msgstr "نعم، أغلقها"
 
-#: templates/web/detail.html:119
+#: templates/web/detail.html:120
 msgid "No, reopen it"
 msgstr "لا، أعد فتحها"
 
-#: templates/web/detail.html:122
+#: templates/web/detail.html:123
 msgid "What is still wrong?"
 msgstr "ما الذي لا يزال خاطئا؟"
 
-#: templates/web/detail.html:123
+#: templates/web/detail.html:124
 msgid "Reopen"
 msgstr "إعادة الفتح"
 
-#: templates/web/detail.html:131
+#: templates/web/detail.html:132
 msgid "Activity"
 msgstr "النشاط"
 
-#: templates/web/detail.html:134 templates/web/detail.html:138
+#: templates/web/detail.html:135 templates/web/detail.html:140
 msgid "Comment"
 msgstr "تعليق"
 
-#: templates/web/detail.html:135
+#: templates/web/detail.html:136
 msgid "Write a comment…"
 msgstr "اكتب تعليقا…"
 
-#: templates/web/detail.html:137
+#: templates/web/detail.html:139
 msgid "Internal note (the requester will not see it)"
 msgstr "ملاحظة داخلية (لن يراها صاحب الطلب)"
 
-#: templates/web/detail.html:147 templates/web/detail.html:152
+#: templates/web/detail.html:149 templates/web/detail.html:155
 msgid "You"
 msgstr "أنت"
 
-#: templates/web/detail.html:147
+#: templates/web/detail.html:149
 msgid "The team"
 msgstr "الفريق"
 
-#: templates/web/detail.html:147
+#: templates/web/detail.html:149 templates/web/detail.html:177
 msgid "Internal"
 msgstr "داخلي"
 
-#: templates/web/detail.html:152
+#: templates/web/detail.html:155
 msgid "by you"
 msgstr "بواسطتك"
 
-#: templates/web/detail.html:152
+#: templates/web/detail.html:155
 #, python-format
 msgid "by %(name)s"
 msgstr "بواسطة %(name)s"
 
-#: templates/web/detail.html:162 templates/web/list.html:12
+#: templates/web/detail.html:165 templates/web/list.html:12
 #: templates/web/list.html:54
 msgid "Status"
 msgstr "الحالة"
 
-#: templates/web/detail.html:163 templates/web/list.html:53
+#: templates/web/detail.html:166 templates/web/list.html:53
 msgid "Where it is"
 msgstr "أين هي"
 
-#: templates/web/detail.html:164 templates/web/list.html:52
+#: templates/web/detail.html:167 templates/web/list.html:52
 msgid "Sent by"
 msgstr "أرسلها"
 
-#: templates/web/detail.html:166
+#: templates/web/detail.html:169
 msgid "Created"
 msgstr "أُنشئت"
 
-#: templates/web/detail.html:167 templates/web/list.html:56
+#: templates/web/detail.html:170 templates/web/list.html:56
 msgid "Updated"
 msgstr "حُدّثت"
 
-#: templates/web/detail.html:172
+#: templates/web/detail.html:175
+#, python-format
+msgid "%(n)s file"
+msgid_plural "%(n)s files"
+msgstr[0] "%(n)s ملفات"
+msgstr[1] "%(n)s ملفات"
+msgstr[2] "%(n)s ملفات"
+msgstr[3] "%(n)s ملفات"
+msgstr[4] "%(n)s ملفات"
+msgstr[5] "%(n)s ملفات"
+
+#: templates/web/detail.html:183
 msgid "Cancel this ticket"
 msgstr "إلغاء هذه التذكرة"
 
-#: templates/web/detail.html:175
+#: templates/web/detail.html:186
 msgid "Reason (optional)"
 msgstr "السبب (اختياري)"
 
-#: templates/web/detail.html:176
+#: templates/web/detail.html:187
 msgid "Cancel ticket"
 msgstr "إلغاء التذكرة"
 
@@ -1038,56 +1125,56 @@ msgstr "التفاصيل"
 msgid "What happened, since when, what you already tried"
 msgstr "ماذا حدث، منذ متى، وما الذي جربته"
 
-#: templates/web/new.html:49
+#: templates/web/new.html:50
 msgid "Send to"
 msgstr "إرسال إلى"
 
-#: templates/web/new.html:50
+#: templates/web/new.html:51
 msgid "Departments"
 msgstr "الأقسام"
 
-#: templates/web/new.html:54
+#: templates/web/new.html:55
 msgid "Stores"
 msgstr "المحلات"
 
-#: templates/web/new.html:59
+#: templates/web/new.html:60
 msgid "Or one person"
 msgstr "أو شخص واحد"
 
-#: templates/web/new.html:68
+#: templates/web/new.html:69
 msgid "If you choose several"
 msgstr "إذا اخترت أكثر من جهة"
 
-#: templates/web/new.html:69
+#: templates/web/new.html:70
 msgid "One after another, in the order above"
 msgstr "واحدة تلو الأخرى، بالترتيب أعلاه"
 
-#: templates/web/new.html:70
+#: templates/web/new.html:71
 msgid "All at the same time"
 msgstr "كلها في الوقت نفسه"
 
-#: templates/web/new.html:74
+#: templates/web/new.html:75
 msgid "Store concerned"
 msgstr "المحل المعني"
 
-#: templates/web/new.html:76
+#: templates/web/new.html:77
 msgid "No store"
 msgstr "لا يوجد محل"
 
-#: templates/web/new.html:79
+#: templates/web/new.html:80
 msgid ""
 "Required for processes that end in a store, such as a new worker's arrival."
 msgstr "مطلوب للإجراءات التي تنتهي في محل، مثل وصول موظف جديد."
 
-#: templates/web/new.html:83
+#: templates/web/new.html:84
 msgid "Send as"
 msgstr "إرسال باسم"
 
-#: templates/web/new.html:91
+#: templates/web/new.html:92
 msgid "Cancel"
 msgstr "إلغاء"
 
-#: templates/web/new.html:92
+#: templates/web/new.html:93
 msgid "Send ticket"
 msgstr "إرسال التذكرة"
 

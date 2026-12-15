@@ -32,6 +32,8 @@ services:
       REDIS_URL: redis://redis:6379/0
     ports:
       - "${PORT:-8000}:8000"
+    volumes:
+      - media:/app/media   # uploaded ticket files
     depends_on:
       db:
         condition: service_healthy
@@ -54,3 +56,4 @@ services:
 
 volumes:
   pgdata:
+  media:

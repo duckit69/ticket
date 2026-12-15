@@ -12,6 +12,7 @@ urlpatterns = [
     path("tickets/new/", views.new_ticket, name="new"),
     path("tickets/<str:public_id>/", views.ticket_detail, name="ticket"),
     path("tickets/<str:public_id>/<str:action>/", views.ticket_action, name="action"),
+    path("files/<int:pk>/", views.download, name="download"),
     path("notifications/", views.notifications, name="notifications"),
     path("search/", views.search, name="search"),
 ]

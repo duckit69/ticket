@@ -758,3 +758,57 @@ a.ticket-id:hover { color: var(--accent); }
   .route { padding: 14px 10px; }
   .stop { flex-basis: 96px; }
 }
+
+/* --- Files --------------------------------------------------------------- */
+
+.file-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.file-pick,
+.form-panel label.file-pick,
+.action-form label.file-pick { position: relative; display: inline-flex; cursor: pointer; }
+.file-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file-pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.file-input .hint { margin: 0; }
+.chosen { flex-basis: 100%; list-style: none; margin: 0; padding: 0; font-size: 13.5px; color: var(--ink); }
+.chosen li { padding-inline-start: 2px; }
+.chosen:empty { display: none; }
+
+.files { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.file-picture a { display: block; }
+.file-picture img {
+  display: block;
+  width: 112px;
+  height: 84px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.file-picture a:hover img { border-color: var(--accent); }
+.file-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+.file-row a:hover { border-color: var(--accent); color: var(--accent); }
+.file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-size { flex: none; font-size: 12.5px; color: var(--ink-soft); }
+.bubble .files { margin-top: 8px; }
+
+.file-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 14px; }
+.file-list li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.file-list a { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: var(--ink); text-decoration: none; }
+.file-list a bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-list a:hover { color: var(--accent); }
+.file-list .muted { flex: none; margin-inline-start: auto; font-size: 12.5px; }

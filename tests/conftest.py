@@ -22,6 +22,12 @@ def _clear_rate_limits():
     cache.clear()
 
 
+@pytest.fixture(autouse=True)
+def _files_in_temp_folder(settings, tmp_path):
+    """Uploaded files go to a temporary folder, never into the project."""
+    settings.MEDIA_ROOT = tmp_path / "media"
+
+
 @pytest.fixture
 def org(db):
     hr = Team.objects.create(code="HR", name="Ressources humaines", kind=Team.Kind.DEPARTMENT)

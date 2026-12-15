@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n web %}
+{% extends "web/base.html" %}{% load i18n static web %}
 {% block title %}{{ ticket.public_id }}{% endblock %}
 {% block content %}
 <div class="ticket-head">
@@ -22,10 +22,11 @@
 <div class="ticket-grid">
   <div class="ticket-main">
 
-    {% if ticket.description %}
+    {% if ticket.description or request_files %}
     <section class="panel">
       <h2 class="panel-title">{% translate "Request" %}</h2>
-      <p class="description">{{ ticket.description|linebreaksbr }}</p>
+      {% if ticket.description %}<p class="description">{{ ticket.description|linebreaksbr }}</p>{% endif %}
+      {% include "web/_files.html" with files=request_files %}
     </section>
     {% endif %}
 
@@ -129,10 +130,11 @@
     {# Activity: history and comments together #}
     <section class="panel">
       <h2 class="panel-title">{% translate "Activity" %}</h2>
-      <form class="comment-form" method="post" action="{% url 'web:action' ticket.public_id 'comment' %}">
+      <form class="comment-form" method="post" action="{% url 'web:action' ticket.public_id 'comment' %}" enctype="multipart/form-data">
         {% csrf_token %}
         <label class="visually-hidden" for="comment-body">{% translate "Comment" %}</label>
-        <textarea id="comment-body" name="body" rows="2" required placeholder="{% translate 'Write a comment…' %}"></textarea>
+        <textarea id="comment-body" name="body" rows="2" placeholder="{% translate 'Write a comment…' %}"></textarea>
+        {% include "web/_file_input.html" %}
         <div class="comment-tools">
           {% if handler %}<label class="check"><input type="checkbox" name="internal" value="1"> {% icon "lock" 14 %}{% translate "Internal note (the requester will not see it)" %}</label>{% endif %}
           <button class="button">{% icon "message-square" 16 %}{% translate "Comment" %}</button>
@@ -145,7 +147,8 @@
           <span class="avatar small t{% if item.who %}{{ item.who.username|tint }}{% else %}0{% endif %}">{% if item.who %}{{ item.who|initials }}{% else %}{% icon "building-2" 12 %}{% endif %}</span>
           <div class="bubble">
             <p class="bubble-head"><b>{% if item.mine %}{% translate "You" %}{% elif item.who %}{{ item.who }}{% else %}{% translate "The team" %}{% endif %}</b>{% if item.internal %}<span class="tag lock">{% icon "lock" 12 %}{% translate "Internal" %}</span>{% endif %}<span class="muted" title="{{ item.at }}">{{ item.at|ago }}</span></p>
-            <p>{{ item.body|linebreaksbr }}</p>
+            {% if item.body %}<p>{{ item.body|linebreaksbr }}</p>{% endif %}
+            {% include "web/_files.html" with files=item.files %}
           </div>
         </li>
         {% else %}
@@ -167,6 +170,14 @@
         <dt>{% translate "Updated" %}</dt><dd>{{ ticket.updated_at|date:"j M Y, H:i" }}</dd>
       </dl>
     </section>
+    {% if all_files %}
+    <section class="panel">
+      <h2 class="panel-title">{% blocktranslate count n=all_files|length %}{{ n }} file{% plural %}{{ n }} files{% endblocktranslate %}</h2>
+      <ul class="file-list">
+        {% for f in all_files %}<li><a href="{% url 'web:download' f.pk %}">{% icon "paperclip" 14 %}<bdi>{{ f.name }}</bdi></a><span class="muted">{{ f.size|size }}</span>{% if f.is_internal %}<span class="tag lock">{% icon "lock" 12 %}{% translate "Internal" %}</span>{% endif %}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     {% if creator_actions.cancel %}
     <details class="action-form danger">
       <summary>{% icon "circle-x" 16 %}{% translate "Cancel this ticket" %}</summary>
@@ -180,3 +191,4 @@
   </aside>
 </div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'web/files.js' %}"></script>{% endblock %}

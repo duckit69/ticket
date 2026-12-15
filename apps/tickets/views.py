@@ -20,6 +20,7 @@ from apps.accounts.models import ApiClient, Membership, Team
 from apps.workflows.models import WorkflowTemplate
 
 from . import services
+from .downloads import attachment_for, file_response
 from .errors import InvalidData
 from .filters import TicketFilter
 from .idempotency import run_idempotent
@@ -28,6 +29,7 @@ from .policies import can_view_board
 from .queries import is_handler, my_queue, visible_tickets
 from .serializers import (
     AssignSerializer,
+    AttachmentSerializer,
     CommentCreateSerializer,
     CommentSerializer,
     CompleteStepSerializer,
@@ -268,13 +270,34 @@ class TicketViewSet(
 
         if request.method == "POST":
             data = _validated(CommentCreateSerializer, request)
-            comment = services.add_comment(request.user, ticket, data["body"], data["internal"])
+            comment = services.add_comment(
+                request.user, ticket, data["body"], data["internal"], files=data["files"]
+            )
             return Response(CommentSerializer(comment, context=context).data, status=201)
 
-        comments = ticket.comments.select_related("author")
+        comments = ticket.comments.select_related("author").prefetch_related("attachments__ticket")
         if not handler:
             comments = comments.filter(is_internal=False)
         return Response(CommentSerializer(comments, many=True, context=context).data)
+
+    @extend_schema(responses=AttachmentSerializer(many=True))
+    @action(detail=True, methods=["get"])
+    def attachments(self, request, **kwargs):
+        """Every file of the ticket you may see (send files with POST .../comments/)."""
+        ticket = self.get_object()
+        files = ticket.attachments.select_related("ticket")
+        if not is_handler(request.user, ticket):
+            files = files.filter(is_internal=False)
+        return Response(AttachmentSerializer(files, many=True).data)
+
+    @extend_schema(responses={(200, "application/octet-stream"): bytes})
+    @action(detail=True, methods=["get"], url_path=r"attachments/(?P<attachment_id>\d+)")
+    def download(self, request, attachment_id, **kwargs):
+        ticket = self.get_object()
+        attachment = attachment_for(request.user, attachment_id)
+        if attachment.ticket_id != ticket.pk:
+            raise Http404
+        return file_response(attachment, inline=request.query_params.get("inline") == "1")
 
     @extend_schema(responses=EventSerializer(many=True))
     @action(detail=True, methods=["get"])

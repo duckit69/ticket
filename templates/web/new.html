@@ -1,4 +1,4 @@
-{% extends "web/base.html" %}{% load i18n web %}{% get_current_language_bidi as LANGUAGE_BIDI %}
+{% extends "web/base.html" %}{% load i18n static web %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% translate "New ticket" %}{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -13,7 +13,7 @@
   <p>{% translate "Your account cannot send tickets. In a store, only the store manager sends tickets." %}</p>
 </div>
 {% else %}
-<form method="post" class="new-form">
+<form method="post" class="new-form" enctype="multipart/form-data">
   {% csrf_token %}
 
   <fieldset class="types">
@@ -43,6 +43,7 @@
     <label>{% translate "Details" %}
       <textarea name="description" rows="4" placeholder="{% translate 'What happened, since when, what you already tried' %}">{{ chosen.description|default:'' }}</textarea>
     </label>
+    {% include "web/_file_input.html" %}
 
     <div class="only-general">
       <fieldset class="targets">
@@ -95,3 +96,4 @@
 </form>
 {% endif %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'web/files.js' %}"></script>{% endblock %}

@@ -416,3 +416,11 @@ def test_template_helpers(db):
     assert '<svg class="icon"' in icon("bell")
     assert ago(timezone.now()) == "à l'instant"
     assert ago(timezone.now() - timedelta(minutes=12)) == "il y a 12 min"
+
+
+def test_size_filter():
+    from apps.web.templatetags.web import size
+
+    assert size(15) == "1 Ko"
+    assert size(11_600) == "11 Ko"
+    assert size(1_468_006) == "1,4 Mo"

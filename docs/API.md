@@ -41,7 +41,9 @@ For a read-everything integration (wall, KPIs), make the service user a super ad
 | POST | `/tickets/{id}/confirm/` | Creator closes a resolved ticket |
 | POST | `/tickets/{id}/reopen/` | Creator: `{"reason": "..."}` |
 | POST | `/tickets/{id}/cancel/` | Creator: `{"reason": ""}` |
-| GET/POST | `/tickets/{id}/comments/` | `{"body": "...", "internal": false}` |
+| GET/POST | `/tickets/{id}/comments/` | `{"body": "...", "internal": false}`, or multipart with `files` (see below) |
+| GET | `/tickets/{id}/attachments/` | Files of the ticket you may see |
+| GET | `/tickets/{id}/attachments/{file}/` | Download a file (`?inline=1` shows pictures) |
 | GET | `/tickets/{id}/history/` | Events (tracking view for the creator) |
 | GET | `/queue/` | Steps I can take or am working on |
 | GET | `/boards/{team}/` | TV board data |
@@ -67,6 +69,23 @@ All paths start with `/api/v1`. `{id}` is the public id, e.g. `TCK-2026-000123`.
 // If you belong to several teams, say which one you send from
 {"title": "…", "targets": [{"team": "IT"}], "creator_team": "HR"}
 ```
+
+## Files
+
+Send files with a comment, as `multipart/form-data` (the body may be empty):
+
+```bash
+curl -H "Authorization: Bearer $TOKEN" \
+     -F "body=Photo de l'écran" -F "files=@ecran.jpg" -F "files=@ticket.pdf" \
+     https://tickets.example/api/v1/tickets/TCK-2026-000123/comments/
+```
+
+- Accepted: jpg, png, gif, webp, heic, pdf, docx, xlsx, pptx, doc, xls, csv, txt. The content is checked,
+  not only the extension (a renamed program is refused).
+- At most 10 MB per file and 10 files per request (`MAX_UPLOAD_MB`, `MAX_FILES_PER_UPLOAD`).
+- Files posted with an internal note are internal: the requester never sees or downloads them.
+- Each comment in `GET .../comments/` lists its `attachments` with a `download` path. Downloads need the same
+  login as the API; there is no public link.
 
 ## Safe changes
 

@@ -1,0 +1,11 @@
+{% load i18n web %}{% if files %}
+<ul class="files">
+  {% for f in files %}
+  {% if f.inline %}
+  <li class="file-picture"><a href="{% url 'web:download' f.pk %}?inline=1" target="_blank" rel="noopener" title="{{ f.name }}"><img src="{% url 'web:download' f.pk %}?inline=1" alt="{{ f.name }}" loading="lazy"></a></li>
+  {% else %}
+  <li class="file-row"><a href="{% url 'web:download' f.pk %}">{% icon "paperclip" 16 %}<span class="file-name"><bdi>{{ f.name }}</bdi></span><span class="file-size">{{ f.size|size }}</span></a></li>
+  {% endif %}
+  {% endfor %}
+</ul>
+{% endif %}

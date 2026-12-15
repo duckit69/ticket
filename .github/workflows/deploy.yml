@@ -49,7 +49,9 @@ jobs:
             export IMAGE
             docker compose pull web
             mkdir -p backups
-            docker compose exec -T db pg_dump -U tickets tickets | gzip > "backups/before-$(date +%Y%m%d-%H%M%S).sql.gz"
+            STAMP=$(date +%Y%m%d-%H%M%S)
+            docker compose exec -T db pg_dump -U tickets tickets | gzip > "backups/before-$STAMP.sql.gz"
+            docker compose exec -T web tar czf - -C /app media > "backups/media-$STAMP.tar.gz" || true
             docker compose run --rm web python manage.py migrate --noinput
             docker compose up -d web scheduler
 

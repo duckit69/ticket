@@ -28,8 +28,10 @@ from apps.workflows.fields import clean_step_data
 from apps.workflows.models import WorkflowTemplate
 
 from . import policies
+from .attachments import check_uploads
 from .errors import Conflict, InvalidData, NotAllowed, StaleVersion
 from .models import (
+    Attachment,
     Comment,
     Ticket,
     TicketCounter,
@@ -69,6 +71,7 @@ def create_ticket(
     parallel: bool = False,
     creator_team: Team | None = None,
     store: Team | None = None,
+    files=(),
 ) -> Ticket:
     """
     Two kinds of tickets:
@@ -82,6 +85,7 @@ def create_ticket(
         store = creator_team
     if store is not None and not store.is_store:
         raise InvalidData(_("This team is not a store."), {"store": "Must be a store."})
+    checked_files = check_uploads(files)
 
     with transaction.atomic():
         ticket = Ticket(
@@ -101,8 +105,14 @@ def create_ticket(
             step.ticket = ticket
             step.save()
 
+        _store_files(ticket, actor, checked_files, comment=None, internal=False)
         change = _Change(ticket, actor)
-        change.emit(Event.CREATED, template=template_key or None, parallel=parallel)
+        change.emit(
+            Event.CREATED,
+            template=template_key or None,
+            parallel=parallel,
+            files=len(checked_files),
+        )
         _activate_next_position(change)
         _refresh_status(ticket)
         ticket.save()
@@ -409,13 +419,20 @@ def update_ticket(actor: User, ticket: Ticket, changes: dict, expected_version=N
 # --- Comments ---------------------------------------------------------------
 
 
-def add_comment(actor: User, ticket: Ticket, body: str, internal: bool = False) -> Comment:
-    """Comments do not change the ticket's version, so they never block someone's edit."""
-    _require_text(body, "body")
+def add_comment(
+    actor: User, ticket: Ticket, body: str, internal: bool = False, files=()
+) -> Comment:
+    """
+    A comment, with or without files (a comment can be only files).
+    Comments do not change the ticket's version, so they never block someone's edit.
+    """
+    checked_files = check_uploads(files)
+    if not checked_files:
+        _require_text(body, "body")
     if internal and not is_handler(actor, ticket):
         raise NotAllowed(_("Only people working on the ticket can write internal notes."))
     with _change(ticket, actor, bump_version=False) as change:
-        comment = _add_comment(change, body, internal)
+        comment = _add_comment(change, body, internal, files=checked_files)
     return comment
 
 
@@ -588,12 +605,29 @@ def _insert_steps_after(change: _Change, position: int, targets: list[Target]):
         change.emit(Event.STEP_ADDED, step=step, queue=step.queue_label)
 
 
-def _add_comment(change: _Change, body: str, internal: bool) -> Comment:
+def _add_comment(change: _Change, body: str, internal: bool, files=()) -> Comment:
     comment = Comment.objects.create(
-        ticket=change.ticket, author=change.actor, body=body.strip(), is_internal=internal
+        ticket=change.ticket, author=change.actor, body=(body or "").strip(), is_internal=internal
     )
-    change.emit(Event.COMMENTED, internal=internal, comment_id=comment.pk)
+    _store_files(change.ticket, change.actor, files, comment=comment, internal=internal)
+    change.emit(Event.COMMENTED, internal=internal, comment_id=comment.pk, files=len(files))
     return comment
+
+
+def _store_files(ticket, actor, checked_files, comment, internal: bool):
+    """Save files already checked by attachments.check_uploads."""
+    for upload, name, content_type, inline in checked_files:
+        Attachment.objects.create(
+            ticket=ticket,
+            comment=comment,
+            file=upload,
+            name=name,
+            content_type=content_type,
+            size=upload.size,
+            inline=inline,
+            is_internal=internal,
+            uploaded_by=actor,
+        )
 
 
 def _close(change: _Change, automatic: bool = False):

@@ -1,0 +1,7 @@
+{% load i18n web %}<div class="file-input">
+  <label class="button ghost file-pick">{% icon "paperclip" 16 %}{% translate "Add files" %}
+    <input type="file" name="files" multiple accept="{{ accept }}" data-file-list>
+  </label>
+  <span class="hint">{% blocktranslate with mb=max_upload_mb %}Photos, PDF, Office files. Up to {{ mb }} MB each.{% endblocktranslate %}</span>
+  <ul class="chosen" aria-live="polite"></ul>
+</div>

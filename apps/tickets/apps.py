@@ -5,3 +5,6 @@ from django.utils.translation import gettext_lazy as _
 class TicketsConfig(AppConfig):
     name = "apps.tickets"
     verbose_name = _("Tickets")
+
+    def ready(self):
+        from . import signals  # noqa: F401  (connects the file clean-up)

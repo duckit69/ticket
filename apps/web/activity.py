@@ -17,7 +17,7 @@ AUTOMATIC = {Type.STEP_ACTIVATED, Type.RESOLVED}
 
 
 def activity_for(ticket, viewer, tracking: bool) -> list[dict]:
-    comments = ticket.comments.select_related("author")
+    comments = ticket.comments.select_related("author").prefetch_related("attachments")
     events = ticket.events.exclude(type=Type.COMMENTED).select_related(
         "actor", "step__team", "step__user"
     )
@@ -34,6 +34,7 @@ def activity_for(ticket, viewer, tracking: bool) -> list[dict]:
             "mine": comment.author_id == viewer.pk,
             "internal": comment.is_internal,
             "body": comment.body,
+            "files": list(comment.attachments.all()),
         }
         for comment in comments
     ]

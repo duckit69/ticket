@@ -53,6 +53,13 @@ The deploy job dumps the database to `backups/` before every migration. Add a da
 ```
 Restore: `gunzip -c backups/<file>.sql.gz | docker compose exec -T db psql -U tickets tickets`
 
+Ticket files live in the `media` Docker volume. Back them up with the database:
+```cron
+45 2 * * 0 cd /opt/tradifoot-tickets && docker compose exec -T web tar czf - -C /app media > backups/media-weekly.tar.gz
+```
+Uploads are limited to 10 MB per file (`MAX_UPLOAD_MB`). If a reverse proxy sits in front, let it accept
+requests of at least 110 MB (nginx: `client_max_body_size 110m;`), since 10 files can be sent at once.
+
 ## Rolling back
 
 GitHub → Actions → Deploy → *Run workflow* with the commit to go back to.
