@@ -44,6 +44,15 @@ Then open:
 - http://localhost:8000/api/docs/ – interactive API documentation
 - http://localhost:8000/board/IT/ – a department TV board
 
+To try it with realistic fake data (5 departments, 8 stores, 19 people, 23 tickets at every stage):
+
+```bash
+python manage.py seed_demo            # prints the demo logins; password Demo-2026!
+python manage.py seed_demo --reset    # start the demo again from scratch
+```
+
+Only works with `DJANGO_DEBUG=1`, so it can never touch production.
+
 Import teams and people from CSV instead of typing them (see the command's help for the columns):
 
 ```bash

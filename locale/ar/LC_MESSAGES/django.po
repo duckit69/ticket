@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:14+0100\n"
+"POT-Creation-Date: 2026-12-20 12:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,7 +42,7 @@ msgstr "قسم"
 msgid "Store"
 msgstr "محل"
 
-#: apps/accounts/models.py:49
+#: apps/accounts/models.py:49 apps/workflows/models.py:111
 msgid "team"
 msgstr "فريق"
 
@@ -474,15 +474,11 @@ msgstr "تطبيق الويب"
 
 #: apps/web/templatetags/web.py:74
 #, python-format
-#| msgid "%(n)s file"
-#| msgid_plural "%(n)s files"
 msgid "%(n)s KB"
 msgstr "%(n)s ك.ب"
 
 #: apps/web/templatetags/web.py:76
 #, python-format
-#| msgid "%(n)s file"
-#| msgid_plural "%(n)s files"
 msgid "%(n)s MB"
 msgstr "%(n)s م.ب"
 
@@ -560,29 +556,134 @@ msgstr "أُرسلت التذكرة %(id)s."
 msgid "Workflow templates"
 msgstr "نماذج المسارات"
 
+#: apps/workflows/models.py:25
+msgid "key"
+msgstr "المفتاح"
+
+#: apps/workflows/models.py:25
+msgid "Stable id used by the API, e.g. onboarding"
+msgstr "معرّف ثابت تستعمله الواجهة البرمجية، مثل onboarding"
+
+#: apps/workflows/models.py:27 apps/workflows/models.py:105
+msgid "name"
+msgstr "الاسم"
+
+#: apps/workflows/models.py:28
+msgid "description"
+msgstr "الوصف"
+
+#: apps/workflows/models.py:30
+msgid "confidential"
+msgstr "سري"
+
+#: apps/workflows/models.py:32
+msgid ""
+"Members do not see these tickets in their queue; the manager assigns them."
+msgstr "لا يرى الأعضاء هذه التذاكر في قائمتهم؛ المسؤول هو من يسندها."
+
 #: apps/workflows/models.py:34
+msgid "active"
+msgstr "نشط"
+
+#: apps/workflows/models.py:37 apps/workflows/models.py:52
 msgid "workflow template"
 msgstr "نموذج مسار"
 
-#: apps/workflows/models.py:35
+#: apps/workflows/models.py:38
 msgid "workflow templates"
 msgstr "نماذج المسارات"
 
-#: apps/workflows/models.py:53
+#: apps/workflows/models.py:54
+msgid "number"
+msgstr "الرقم"
+
+#: apps/workflows/models.py:55
+msgid "published at"
+msgstr "تاريخ النشر"
+
+#: apps/workflows/models.py:57
+msgid "notes"
+msgstr "ملاحظات"
+
+#: apps/workflows/models.py:57
+msgid "What changed in this version"
+msgstr "ما الذي تغيّر في هذه النسخة"
+
+#: apps/workflows/models.py:61 apps/workflows/models.py:100
 msgid "template version"
 msgstr "نسخة النموذج"
 
-#: apps/workflows/models.py:54
+#: apps/workflows/models.py:62
 msgid "template versions"
 msgstr "نسخ النماذج"
 
-#: apps/workflows/models.py:110
+#: apps/workflows/models.py:69
+msgid "published"
+msgstr "منشورة"
+
+#: apps/workflows/models.py:69
+msgid "draft"
+msgstr "مسودة"
+
+#: apps/workflows/models.py:103
+msgid "position"
+msgstr "الترتيب"
+
+#: apps/workflows/models.py:103
+msgid "0 = first. Same position = in parallel."
+msgstr "0 = الأولى. نفس الترتيب = في الوقت نفسه."
+
+#: apps/workflows/models.py:105
+msgid "e.g. HR validation"
+msgstr "مثال: مصادقة الموارد البشرية"
+
+#: apps/workflows/models.py:112
+msgid "Fixed team for this step"
+msgstr "فريق ثابت لهذه المرحلة"
+
+#: apps/workflows/models.py:115
+msgid "goes to the ticket's store"
+msgstr "تذهب إلى محل التذكرة"
+
+#: apps/workflows/models.py:118
+msgid ""
+"Instead of a fixed team, send this step to the store chosen on the ticket "
+"(e.g. the new worker's store)."
+msgstr ""
+"بدل فريق ثابت، تُرسل هذه المرحلة إلى المحل المختار في التذكرة (مثل محل "
+"الموظف الجديد)."
+
+#: apps/workflows/models.py:123
+msgid "form fields"
+msgstr "حقول الاستمارة"
+
+#: apps/workflows/models.py:127
+msgid ""
+"Form to fill at this step, e.g. [{\"name\": \"email\", \"label\": \"Email\","
+" \"type\": \"email\", \"required\": true}]"
+msgstr ""
+"الاستمارة التي تُملأ في هذه المرحلة، مثل [{\"name\": \"email\", \"label\": "
+"\"Email\", \"type\": \"email\", \"required\": true}]"
+
+#: apps/workflows/models.py:132
+msgid "can be skipped"
+msgstr "يمكن تخطيها"
+
+#: apps/workflows/models.py:134
+msgid "The team manager or a super admin may skip it (with a reason)."
+msgstr "يمكن لمسؤول الفريق أو المشرف العام تخطيها (مع ذكر السبب)."
+
+#: apps/workflows/models.py:138
 msgid "template step"
 msgstr "مرحلة النموذج"
 
-#: apps/workflows/models.py:111
+#: apps/workflows/models.py:139
 msgid "template steps"
 msgstr "مراحل النموذج"
+
+#: apps/workflows/models.py:143
+msgid "ticket store"
+msgstr "محل التذكرة"
 
 #: config/settings.py:124
 msgid "French"

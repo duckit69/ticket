@@ -43,7 +43,7 @@ def test_step_needs_exactly_one_target(org):
         neither.clean()
     assert (
         str(StepDefinition(version=draft, position=1, name="Welcome", goes_to_ticket_store=True))
-        == "1. Welcome (ticket store)"
+        == "1. Welcome (magasin du ticket)"
     )
 
 

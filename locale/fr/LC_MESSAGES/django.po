@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-15 14:14+0100\n"
+"POT-Creation-Date: 2026-12-20 12:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,7 +42,7 @@ msgstr "Département"
 msgid "Store"
 msgstr "Magasin"
 
-#: apps/accounts/models.py:49
+#: apps/accounts/models.py:49 apps/workflows/models.py:111
 msgid "team"
 msgstr "équipe"
 
@@ -483,15 +483,11 @@ msgstr "Application web"
 
 #: apps/web/templatetags/web.py:74
 #, python-format
-#| msgid "%(n)s file"
-#| msgid_plural "%(n)s files"
 msgid "%(n)s KB"
 msgstr "%(n)s Ko"
 
 #: apps/web/templatetags/web.py:76
 #, python-format
-#| msgid "%(n)s file"
-#| msgid_plural "%(n)s files"
 msgid "%(n)s MB"
 msgstr "%(n)s Mo"
 
@@ -569,29 +565,138 @@ msgstr "Ticket %(id)s envoyé."
 msgid "Workflow templates"
 msgstr "Modèles de parcours"
 
+#: apps/workflows/models.py:25
+msgid "key"
+msgstr "clé"
+
+#: apps/workflows/models.py:25
+msgid "Stable id used by the API, e.g. onboarding"
+msgstr "Identifiant stable utilisé par l'API, ex. onboarding"
+
+#: apps/workflows/models.py:27 apps/workflows/models.py:105
+msgid "name"
+msgstr "nom"
+
+#: apps/workflows/models.py:28
+msgid "description"
+msgstr "description"
+
+#: apps/workflows/models.py:30
+msgid "confidential"
+msgstr "confidentiel"
+
+#: apps/workflows/models.py:32
+msgid ""
+"Members do not see these tickets in their queue; the manager assigns them."
+msgstr ""
+"Les membres ne voient pas ces tickets dans leur file ; le responsable les "
+"attribue."
+
 #: apps/workflows/models.py:34
+msgid "active"
+msgstr "actif"
+
+#: apps/workflows/models.py:37 apps/workflows/models.py:52
 msgid "workflow template"
 msgstr "modèle de parcours"
 
-#: apps/workflows/models.py:35
+#: apps/workflows/models.py:38
 msgid "workflow templates"
 msgstr "modèles de parcours"
 
-#: apps/workflows/models.py:53
+#: apps/workflows/models.py:54
+msgid "number"
+msgstr "numéro"
+
+#: apps/workflows/models.py:55
+msgid "published at"
+msgstr "publiée le"
+
+#: apps/workflows/models.py:57
+msgid "notes"
+msgstr "notes"
+
+#: apps/workflows/models.py:57
+msgid "What changed in this version"
+msgstr "Ce qui a changé dans cette version"
+
+#: apps/workflows/models.py:61 apps/workflows/models.py:100
 msgid "template version"
 msgstr "version de modèle"
 
-#: apps/workflows/models.py:54
+#: apps/workflows/models.py:62
 msgid "template versions"
 msgstr "versions de modèle"
 
-#: apps/workflows/models.py:110
+#: apps/workflows/models.py:69
+msgid "published"
+msgstr "publiée"
+
+#: apps/workflows/models.py:69
+msgid "draft"
+msgstr "brouillon"
+
+#: apps/workflows/models.py:103
+msgid "position"
+msgstr "position"
+
+#: apps/workflows/models.py:103
+msgid "0 = first. Same position = in parallel."
+msgstr "0 = la première. Même position = en même temps."
+
+#: apps/workflows/models.py:105
+msgid "e.g. HR validation"
+msgstr "ex. Validation RH"
+
+#: apps/workflows/models.py:112
+msgid "Fixed team for this step"
+msgstr "Équipe fixe pour cette étape"
+
+#: apps/workflows/models.py:115
+msgid "goes to the ticket's store"
+msgstr "va au magasin du ticket"
+
+#: apps/workflows/models.py:118
+msgid ""
+"Instead of a fixed team, send this step to the store chosen on the ticket "
+"(e.g. the new worker's store)."
+msgstr ""
+"Au lieu d'une équipe fixe, envoyer cette étape au magasin choisi sur le "
+"ticket (ex. le magasin du nouvel employé)."
+
+#: apps/workflows/models.py:123
+msgid "form fields"
+msgstr "champs du formulaire"
+
+#: apps/workflows/models.py:127
+msgid ""
+"Form to fill at this step, e.g. [{\"name\": \"email\", \"label\": \"Email\","
+" \"type\": \"email\", \"required\": true}]"
+msgstr ""
+"Formulaire à remplir à cette étape, ex. [{\"name\": \"email\", \"label\": "
+"\"E-mail\", \"type\": \"email\", \"required\": true}]"
+
+#: apps/workflows/models.py:132
+msgid "can be skipped"
+msgstr "peut être sautée"
+
+#: apps/workflows/models.py:134
+msgid "The team manager or a super admin may skip it (with a reason)."
+msgstr ""
+"Le responsable de l'équipe ou un super administrateur peut la sauter (avec "
+"un motif)."
+
+#: apps/workflows/models.py:138
 msgid "template step"
 msgstr "étape de modèle"
 
-#: apps/workflows/models.py:111
+#: apps/workflows/models.py:139
 msgid "template steps"
 msgstr "étapes de modèle"
+
+#: apps/workflows/models.py:143
+msgid "ticket store"
+msgstr "magasin du ticket"
 
 #: config/settings.py:124
 msgid "French"

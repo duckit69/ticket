@@ -21,14 +21,17 @@ from .fields import validate_field_spec
 
 
 class WorkflowTemplate(models.Model):
-    key = models.SlugField(unique=True, help_text="Stable id used by the API, e.g. onboarding")
-    name = models.CharField(max_length=120)
-    description = models.TextField(blank=True)
-    is_confidential = models.BooleanField(
-        default=False,
-        help_text="Members do not see these tickets in their queue; the manager assigns them.",
+    key = models.SlugField(
+        _("key"), unique=True, help_text=_("Stable id used by the API, e.g. onboarding")
     )
-    is_active = models.BooleanField(default=True)
+    name = models.CharField(_("name"), max_length=120)
+    description = models.TextField(_("description"), blank=True)
+    is_confidential = models.BooleanField(
+        _("confidential"),
+        default=False,
+        help_text=_("Members do not see these tickets in their queue; the manager assigns them."),
+    )
+    is_active = models.BooleanField(_("active"), default=True)
 
     class Meta:
         verbose_name = _("workflow template")
@@ -43,11 +46,16 @@ class WorkflowTemplate(models.Model):
 
 class TemplateVersion(models.Model):
     template = models.ForeignKey(
-        WorkflowTemplate, on_delete=models.CASCADE, related_name="versions"
+        WorkflowTemplate,
+        on_delete=models.CASCADE,
+        related_name="versions",
+        verbose_name=_("workflow template"),
     )
-    number = models.PositiveIntegerField()
-    published_at = models.DateTimeField(null=True, blank=True)
-    notes = models.CharField(max_length=200, blank=True, help_text="What changed in this version")
+    number = models.PositiveIntegerField(_("number"))
+    published_at = models.DateTimeField(_("published at"), null=True, blank=True)
+    notes = models.CharField(
+        _("notes"), max_length=200, blank=True, help_text=_("What changed in this version")
+    )
 
     class Meta:
         verbose_name = _("template version")
@@ -58,7 +66,7 @@ class TemplateVersion(models.Model):
         ]
 
     def __str__(self):
-        state = "published" if self.is_published else "draft"
+        state = _("published") if self.is_published else _("draft")
         return f"{self.template.name} v{self.number} ({state})"
 
     @property
@@ -85,25 +93,45 @@ class TemplateVersion(models.Model):
 
 
 class StepDefinition(models.Model):
-    version = models.ForeignKey(TemplateVersion, on_delete=models.CASCADE, related_name="steps")
-    position = models.PositiveIntegerField(help_text="0 = first. Same position = in parallel.")
-    name = models.CharField(max_length=120, help_text="e.g. HR validation")
+    version = models.ForeignKey(
+        TemplateVersion,
+        on_delete=models.CASCADE,
+        related_name="steps",
+        verbose_name=_("template version"),
+    )
+    position = models.PositiveIntegerField(
+        _("position"), help_text=_("0 = first. Same position = in parallel.")
+    )
+    name = models.CharField(_("name"), max_length=120, help_text=_("e.g. HR validation"))
     team = models.ForeignKey(
-        Team, on_delete=models.PROTECT, null=True, blank=True, help_text="Fixed team for this step"
+        Team,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        verbose_name=_("team"),
+        help_text=_("Fixed team for this step"),
     )
     goes_to_ticket_store = models.BooleanField(
+        _("goes to the ticket's store"),
         default=False,
-        help_text="Instead of a fixed team, send this step to the store chosen on the ticket "
-        "(e.g. the new worker's store).",
+        help_text=_(
+            "Instead of a fixed team, send this step to the store chosen on the ticket "
+            "(e.g. the new worker's store)."
+        ),
     )
     fields = models.JSONField(
+        _("form fields"),
         default=list,
         blank=True,
-        help_text='Form to fill at this step, e.g. [{"name": "email", "label": "Email", '
-        '"type": "email", "required": true}]',
+        help_text=_(
+            'Form to fill at this step, e.g. [{"name": "email", "label": "Email", '
+            '"type": "email", "required": true}]'
+        ),
     )
     skippable = models.BooleanField(
-        default=False, help_text="The team manager or a super admin may skip it (with a reason)."
+        _("can be skipped"),
+        default=False,
+        help_text=_("The team manager or a super admin may skip it (with a reason)."),
     )
 
     class Meta:
@@ -112,7 +140,7 @@ class StepDefinition(models.Model):
         ordering = ["version", "position", "id"]
 
     def __str__(self):
-        target = "ticket store" if self.goes_to_ticket_store else self.team.code
+        target = _("ticket store") if self.goes_to_ticket_store else self.team.code
         return f"{self.position}. {self.name} ({target})"
 
     def clean(self):
