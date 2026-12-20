@@ -59,6 +59,7 @@ of them are done or skipped. Example – onboarding v1:
 | Action | Who |
 | --- | --- |
 | Create | Department members/managers; in a store only the store manager; super admins |
+| Send to | From a store: departments only (not other stores, not people; later also its supervisor). From a department: anywhere. Same rule when a store step forwards the ticket |
 | Claim | Members/managers of the step's team (confidential: managers only); a step sent to a person is theirs at once |
 | Assign / reassign / release someone else | Manager of the step's team, super admin (personal steps: super admin only) |
 | Complete, send back, forward | The person on the step, or the team manager (working on an unclaimed step claims it) |

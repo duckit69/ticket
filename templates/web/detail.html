@@ -68,7 +68,11 @@
           <label>{% translate "Then send it to (optional)" %}
             <select name="forward_to">
               <option value="">{% translate "Nobody else: continue the route" %}</option>
+              {% if a.step.team.is_store %}
+              {% for t in forward_departments %}<option value="team:{{ t.code }}">{{ t.name }}</option>{% endfor %}
+              {% else %}
               {% for t in forward_teams %}<option value="team:{{ t.code }}">{{ t.name }}</option>{% endfor %}
+              {% endif %}
             </select>
           </label>
           <button class="button">{% translate "Finish step" %}</button>

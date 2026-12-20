@@ -424,3 +424,24 @@ def test_size_filter():
     assert size(15) == "1 Ko"
     assert size(11_600) == "11 Ko"
     assert size(1_468_006) == "1,4 Mo"
+
+
+def test_store_manager_is_only_offered_departments(org):
+    from apps.accounts.models import Team
+
+    Team.objects.create(code="024", name="Clarks Oran", kind=Team.Kind.STORE)
+    store_page = Client()
+    store_page.force_login(org.store_boss)
+    html = page(store_page.get("/tickets/new/"))
+    assert "Informatique" in html
+    assert 'value="team:024"' not in html and 'name="targets"><option' not in html
+    assert "les tickets vont aux services" in html
+
+    hr_page = Client()
+    hr_page.force_login(org.hr_ana)
+    assert 'value="team:024"' in page(hr_page.get("/tickets/new/"))
+
+    refused = page(
+        store_page.post("/tickets/new/", {"type": "general", "title": "x", "targets": ["team:024"]})
+    )
+    assert "Un magasin ne peut envoyer des tickets qu'aux services" in refused

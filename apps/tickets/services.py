@@ -176,6 +176,7 @@ def _steps_from_targets(ticket: Ticket, targets: list[Target], parallel: bool) -
         raise InvalidData(
             _("At most %(n)d destinations.") % {"n": MAX_TARGETS}, {"targets": "Too many."}
         )
+    _check_destinations(ticket.creator_team, targets, "targets")
     return [
         TicketStep(
             position=0 if parallel else index,
@@ -287,6 +288,7 @@ def complete_step(
         if comment.strip():
             _add_comment(change, comment, internal=False)
         if forward_to:
+            _check_destinations(step.team, forward_to, "forward_to")
             _insert_steps_after(change, step.position, forward_to)
         _finish_position_if_done(change, step.position)
     return change.ticket
@@ -585,6 +587,16 @@ def _reopen_position(change: _Change, position: int):
         step.completed_at = None
         _set_claim(step, step.completed_by)  # also saves
         change.emit(Event.STEP_ACTIVATED, step=step, queue=step.queue_label)
+
+
+def _check_destinations(from_team: Team | None, targets: list[Target], field: str):
+    refused = [t.label for t in targets if not policies.can_send_to(from_team, t)]
+    if refused:
+        raise NotAllowed(
+            _("A store can only send tickets to departments (refused: %(names)s).")
+            % {"names": ", ".join(refused)},
+            {field: "Departments only."},
+        )
 
 
 def _insert_steps_after(change: _Change, position: int, targets: list[Target]):

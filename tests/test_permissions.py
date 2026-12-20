@@ -191,3 +191,58 @@ def test_internal_notes_only_from_handlers(org):
     assert note.is_internal
     ticket.refresh_from_db()
     assert ticket.version == 1  # comments do not block edits
+
+
+# --- Where a store may send -------------------------------------------------
+
+
+def test_store_sends_only_to_departments(org):
+    from apps.accounts.models import Team
+
+    other_store = Team.objects.create(code="024", name="Clarks Oran", kind=Team.Kind.STORE)
+    ticket = services.create_ticket(
+        actor=org.store_boss, title="Till", targets=[Target(team=org.it), Target(team=org.hr)]
+    )
+    assert ticket.steps.count() == 2
+
+    with pytest.raises(NotAllowed) as error:
+        services.create_ticket(
+            actor=org.store_boss, title="x", targets=[Target(team=org.it), Target(team=other_store)]
+        )
+    assert "Clarks Oran" in error.value.message
+    with pytest.raises(NotAllowed):  # not to a person either (supervisors come later)
+        services.create_ticket(actor=org.store_boss, title="x", targets=[Target(user=org.it_sami)])
+
+
+def test_departments_still_send_anywhere(org):
+    ticket = services.create_ticket(
+        actor=org.hr_ana,
+        title="Uniforms",
+        targets=[Target(team=org.store), Target(user=org.it_sami)],
+    )
+    assert ticket.steps.count() == 2
+    admin_ticket = services.create_ticket(
+        actor=org.admin, title="x", targets=[Target(team=org.store)]
+    )
+    assert admin_ticket.creator_team is None
+
+
+def test_store_step_forwards_only_to_departments(org):
+    from apps.accounts.models import Team
+
+    other_store = Team.objects.create(code="024", name="Clarks Oran", kind=Team.Kind.STORE)
+    ticket = services.create_ticket(
+        actor=org.hr_ana, title="Uniforms", targets=[Target(team=org.store)]
+    )
+    step = first_step(ticket)
+    with pytest.raises(NotAllowed):
+        services.complete_step(
+            org.store_boss, ticket, step.pk, forward_to=[Target(team=other_store)]
+        )
+    step.refresh_from_db()
+    assert step.state == "active"  # nothing was saved
+    ticket = services.complete_step(
+        org.store_boss, ticket, step.pk, forward_to=[Target(team=org.it)]
+    )
+    assert first_step(ticket).state == "done"
+    assert ticket.steps.get(position=1).team == org.it

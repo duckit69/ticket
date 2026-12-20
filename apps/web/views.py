@@ -234,6 +234,9 @@ def ticket_detail(request, public_id):
             .order_by("-created_at")
             .first(),
             "forward_teams": Team.objects.filter(is_active=True).order_by("kind", "name"),
+            "forward_departments": Team.objects.filter(
+                is_active=True, kind=Team.Kind.DEPARTMENT
+            ).order_by("name"),
             "request_files": ticket.attachments.filter(comment__isnull=True),
             "all_files": ticket.attachments.all()
             if handler
@@ -434,6 +437,10 @@ def new_ticket(request):
             .distinct()
             .order_by("first_name", "username"),
             "creator_teams": creator_teams,
+            # a store manager sends only to departments: no stores or people to choose from
+            "sends_as_store": bool(creator_teams)
+            and all(team.is_store for team in creator_teams)
+            and not request.user.is_superuser,
             "accept": ACCEPT,
             "chosen": chosen,
             "chosen_targets": chosen.getlist("targets") if hasattr(chosen, "getlist") else [],

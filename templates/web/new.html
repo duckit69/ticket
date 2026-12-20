@@ -52,11 +52,15 @@
         <div class="chips">
           {% for team in departments %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span>{{ team.name }}</span></label>{% endfor %}
         </div>
+        {% if sends_as_store %}
+        <p class="hint">{% translate "From a store, tickets go to the departments." %}</p>
+        {% else %}
         <p class="hint">{% translate "Stores" %}</p>
         <div class="chips">
           {% for team in stores %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span>{{ team.code }} {{ team.name }}</span></label>{% endfor %}
         </div>
-        {% if people %}
+        {% endif %}
+        {% if people and not sends_as_store %}
         <label class="person-pick">{% translate "Or one person" %}
           <select name="targets">
             <option value="">—</option>

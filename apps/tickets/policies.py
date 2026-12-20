@@ -39,6 +39,20 @@ def can_create_from(user, team: Team) -> bool:
     return role in WORKING_ROLES
 
 
+def can_send_to(from_team: Team | None, target) -> bool:
+    """
+    Where a ticket may go, depending on who sends it.
+
+      - a store sends only to departments (not to other stores, not to people);
+        later: also to its own supervisor, once supervisors exist;
+      - departments (and super admins without a team) send anywhere.
+    `target` is a services.Target (a team or a user).
+    """
+    if from_team is None or not from_team.is_store:
+        return True
+    return target.team is not None and not target.team.is_store
+
+
 def can_claim(user, step: TicketStep) -> bool:
     if step.user_id:
         return step.user_id == user.pk
