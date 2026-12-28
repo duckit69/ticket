@@ -13,7 +13,7 @@ from rest_framework import serializers
 from apps.accounts.models import Team, User
 from apps.workflows.models import WorkflowTemplate
 
-from .models import Attachment, Comment, Ticket, TicketEvent, TicketStep
+from .models import Attachment, Comment, Priority, Ticket, TicketEvent, TicketStep
 from .services import Target
 
 # --- Small pieces -----------------------------------------------------------
@@ -116,6 +116,7 @@ class _TicketBase(serializers.ModelSerializer):
     creator = UserRefSerializer(read_only=True)
     creator_team = serializers.SlugRelatedField(slug_field="code", read_only=True)
     store = serializers.SlugRelatedField(slug_field="code", read_only=True)
+    requested_by = serializers.CharField(source="requested_by_name", read_only=True)
 
     def get_type(self, ticket) -> str:
         return _ticket_type(ticket)
@@ -133,6 +134,7 @@ class TicketListSerializer(_TicketBase):
             "type",
             "status",
             "status_label",
+            "priority",
             "where",
             "creator",
             "creator_team",
@@ -154,9 +156,12 @@ class TicketTrackingSerializer(_TicketBase):
             "public_id",
             "title",
             "description",
+            "requested_by",
+            "request_data",
             "type",
             "status",
             "status_label",
+            "priority",
             "where",
             "steps",
             "creator",
@@ -185,11 +190,14 @@ class TicketSerializer(_TicketBase):
             "public_id",
             "title",
             "description",
+            "requested_by",
+            "request_data",
             "type",
             "template_version",
             "is_confidential",
             "status",
             "status_label",
+            "priority",
             "current_position",
             "where",
             "steps",
@@ -212,7 +220,13 @@ class TicketSerializer(_TicketBase):
 
 
 class TicketCreateSerializer(serializers.Serializer):
-    title = serializers.CharField(max_length=200)
+    title = serializers.CharField(
+        max_length=200,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Required for a general ticket; a process is named after its template.",
+    )
     description = serializers.CharField(required=False, allow_blank=True, default="")
     template = serializers.SlugRelatedField(
         slug_field="key",
@@ -233,6 +247,20 @@ class TicketCreateSerializer(serializers.Serializer):
         required=False,
     )
 
+    requested_by = serializers.CharField(
+        max_length=100,
+        required=False,
+        allow_blank=True,
+        default="",
+        help_text="Who in the store asks (first and last name); required from a store.",
+    )
+    request_data = serializers.JSONField(
+        required=False,
+        default=dict,
+        help_text="Answers to the template's request form (see /ticket-types/).",
+    )
+    priority = serializers.ChoiceField(choices=Priority.choices, default=Priority.NORMAL)
+
     def validate(self, attrs):
         if attrs.get("template") and attrs.get("targets"):
             raise serializers.ValidationError("Use a template or targets, not both.")
@@ -244,6 +272,10 @@ class TicketCreateSerializer(serializers.Serializer):
 class TicketUpdateSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=200, required=False)
     description = serializers.CharField(required=False, allow_blank=True)
+
+
+class PrioritySerializer(serializers.Serializer):
+    priority = serializers.ChoiceField(choices=Priority.choices)
 
 
 class CompleteStepSerializer(serializers.Serializer):

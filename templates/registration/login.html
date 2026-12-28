@@ -1,4 +1,4 @@
-{% load i18n static %}{% get_current_language as LANG %}<!DOCTYPE html>
+{% load i18n static web %}{% get_current_language as LANG %}<!DOCTYPE html>
 <html lang="{{ LANG }}" dir="{% if LANG == 'ar' %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
@@ -10,7 +10,7 @@
 </head>
 <body>
   <main>
-    <p class="wordmark">Tradifoot <span>Tickets</span></p>
+    <p class="wordmark"><span class="brand-mark">{% icon "ticket" 22 %}</span><span class="brand-text"><b>Tradifoot</b><small>{% translate "Ticket desk" %}</small></span></p>
 
     <form method="post" novalidate>
       {% csrf_token %}

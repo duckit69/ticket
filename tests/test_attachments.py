@@ -107,7 +107,11 @@ def test_file_names_are_cleaned():
 
 def test_files_with_a_new_ticket(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Caisse", targets=[Target(team=org.it)], files=[png(), pdf()]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Caisse",
+        targets=[Target(team=org.it)],
+        files=[png(), pdf()],
     )
     files = list(ticket.attachments.all())
     assert [f.name for f in files] == ["photo caisse.png", "facture.pdf"]
@@ -120,6 +124,7 @@ def test_bad_file_refuses_the_whole_ticket(org):
     with pytest.raises(InvalidData):
         services.create_ticket(
             actor=org.store_boss,
+            requested_by="Lina Benali",
             title="x",
             targets=[Target(team=org.it)],
             files=[png(), SimpleUploadedFile("x.exe", b"MZ")],
@@ -128,7 +133,9 @@ def test_bad_file_refuses_the_whole_ticket(org):
 
 
 def test_comment_can_be_only_files(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="x", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="x", targets=[Target(team=org.it)]
+    )
     comment = services.add_comment(org.store_boss, ticket, "", files=[jpg()])
     assert comment.attachments.count() == 1
     with pytest.raises(InvalidData):
@@ -136,14 +143,20 @@ def test_comment_can_be_only_files(org):
 
 
 def test_internal_note_files_are_internal(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="x", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="x", targets=[Target(team=org.it)]
+    )
     services.add_comment(org.it_sami, ticket, "Devis", internal=True, files=[pdf()])
     assert ticket.attachments.get().is_internal
 
 
 def test_deleting_a_ticket_deletes_its_files(org, django_capture_on_commit_callbacks):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="x", targets=[Target(team=org.it)], files=[pdf()]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="x",
+        targets=[Target(team=org.it)],
+        files=[pdf()],
     )
     stored = ticket.attachments.get().file
     assert stored.storage.exists(stored.name)
@@ -158,7 +171,11 @@ def test_deleting_a_ticket_deletes_its_files(org, django_capture_on_commit_callb
 @pytest.fixture
 def ticket_with_files(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Caisse", targets=[Target(team=org.it)], files=[png()]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Caisse",
+        targets=[Target(team=org.it)],
+        files=[png()],
     )
     services.add_comment(org.store_boss, ticket, "La facture", files=[pdf()])
     services.add_comment(org.it_sami, ticket, "Devis interne", internal=True, files=[docx()])
@@ -174,7 +191,13 @@ def login(user):
 def test_upload_from_the_new_ticket_page(org):
     response = login(org.store_boss).post(
         "/tickets/new/",
-        {"type": "general", "title": "Vitrine", "targets": ["team:IT"], "files": [jpg(), pdf()]},
+        {
+            "requested_by": "Lina",
+            "type": "general",
+            "title": "Vitrine",
+            "targets": ["team:IT"],
+            "files": [jpg(), pdf()],
+        },
     )
     assert response.status_code == 302
     ticket = org.store_boss.created_tickets.get(title="Vitrine")
@@ -282,7 +305,9 @@ def test_api_upload_list_and_download(org, ticket_with_files):
 
 
 def test_api_file_of_another_ticket_is_404(org, ticket_with_files):
-    other = services.create_ticket(actor=org.store_boss, title="y", targets=[Target(team=org.it)])
+    other = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="y", targets=[Target(team=org.it)]
+    )
     picture = ticket_with_files.attachments.first()
     response = api(org.it_sami).get(f"/api/v1/tickets/{other.public_id}/attachments/{picture.pk}/")
     assert response.status_code == 404

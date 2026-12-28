@@ -1,0 +1,27 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{{ title }}{% endblock %}
+{% block crumbs %}<a href="{% url 'web:people' %}">{% translate "People" %}</a>{% icon "chevron-right" 14 %}<span>{{ title }}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <p class="sub">{% if store_form %}{% translate "The store gets one account, shared by everyone working there. A temporary password is shown on the next page." %}{% else %}{% translate "A temporary password is shown on the next page; the person chooses their own at the first sign-in." %}{% endif %}</p>
+  </div>
+</div>
+
+<form method="post" class="panel form-panel narrow-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-error" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  {% for field in form %}
+  <label><span>{{ field.label }}{% if field.field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</span>
+    {{ field }}
+    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+    {% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+  </label>
+  {% endfor %}
+  <div class="form-actions">
+    <button class="button">{% if store_form %}{% translate "Add the store" %}{% else %}{% translate "Add the person" %}{% endif %}</button>
+    <a class="button ghost" href="{% url 'web:people' %}">{% translate "Cancel" %}</a>
+  </div>
+</form>
+{% endblock %}

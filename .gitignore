@@ -3,7 +3,8 @@ __pycache__/
 .venv/
 venv/
 .env
-db.sqlite3
+*.sqlite3
+*.sqlite3-journal
 staticfiles/
 media/
 *.mo
@@ -15,3 +16,5 @@ htmlcov/
 .idea/
 .vscode/
 dump.rdb
+/import/
+/backups/

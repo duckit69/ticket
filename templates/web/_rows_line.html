@@ -1,0 +1,5 @@
+{% load i18n web %}<tr>{% for c in field.columns %}{% with name="req_"|add:field.name|add:"__"|add:c.name value=row|get:c.name %}<td>
+  {% if c.type == "choice" %}<select name="{{ name }}" aria-label="{{ c.label|default:c.name }}"><option value=""></option>{% for choice in c.choices %}<option{% if choice == value %} selected{% endif %}>{{ choice }}</option>{% endfor %}</select>
+  {% elif c.type == "checkbox" %}<select name="{{ name }}" aria-label="{{ c.label|default:c.name }}"><option value="">{% translate "No" %}</option><option value="on"{% if value %} selected{% endif %}>{% translate "Yes" %}</option></select>
+  {% else %}<input name="{{ name }}" aria-label="{{ c.label|default:c.name }}" type="{% if c.type == 'email' %}email{% elif c.type == 'date' %}date{% elif c.type == 'number' %}number{% else %}text{% endif %}"{% if value %} value="{{ value }}"{% endif %}>{% endif %}
+</td>{% endwith %}{% endfor %}<td><button type="button" class="icon-button remove-row" aria-label="{% translate 'Remove this line' %}">{% icon "x" 16 %}</button></td></tr>

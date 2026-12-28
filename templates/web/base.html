@@ -8,37 +8,67 @@
   <link rel="stylesheet" href="{% static 'tickets/base.css' %}">
   <link rel="stylesheet" href="{% static 'web/app.css' %}">
 </head>
-<body>
+<body data-live-url="{% url 'web:live' %}" data-live-event="{{ live_event }}" data-live-note="{{ live_note }}">
   <a class="skip" href="#content">{% translate "Skip to content" %}</a>
 
-  <nav class="sidebar" aria-label="{% translate 'Main menu' %}">
-    <a class="brand" href="{% url 'web:home' %}">Tradifoot <span>Tickets</span></a>
-    <a class="new-ticket" href="{% url 'web:new' %}">{% icon "plus" %}<span>{% translate "New ticket" %}</span></a>
-    <ul>
-      <li><a href="{% url 'web:board' %}" {% if section == 'board' %}aria-current="page"{% endif %}>{% icon "square-kanban" %}<span>{% translate "Board" %}</span></a></li>
-      <li><a href="{% url 'web:list' %}" {% if section == 'list' %}aria-current="page"{% endif %}>{% icon "list" %}<span>{% translate "All tickets" %}</span></a></li>
-      <li><a href="{% url 'web:my-requests' %}" {% if section == 'mine' %}aria-current="page"{% endif %}>{% icon "inbox" %}<span>{% translate "My requests" %}</span></a></li>
-      <li><a href="{% url 'web:notifications' %}" {% if section == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" %}<span>{% translate "Notifications" %}</span>{% if unread_count %}<b class="badge">{{ unread_count }}</b>{% endif %}</a></li>
-    </ul>
-    {% if user.is_superuser %}
-    <ul class="secondary">
-      <li><a href="{% url 'admin:index' %}">{% icon "settings" %}<span>{% translate "Settings" %}</span></a></li>
-    </ul>
-    {% endif %}
-  </nav>
-
-  <div class="main">
-    <header class="topbar">
+  <header class="masthead">
+    <div class="mast-row">
+      <a class="brand" href="{% url 'web:home' %}">
+        <span class="brand-mark">{% icon "ticket" 20 %}</span>
+        <span class="brand-text"><b>Tradifoot</b><small>{% translate "Ticket desk" %}</small></span>
+      </a>
       <form class="search" action="{% url 'web:search' %}" role="search">
-        {% icon "search" %}
+        {% icon "search" 16 %}
         <input name="q" type="search" placeholder="{% translate 'Search a ticket number or a title' %}" aria-label="{% translate 'Search' %}" value="{{ request.GET.search|default:'' }}">
       </form>
-      <div class="me">
-        <span class="avatar t{{ user.username|tint }}" title="{{ user }}">{{ user|initials }}</span>
-        <span class="me-name">{{ user }}</span>
-        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-button" title="{% translate 'Sign out' %}" aria-label="{% translate 'Sign out' %}">{% icon "log-out" %}</button></form>
+      <div class="mast-tools">
+        <a class="button new-ticket" href="{% url 'web:new' %}">{% icon "plus" 16 %}<span>{% translate "New ticket" %}</span></a>
+        <a class="mast-icon bell" href="{% url 'web:notifications' %}" title="{% translate 'Notifications' %}" aria-label="{% translate 'Notifications' %}">{% icon "bell" %}<b class="dot-count" data-unread{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</b></a>
+        <details class="me menu">
+          <summary aria-label="{% translate 'My account' %}"><span class="avatar small" aria-hidden="true">{{ user|initials }}</span><span class="me-text"><b>{{ user }}</b><small>{{ user.email|default:user.username }}</small></span>{% icon "chevron-down" 14 %}</summary>
+          <div class="menu-pop">
+            <a href="{% url 'choose-password' %}">{% icon "lock" 16 %}{% translate "Change my password" %}</a>
+            {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% icon "settings" 16 %}{% translate "Settings" %}</a>{% endif %}
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{% icon "log-out" 16 %}{% translate "Sign out" %}</button></form>
+          </div>
+        </details>
       </div>
-    </header>
+    </div>
+    <nav class="tabs" aria-label="{% translate 'Main menu' %}">
+      <ul>
+        <li><a href="{% url 'web:board' %}" {% if section == 'board' %}aria-current="page"{% endif %}>{% icon "square-kanban" 16 %}<span>{% translate "Board" %}</span></a></li>
+        <li><a href="{% url 'web:list' %}" {% if section == 'list' %}aria-current="page"{% endif %}>{% icon "ticket" 16 %}<span>{% translate "All tickets" %}</span></a></li>
+        <li><a href="{% url 'web:my-requests' %}" {% if section == 'mine' %}aria-current="page"{% endif %}>{% icon "inbox" 16 %}<span>{% translate "My requests" %}</span></a></li>
+        {% if supervises %}<li><a href="{% url 'web:my-stores' %}" {% if section == 'stores' %}aria-current="page"{% endif %}>{% icon "store" 16 %}<span>{% translate "My stores" %}</span></a></li>{% endif %}
+        <li><a href="{% url 'web:notifications' %}" {% if section == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" 16 %}<span>{% translate "Notifications" %}</span><b class="count" data-unread{% if not unread_count %} hidden{% endif %}>{{ unread_count }}</b></a></li>
+        <li><a href="{% url 'web:faq' %}" {% if section == 'faq' %}aria-current="page"{% endif %}>{% icon "circle-help" 16 %}<span>{% translate "Help" %}</span></a></li>
+      </ul>
+      {% if manages_department or manages_people %}
+      <ul class="tabs-end">
+        {% if manages_department %}<li><a href="{% url 'web:stats' %}" {% if section == 'stats' %}aria-current="page"{% endif %}>{% icon "chart-column" 16 %}<span>{% translate "Statistics" %}</span></a></li>{% endif %}
+        <li>
+          <details class="menu manage{% if section == 'workflows' or section == 'replies' or section == 'faq-edit' or section == 'people' %} current{% endif %}">
+            <summary>{% icon "layers" 16 %}<span>{% translate "Management" %}</span>{% icon "chevron-down" 14 %}</summary>
+            <div class="menu-pop">
+              {% if manages_department %}
+              <a href="{% url 'web:workflows' %}" {% if section == 'workflows' %}aria-current="page"{% endif %}>{% icon "workflow" 16 %}{% translate "Processes" %}</a>
+              <a href="{% url 'web:tools' 'replies' %}" {% if section == 'replies' %}aria-current="page"{% endif %}>{% icon "message-square-text" 16 %}{% translate "Saved replies" %}</a>
+              <a href="{% url 'web:tools' 'faq' %}" {% if section == 'faq-edit' %}aria-current="page"{% endif %}>{% icon "book-open" 16 %}{% translate "FAQ articles" %}</a>
+              {% endif %}
+              {% if manages_people %}<a href="{% url 'web:people' %}" {% if section == 'people' %}aria-current="page"{% endif %}>{% icon "users" 16 %}{% translate "People" %}</a>{% endif %}
+            </div>
+          </details>
+        </li>
+      </ul>
+      {% endif %}
+    </nav>
+  </header>
+
+  <div class="crumbbar">
+    <nav class="breadcrumbs" aria-label="{% translate 'You are here' %}">
+      {% block crumbs %}<span>{% block crumb_title %}{% endblock %}</span>{% endblock %}
+    </nav>
+  </div>
 
     {% if messages %}
     <div class="flash" role="status">
@@ -49,7 +79,10 @@
     <main id="content" class="{% block main_class %}{% endblock %}">
       {% block content %}{% endblock %}
     </main>
-  </div>
+  <div class="live-bar" id="live-bar" role="status" hidden>{% icon "rotate-ccw" 16 %}<span>{% translate "This page was updated while you were writing." %}</span><button type="button" class="button small" onclick="window.location.reload()">{% translate "Refresh" %}</button></div>
+  <div class="toasts" id="toasts" aria-live="polite" data-icon="{% filter force_escape %}{% icon 'bell' 16 %}{% endfilter %}"></div>
+  <script src="{% static 'web/live.js' %}"></script>
+  <script src="{% static 'web/menu.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,1 @@
+{% load i18n web %}{% if ticket.priority == 'urgent' %}<span class="tag urgent">{% icon "flame" 12 %}{% translate "Urgent" %}</span>{% elif ticket.priority == 'low' or always %}<span class="tag prio-{{ ticket.priority }}">{{ ticket.get_priority_display }}</span>{% endif %}

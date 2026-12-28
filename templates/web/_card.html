@@ -1,13 +1,15 @@
-{% load i18n web %}<li class="card{% if card.step and card.since|is_late %} late{% endif %}">
+{% load i18n web %}<li class="card{% if card.step and card.since|is_late %} late{% endif %}{% if card.ticket.priority == 'urgent' %} urgent{% endif %}">
   <a class="card-link" href="{% url 'web:ticket' card.ticket.public_id %}">
     <span class="card-id">{{ card.ticket.public_id }}</span>
     <span class="card-title">{% if card.ticket.is_confidential and role == 'viewer' %}{% translate "Confidential ticket" %}{% else %}{{ card.ticket.title }}{% endif %}</span>
   </a>
-  {% if card.ticket.template_version or card.ticket.is_confidential %}<div class="card-tags">{% include "web/_type_tag.html" with ticket=card.ticket no_general=True %}</div>{% endif %}
+  {% if card.ticket.template_version or card.ticket.is_confidential or card.ticket.priority != 'normal' %}<div class="card-tags">{% include "web/_priority.html" with ticket=card.ticket %}{% include "web/_type_tag.html" with ticket=card.ticket no_general=True %}</div>{% endif %}
   <p class="card-from">{% icon "store" 14 %}<bdi>{{ card.sent_by }}</bdi></p>
+  {% if card.coming %}<p class="card-now">{% icon "arrow-right-left" 14 %}{% if card.now_at %}{% blocktranslate with where=card.now_at %}Now at {{ where }}{% endblocktranslate %}{% else %}{% translate "Waiting on the requester" %}{% endif %}</p>{% endif %}
   <div class="card-foot">
-    <span class="card-age" title="{% translate 'Waiting for' %}">{% icon "clock" 14 %}{{ card.since|waited }}</span>
+    <span class="card-age" title="{% if card.coming %}{% translate 'Sent' %}{% else %}{% translate 'Waiting for' %}{% endif %}">{% icon "clock" 14 %}{{ card.since|waited }}</span>
     {% if card.who %}<span class="avatar small t{{ card.who.username|tint }}" title="{{ card.who }}">{{ card.who|initials }}</span>
+    {% elif card.coming %}
     {% elif card.can_claim %}
     <form method="post" action="{% url 'web:action' card.ticket.public_id 'claim' %}">
       {% csrf_token %}<input type="hidden" name="step" value="{{ card.step.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">

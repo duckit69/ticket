@@ -4,7 +4,8 @@ Ticket and workflow service between Tradifoot **stores** and **departments**.
 
 - Stores (through their manager) and departments send tickets to departments, stores or people.
 - A ticket waits in a **queue**; one person **claims** it and works on it.
-- Known processes (onboarding, offboarding, equipment request) follow **templates** you edit in the admin;
+- Known processes (onboarding, offboarding, equipment request, Cegid account) follow **processes** that
+  department managers edit in the web app (Gestion → Démarches);
   other tickets are **general** and the creator chooses where they go (one after another or all at once).
 - A step can be **sent back**; the creator **confirms** when it is done (auto-close after 7 days).
 - The creator always sees **where** the ticket is, never **who** has it.
@@ -14,12 +15,16 @@ Ticket and workflow service between Tradifoot **stores** and **departments**.
   filters, "my requests", and a ticket page showing the route (e.g. RH → Informatique → RH → Magasin 011).
 - Files on tickets: photos (straight from a phone camera), PDF and Office files, checked and private to the ticket.
 - Department TVs show `/board/<team>/` in French, Arabic or English.
+- Priorities, saved replies, a FAQ for stores, statistics for managers; pages update live.
 
 | Read next | |
 | --- | --- |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it is built and why |
 | [docs/API.md](docs/API.md) | How other apps use the API |
 | [docs/DEPLOY.md](docs/DEPLOY.md) | Server, CI/CD, backups |
+| [docs/PILOT.md](docs/PILOT.md) | Pilot on the company network: laptop, then Ubuntu desktop |
+| [docs/HUB_INTEGRATION.md](docs/HUB_INTEGRATION.md) | Adding it to the Tradifoot hub as a separate service |
+| [AGENTS.md](AGENTS.md) | Short notes for coding agents |
 
 ## Run it on your PC (WSL)
 
@@ -57,6 +62,8 @@ Import teams and people from CSV instead of typing them (see the command's help 
 
 ```bash
 python manage.py import_org --teams teams.csv --people people.csv
+# the stores and their shared mailboxes, from one sheet with the Cegid codes filled in
+python manage.py import_stores stores.csv --new-passwords passwords.csv
 ```
 
 ## Everyday commands

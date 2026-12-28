@@ -10,8 +10,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import Q
-from django.http import Http404
+from django.db.models import Min, Q
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -20,18 +20,38 @@ from django.utils.translation import gettext_noop
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import Membership, Team, User
+from apps.accounts.people import can_manage_people
+from apps.helpdesk.access import is_department_manager, working_departments
+from apps.helpdesk.models import SavedReply
 from apps.notifications.messages import describe
 from apps.tickets import policies, services
 from apps.tickets.attachments import ACCEPT
 from apps.tickets.downloads import attachment_for, file_response
 from apps.tickets.errors import TicketError
 from apps.tickets.filters import TicketFilter
-from apps.tickets.models import Ticket, TicketStatus, TicketStep
-from apps.tickets.queries import handled_ids, is_handler, visible_tickets
+from apps.tickets.models import (
+    FINISHED_STATUSES,
+    PRIORITY_ORDER,
+    Priority,
+    Ticket,
+    TicketEvent,
+    TicketStatus,
+    TicketStep,
+)
+from apps.tickets.queries import (
+    deletion_date,
+    handled_ids,
+    is_archived,
+    is_handler,
+    supervised_tickets,
+    visible_tickets,
+    without_archived,
+)
 from apps.workflows.models import WorkflowTemplate
 
 from .activity import activity_for
-from .forms import read_step_data, read_targets
+from .desk_views import faq_suggestions
+from .forms import describe_answers, read_request_data, read_step_data, read_targets
 
 Role = Membership.Role
 State = TicketStep.State
@@ -74,6 +94,7 @@ def board(request):
     if role == Role.MEMBER and not request.user.is_superuser:
         # members see confidential tickets only when they were given one
         steps = steps.exclude(Q(ticket__is_confidential=True) & ~Q(claimed_by=request.user))
+    steps = sorted(steps, key=lambda s: PRIORITY_ORDER.get(s.ticket.priority, 1))  # urgent first
 
     went_through_team = TicketStep.objects.filter(team=team).values("ticket")
     recent = timezone.now() - timezone.timedelta(days=RECENT_DAYS)
@@ -114,11 +135,58 @@ def board(request):
             ],
         },
     ]
+    if role == Role.MANAGER or request.user.is_superuser:
+        columns.append({"key": "coming", "title": _("Coming next"), "cards": _coming_next(team)})
     return render(
         request,
         "web/board.html",
         {"team": team, "teams": teams, "columns": columns, "section": "board", "role": role},
     )
+
+
+def _coming_next(team, limit: int = 30) -> list[dict]:
+    """
+    For managers: tickets whose very next stop is this team, still in another team's hands.
+    Read-only on the board: nothing can be taken before the ticket arrives.
+    """
+    already_here = TicketStep.objects.filter(team=team, state=State.ACTIVE).values("ticket")
+    waiting = (
+        TicketStep.objects.filter(team=team, state=State.PENDING)
+        # each ticket in one column only: not if the team already has it, nor if it is
+        # back with the requester (then it is in "waiting on requester")
+        .exclude(ticket__in=already_here)
+        .exclude(
+            ticket__status__in=[
+                TicketStatus.RESOLVED,
+                TicketStatus.WAITING_ON_REQUESTER,
+                *FINISHED_STATUSES,
+            ]
+        )
+        .select_related("ticket__creator_team", "ticket__template_version__template")
+    )
+    first_pending = dict(
+        TicketStep.objects.filter(ticket__in=waiting.values("ticket"), state=State.PENDING)
+        .values_list("ticket")
+        .annotate(first=Min("position"))
+    )
+    next_here = [s for s in waiting if first_pending.get(s.ticket_id) == s.position]
+    next_here = list({s.ticket_id: s for s in next_here}.values())  # one card per ticket
+    active = {}
+    for step in TicketStep.objects.filter(
+        ticket__in=[s.ticket_id for s in next_here], state=State.ACTIVE
+    ).select_related("team", "user"):
+        active.setdefault(step.ticket_id, []).append(step.queue_label)
+    cards = [
+        {
+            "ticket": s.ticket,
+            "sent_by": _sender(s.ticket),
+            "since": s.ticket.created_at,
+            "now_at": " + ".join(active.get(s.ticket_id, [])),
+            "coming": True,
+        }
+        for s in sorted(next_here, key=lambda s: s.ticket.created_at)
+    ]
+    return cards[:limit]
 
 
 def _board_teams(user):
@@ -166,6 +234,9 @@ def ticket_list(request):
         .select_related("creator", "creator_team", "store", "template_version__template")
         .prefetch_related("steps__team", "steps__user", "steps__claimed_by")
     )
+    show_archived = bool(request.GET.get("archived"))
+    if not show_archived:
+        tickets = without_archived(tickets)
     filtered = TicketFilter(request.GET, queryset=tickets, request=request)
     sort = request.GET.get("sort", "updated")
     page = Paginator(filtered.qs.order_by(SORTS.get(sort, "-updated_at")), 25).get_page(
@@ -183,8 +254,11 @@ def ticket_list(request):
             "query": query.urlencode(),
             "filters": request.GET,
             "statuses": TicketStatus.choices,
+            "priorities": Priority.choices,
             "templates": WorkflowTemplate.objects.filter(is_active=True),
             "stores": Team.objects.filter(kind=Team.Kind.STORE, is_active=True),
+            "show_archived": show_archived,
+            "archive_days": settings.ARCHIVE_CLOSED_AFTER_DAYS,
             "section": "list",
         },
     )
@@ -193,13 +267,45 @@ def ticket_list(request):
 @login_required
 def my_requests(request):
     tickets = (
-        Ticket.objects.filter(creator=request.user)
+        without_archived(Ticket.objects.filter(creator=request.user))
         .select_related("template_version__template", "store")
         .prefetch_related("steps__team", "steps__user")
         .order_by("-updated_at")
     )
     page = Paginator(tickets, 20).get_page(request.GET.get("page"))
     return render(request, "web/my_requests.html", {"page": page, "section": "mine"})
+
+
+@login_required
+def my_stores(request):
+    """For an area manager: the tickets of the stores they supervise (follow-up only)."""
+    stores = request.user.supervised_stores.filter(is_active=True).order_by("name")
+    tickets = (
+        without_archived(supervised_tickets(request.user))
+        .select_related("template_version__template", "store", "creator_team")
+        .prefetch_related("steps__team", "steps__user")
+        .order_by("-updated_at")
+    )
+    chosen = request.GET.get("store", "")
+    if chosen:
+        tickets = tickets.filter(Q(creator_team__code=chosen) | Q(store__code=chosen))
+    if request.GET.get("open"):
+        tickets = tickets.exclude(status__in=[TicketStatus.CLOSED, TicketStatus.CANCELLED])
+    page = Paginator(tickets, 25).get_page(request.GET.get("page"))
+    query = request.GET.copy()
+    query.pop("page", None)
+    return render(
+        request,
+        "web/my_stores.html",
+        {
+            "page": page,
+            "stores": stores,
+            "chosen": chosen,
+            "only_open": bool(request.GET.get("open")),
+            "query": query.urlencode(),
+            "section": "stores",
+        },
+    )
 
 
 # --- One ticket -------------------------------------------------------------
@@ -228,6 +334,9 @@ def ticket_detail(request, public_id):
             if handler
             else [],
             "creator_actions": _creator_actions(request.user, ticket),
+            "can_set_priority": not ticket.is_finished
+            and policies.can_set_priority(request.user, ticket),
+            "priorities": Priority.choices,
             "activity": activity_for(ticket, request.user, tracking=not handler),
             "last_team_comment": ticket.comments.filter(is_internal=False)
             .exclude(author=ticket.creator)
@@ -238,10 +347,27 @@ def ticket_detail(request, public_id):
                 is_active=True, kind=Team.Kind.DEPARTMENT
             ).order_by("name"),
             "request_files": ticket.attachments.filter(comment__isnull=True),
+            "archived": is_archived(ticket),
+            "deleted_on": deletion_date(ticket),
+            "request_answers": describe_answers(
+                ticket.template_version.request_fields if ticket.template_version else [],
+                ticket.request_data,
+            ),
+            # what each team filled in at its step: for the people handling the ticket
+            "step_answers": [
+                {"step": s, "answers": describe_answers(s.fields, s.data)}
+                for s in steps
+                if handler and s.data
+            ],
             "all_files": ticket.attachments.all()
             if handler
             else ticket.attachments.filter(is_internal=False),
             "accept": ACCEPT,
+            "saved_replies": SavedReply.objects.filter(
+                team__in=working_departments(request.user)
+            ).select_related("team")
+            if handler
+            else [],
             "section": "list",
         },
     )
@@ -311,6 +437,7 @@ DONE_MESSAGES = {
     "reopen": gettext_noop("Ticket reopened."),
     "cancel": gettext_noop("Ticket cancelled."),
     "comment": gettext_noop("Comment added."),
+    "priority": gettext_noop("Priority changed."),
 }
 
 
@@ -358,6 +485,8 @@ def ticket_action(request, public_id, action):
             services.reopen(user, ticket, post.get("reason", ""), version)
         elif action == "cancel":
             services.cancel(user, ticket, post.get("reason", ""), version)
+        elif action == "priority":
+            services.set_priority(user, ticket, post.get("priority", ""), version)
         elif action == "comment":
             services.add_comment(
                 user,
@@ -400,16 +529,27 @@ def new_ticket(request):
         for m in Membership.objects.filter(user=request.user).select_related("team")
         if policies.can_create_from(request.user, m.team)
     ]
-    chosen = {"type": request.GET.get("type", "general")}
+    chosen = request.GET  # links may prefill: ?title=...&targets=team:IT (from the FAQ)
+    chosen_request = {}
+    startable = [
+        (t, t.current_version())
+        for t in templates
+        if t.current_version()
+        and (request.user.is_superuser or any(t.can_be_started_from(c) for c in creator_teams))
+    ]
 
     if request.method == "POST":
         post = request.POST
         chosen = post
         kind = post.get("type", "general")
+        version = next((v for t, v in startable if t.key == kind), None)
+        if version:
+            chosen_request = read_request_data(version.request_fields, post)
         try:
             ticket = services.create_ticket(
                 actor=request.user,
                 title=post.get("title", ""),
+                requested_by=post.get("requested_by", ""),
                 description=post.get("description", ""),
                 template_key=None if kind == "general" else kind,
                 targets=read_targets(post.getlist("targets")) if kind == "general" else None,
@@ -417,6 +557,8 @@ def new_ticket(request):
                 creator_team=Team.objects.filter(code=post.get("creator_team")).first(),
                 store=Team.objects.filter(code=post.get("store"), kind=Team.Kind.STORE).first(),
                 files=request.FILES.getlist("files"),
+                request_data=chosen_request if version else None,
+                priority=post.get("priority") or Priority.NORMAL,
             )
         except TicketError as error:
             messages.error(request, _error_text(error))
@@ -428,7 +570,7 @@ def new_ticket(request):
         request,
         "web/new.html",
         {
-            "templates": [(t, t.current_version()) for t in templates if t.current_version()],
+            "templates": startable,
             "departments": Team.objects.filter(kind=Team.Kind.DEPARTMENT, is_active=True),
             "stores": Team.objects.filter(kind=Team.Kind.STORE, is_active=True),
             "people": User.objects.filter(is_active=True, memberships__isnull=False)
@@ -442,7 +584,10 @@ def new_ticket(request):
             and all(team.is_store for team in creator_teams)
             and not request.user.is_superuser,
             "accept": ACCEPT,
+            "priorities": Priority.choices,
+            "faq": faq_suggestions(),
             "chosen": chosen,
+            "chosen_request": chosen_request,
             "chosen_targets": chosen.getlist("targets") if hasattr(chosen, "getlist") else [],
             "can_create": bool(creator_teams) or request.user.is_superuser,
             "section": "new",
@@ -492,10 +637,53 @@ def search(request):
 
 
 def unread_count(request) -> dict:
-    """Context processor: the bell's number and the teams for the side menu."""
+    """Context processor: the bell's number, the teams for the side menu, and where live
+    updates start from (the newest event and notification when the page was made)."""
     if not request.user.is_authenticated:
         return {}
     return {
         "unread_count": request.user.notifications.filter(is_read=False).count(),
+        "live_event": _latest_event_id(),
+        "live_note": request.user.notifications.values_list("id", flat=True).first() or 0,
         "max_upload_mb": settings.MAX_UPLOAD_MB,
+        "supervises": request.user.supervised_stores.exists(),
+        "manages_people": can_manage_people(request.user),
+        "manages_department": is_department_manager(request.user),
     }
+
+
+# --- Live updates -------------------------------------------------------------
+
+
+def _latest_event_id() -> int:
+    return TicketEvent.objects.order_by("-id").values_list("id", flat=True).first() or 0
+
+
+@login_required
+def live(request):
+    """
+    Asked every few seconds by every open page (static/web/live.js) and the TV screens.
+    Tiny answer: the newest ticket event (pages refresh their live parts when it changes),
+    the bell's number, and the newest unread notification (shown as a toast once).
+    """
+    newest = (
+        request.user.notifications.filter(is_read=False)
+        .select_related("event__ticket", "event__step__team", "event__step__user")
+        .first()
+    )
+    note = None
+    if newest:
+        note = {
+            "id": newest.id,
+            "text": describe(newest.event),
+            "url": reverse("web:ticket", args=[newest.event.ticket.public_id]),
+        }
+    response = JsonResponse(
+        {
+            "event": _latest_event_id(),
+            "unread": request.user.notifications.filter(is_read=False).count(),
+            "note": note,
+        }
+    )
+    response["Cache-Control"] = "no-store"
+    return response

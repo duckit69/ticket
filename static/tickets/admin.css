@@ -1,22 +1,21 @@
-/* Django admin, quiet: white header, ink text, Tradifoot blue for links and buttons only. */
+/* Django admin (Réglages) in the merged look: slate header, coral main button, square corners. */
 
 html[data-theme="light"],
 :root {
   --primary: var(--accent);
   --secondary: var(--accent);
-  --accent: #2747a8;
   --primary-fg: #fff;
 
   --body-fg: var(--ink);
   --body-quiet-color: var(--ink-soft);
   --hairline-color: var(--rule);
 
-  --header-color: var(--ink-soft);
-  --header-branding-color: var(--ink);
-  --header-bg: var(--paper);
-  --header-link-color: var(--ink);
+  --header-color: #c3c9d3;
+  --header-branding-color: #fff;
+  --header-bg: #414a59;
+  --header-link-color: #fff;
 
-  --breadcrumbs-bg: #f6f7f9;
+  --breadcrumbs-bg: #f7f8fb;
   --breadcrumbs-fg: var(--ink-soft);
   --breadcrumbs-link-fg: var(--accent);
 
@@ -24,13 +23,14 @@ html[data-theme="light"],
   --link-hover-color: var(--ink);
   --link-selected-fg: var(--ink);
 
-  --darkened-bg: #f6f7f9;
-  --selected-row: #eef2fb;
+  --darkened-bg: #f7f8fb;
+  --selected-row: #e3f5f7;
 
-  --button-bg: var(--ink);
-  --button-hover-bg: var(--accent);
-  --default-button-bg: var(--accent);
-  --default-button-hover-bg: var(--ink);
+  --button-bg: #414a59;
+  --button-hover-bg: #363e4b;
+  --default-button-bg: #dd5555;
+  --default-button-hover-bg: #c64545;
+  --delete-button-bg: var(--late);
 
   --font-family-primary: var(--text);
 }
@@ -42,16 +42,50 @@ html[data-theme="light"],
 #site-name a,
 #site-name a:link,
 #site-name a:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   color: var(--ink);
-  font-weight: 500;
+  font-family: var(--display);
+  font-weight: 700;
   font-size: 17px;
 }
 
 #site-name a span {
-  margin-inline-start: 5px;
+  font-family: var(--text);
   font-weight: 400;
   color: var(--ink-soft);
 }
+
+#site-name .brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.back-to-app {
+  margin-inline-start: 18px;
+  font-family: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+body { background: #f7f8fb; }
+#content { padding-top: 24px; }
+h1 { font-family: var(--display); font-weight: 700; letter-spacing: -0.02em; }
+.module, #changelist .results, .inline-group {
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: #fff;
+  overflow: hidden;
+}
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 8px; }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number],
+textarea, select, .vTextField { border-radius: 8px; border-color: var(--rule); }
 
 /* Section titles: sentence case on a light band instead of white caps on colour */
 .module h2,
@@ -59,7 +93,7 @@ html[data-theme="light"],
 .inline-group h2 {
   background: transparent;
   color: var(--ink);
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
   text-transform: none;
   letter-spacing: 0;
   font-size: 15px;
@@ -78,3 +112,13 @@ html[data-theme="light"],
   border-inline-start: 4px solid var(--late);
   font-weight: 500;
 }
+
+/* merged look: slate header, coral brand mark, square corners */
+#header { border-bottom: 3px solid #363e4b; }
+#site-name a, #site-name a:link, #site-name a:visited { color: #fff; }
+#site-name a span { color: #c3c9d3; }
+#site-name .brand-mark { border-radius: 4px; background: #dd5555; }
+.back-to-app { color: #7fe3ec !important; }
+#user-tools, #user-tools a { color: #dfe3e9; }
+.module, #changelist .results, .inline-group { border-radius: 4px; }
+.button, input[type=submit], input[type=button], .submit-row input, a.button { border-radius: 3px; }

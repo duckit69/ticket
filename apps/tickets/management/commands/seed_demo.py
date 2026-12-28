@@ -4,7 +4,7 @@ Fill an EMPTY test database with a realistic fake Tradifoot, to try the app.
     python manage.py seed_demo            # adds the demo (refuses if tickets already exist)
     python manage.py seed_demo --reset    # deletes ALL tickets, templates, teams, non-admin users
 
-Creates 5 departments, 8 stores, 19 people and 23 tickets spread over the last
+Creates 5 departments, 8 stores, 19 people and 25 tickets spread over the last
 3 weeks, at every stage: waiting, in progress, sent back, resolved, closed,
 cancelled, onboarding halfway through its route, comments, internal notes, files.
 Every demo account uses the password printed at the end.
@@ -232,6 +232,7 @@ class Command(BaseCommand):
             files = [_picture("photo-magasin.png")] if story.startswith("photo") else []
             ticket = services.create_ticket(
                 actor=creator,
+                requested_by=_asker(store),
                 title=title,
                 description=details,
                 targets=[Target(team=teams[dept])],
@@ -331,6 +332,7 @@ class Command(BaseCommand):
         ]:
             ticket = services.create_ticket(
                 actor=people["store_manager"][store],
+                requested_by=_asker(store),
                 title=title,
                 template_key="equipment-request",
             )
@@ -342,7 +344,33 @@ class Command(BaseCommand):
                     data={"item": "Écran 22 pouces", "quantity": "1"},
                 )
             _age(ticket, hours)
-        return 5
+
+        # Cegid accounts for new store workers: HR confirms, then IT creates them
+        waiting_hr = services.create_ticket(
+            actor=people["store_manager"]["011"],
+            requested_by="Karim Ould",
+            title="",
+            template_key="compte-cegid",
+            request_data={
+                "people": [
+                    {"full_name": "Bilel Bouzidi", "job": "Conseiller de vente"},
+                    {"full_name": "Aymen Djouada", "job": "2ème adjoint responsable"},
+                ]
+            },
+        )
+        _age(waiting_hr, 3)
+        at_it = services.create_ticket(
+            actor=people["store_manager"]["042"],
+            requested_by="Samia Kaci",
+            title="",
+            template_key="compte-cegid",
+            request_data={"people": [{"full_name": "Nesrine Hamdi", "job": "Caissier"}]},
+        )
+        services.complete_step(
+            people["a.cherif"], at_it, at_it.steps.get(position=0).pk, data={"hired": True}
+        )
+        _age(at_it, 26)
+        return 7
 
     # --- Output -------------------------------------------------------------
 
@@ -410,3 +438,18 @@ def _picture(name: str) -> SimpleUploadedFile:
 
 def _pdf(name: str) -> SimpleUploadedFile:
     return SimpleUploadedFile(name, b"%PDF-1.4\n% demo\n%%EOF\n", content_type="application/pdf")
+
+
+ASKERS = [
+    "Lina Benali",
+    "Yacine Hamdi",
+    "Sara Mekki",
+    "Walid Ziani",
+    "Imene Saadi",
+    "Amine Rahmani",
+]
+
+
+def _asker(store: str) -> str:
+    """Store workers share the store's account; demo tickets name who asked."""
+    return ASKERS[int(store) % len(ASKERS)]

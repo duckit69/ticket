@@ -8,7 +8,7 @@ from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.routers import SimpleRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
-from apps.accounts.views import LoginView
+from apps.accounts.views import LoginView, admin_login, choose_password
 from apps.notifications.views import MarkReadView, NotificationListView
 from apps.tickets.board import board_page
 from apps.tickets.views import (
@@ -24,6 +24,7 @@ from apps.tickets.views import (
 admin.site.site_header = "Tradifoot Tickets"
 admin.site.site_title = "Tradifoot Tickets"
 admin.site.index_title = _("Teams, people, templates and API keys")
+admin.site.login = admin_login  # one sign-in page for everyone
 
 router = SimpleRouter()
 router.register("tickets", TicketViewSet, basename="ticket")
@@ -57,6 +58,7 @@ urlpatterns = [
     path("board/<str:code>/", board_page, name="board"),
     path("accounts/login/", LoginView.as_view(), name="login"),
     path("accounts/logout/", auth_views.LogoutView.as_view(), name="logout"),
+    path("accounts/password/", choose_password, name="choose-password"),
     path("admin/", admin.site.urls),
     path("healthz", health, name="health"),
     path("", include("apps.web.urls")),

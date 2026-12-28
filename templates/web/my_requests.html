@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}{% load i18n web %}
 {% block title %}{% translate "My requests" %}{% endblock %}
+{% block crumbs %}<span>{% translate "My requests" %}</span>{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
@@ -9,6 +10,7 @@
   <a class="button" href="{% url 'web:new' %}">{% icon "plus" 16 %}{% translate "New ticket" %}</a>
 </div>
 
+<div id="live-mine" data-live>
 {% if page.object_list %}
 <ol class="request-list">
   {% for ticket in page %}
@@ -35,4 +37,5 @@
   <a class="button" href="{% url 'web:new' %}">{% icon "plus" 16 %}{% translate "Send your first ticket" %}</a>
 </div>
 {% endif %}
+</div>
 {% endblock %}

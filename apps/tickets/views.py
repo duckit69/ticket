@@ -24,7 +24,7 @@ from .downloads import attachment_for, file_response
 from .errors import InvalidData
 from .filters import TicketFilter
 from .idempotency import run_idempotent
-from .models import Ticket, TicketEvent, TicketStep
+from .models import PRIORITY_ORDER, Ticket, TicketEvent, TicketStep
 from .policies import can_view_board
 from .queries import is_handler, my_queue, visible_tickets
 from .serializers import (
@@ -36,6 +36,7 @@ from .serializers import (
     EventSerializer,
     OptionalCommentSerializer,
     OptionalReasonSerializer,
+    PrioritySerializer,
     ReasonSerializer,
     TeamSerializer,
     TicketCreateSerializer,
@@ -138,6 +139,9 @@ class TicketViewSet(
                 parallel=data["parallel"],
                 creator_team=data.get("creator_team"),
                 store=data.get("store"),
+                request_data=data.get("request_data") or None,
+                requested_by=data.get("requested_by", ""),
+                priority=data["priority"],
             )
             return self.ticket_response(ticket, status.HTTP_201_CREATED)
 
@@ -253,6 +257,15 @@ class TicketViewSet(
         data = _validated(OptionalReasonSerializer, request)
         ticket = services.cancel(
             request.user, self.get_object(), data["reason"], expected_version(request)
+        )
+        return self.ticket_response(ticket)
+
+    @extend_schema(request=PrioritySerializer, responses=TicketSerializer, parameters=[IF_MATCH])
+    @action(detail=True, methods=["post"])
+    def priority(self, request, **kwargs):
+        data = _validated(PrioritySerializer, request)
+        ticket = services.set_priority(
+            request.user, self.get_object(), data["priority"], expected_version(request)
         )
         return self.ticket_response(ticket)
 
@@ -421,7 +434,9 @@ class TicketTypeListView(APIView):
                     "name": template.name,
                     "description": template.description,
                     "confidential": template.is_confidential,
+                    "started_by": template.started_by,
                     "version": current.number,
+                    "request_fields": current.request_fields,
                     "needs_store": any(s.goes_to_ticket_store for s in steps),
                     "steps": [
                         {
@@ -454,6 +469,7 @@ def board_data(team: Team) -> dict:
             if step.ticket.creator_team
             else str(step.ticket.creator),
             "status": step.ticket.status,
+            "priority": step.ticket.priority,
             "claimed_by": step.claimed_by.first_name or step.claimed_by.username
             if step.claimed_by
             else None,
@@ -461,6 +477,7 @@ def board_data(team: Team) -> dict:
         }
         for step in steps
     ]
+    rows.sort(key=lambda row: PRIORITY_ORDER.get(row["priority"], 1))  # urgent first, then oldest
     return {
         "team": TeamSerializer(team).data,
         "waiting": sum(1 for row in rows if row["claimed_by"] is None),

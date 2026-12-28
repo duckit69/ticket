@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}{% load i18n static web %}
 {% block title %}{{ team.name }}{% endblock %}
+{% block crumbs %}<span>{% translate "Board" %}</span>{% icon "chevron-right" 14 %}<span>{{ team.name }}</span>{% endblock %}
 {% block main_class %}board-page{% endblock %}
 {% block content %}
 <div class="page-head">
@@ -21,17 +22,17 @@
   </div>
 </div>
 
-<div class="kanban" id="kanban">
+<div class="kanban{% if columns|length > 4 %} with-coming{% endif %}" id="kanban" data-live>
   {% for column in columns %}
   <section class="lane lane-{{ column.key }}" aria-labelledby="lane-{{ column.key }}">
-    <h2 id="lane-{{ column.key }}"><span>{{ column.title }}</span><span class="lane-count">{{ column.cards|length }}</span></h2>
+    <h2 id="lane-{{ column.key }}"{% if column.key == 'coming' %} title="{% translate 'Tickets whose next stop is your team, still with another team. Only managers see this.' %}"{% endif %}><span>{{ column.title }}</span><span class="lane-count">{{ column.cards|length }}</span></h2>
     <ol class="cards">
       {% for card in column.cards %}{% include "web/_card.html" %}
-      {% empty %}<li class="lane-empty">{% if column.key == 'to_take' %}{% translate "Nothing to take." %}{% elif column.key == 'in_progress' %}{% translate "Nobody is on a ticket." %}{% else %}{% translate "None." %}{% endif %}</li>
+      {% empty %}<li class="lane-empty">{% if column.key == 'to_take' %}{% translate "Nothing to take." %}{% elif column.key == 'in_progress' %}{% translate "Nobody is on a ticket." %}{% elif column.key == 'coming' %}{% translate "Nothing on its way." %}{% else %}{% translate "None." %}{% endif %}</li>
       {% endfor %}
     </ol>
   </section>
   {% endfor %}
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'web/refresh.js' %}" data-target="kanban" data-seconds="60"></script>{% endblock %}
+

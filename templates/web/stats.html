@@ -1,0 +1,99 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "Statistics" %}{% endblock %}
+{% block crumbs %}<span>{% translate "Management" %}</span>{% icon "chevron-right" 14 %}<span>{% translate "Statistics" %}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Statistics" %}</h1>
+    <p class="sub">{% blocktranslate count n=days %}The last {{ n }} day, for the departments you manage.{% plural %}The last {{ n }} days, for the departments you manage.{% endblocktranslate %}</p>
+  </div>
+  <form class="head-tools" method="get">
+    <div class="segmented links" role="group" aria-label="{% translate 'Period' %}">
+      {% for p in periods %}<a class="seg{% if p == days %} on{% endif %}" href="?days={{ p }}{% if chosen %}&amp;team={{ chosen }}{% endif %}" {% if p == days %}aria-current="true"{% endif %}><span>{% blocktranslate count n=p %}{{ n }} day{% plural %}{{ n }} days{% endblocktranslate %}</span></a>{% endfor %}
+    </div>
+    {% if all_departments|length > 1 %}
+    <input type="hidden" name="days" value="{{ days }}">
+    <select name="team" onchange="this.form.submit()" aria-label="{% translate 'Department' %}">
+      <option value="">{% translate "All my departments" %}</option>
+      {% for t in all_departments %}<option value="{{ t.code }}" {% if t.code == chosen %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+    {% endif %}
+  </form>
+</div>
+
+<ul class="kpis">
+  <li><span>{% translate "Tickets received" %}</span><b>{{ totals.tickets }}</b></li>
+  <li><span>{% translate "Open now" %}</span><b>{{ totals.open }}</b></li>
+  <li class="{% if totals.urgent %}hot{% endif %}"><span>{% translate "Urgent and open" %}</span><b>{{ totals.urgent }}</b></li>
+  <li class="{% if totals.late %}warn{% endif %}"><span>{% translate "Waiting more than a day" %}</span><b>{{ totals.late }}</b></li>
+  <li><span>{% translate "Average time to resolve" %}</span><b>{{ totals.average|duration }}</b></li>
+</ul>
+
+<section class="panel table-panel">
+  <header class="panel-bar"><h2>{% translate "By department" %}</h2></header>
+  <table class="tickets stats-table">
+    <thead><tr>
+      <th>{% translate "Department" %}</th>
+      <th class="num">{% translate "Received" %}</th>
+      <th class="num">{% translate "Finished" %}</th>
+      <th class="num">{% translate "Open" %}</th>
+      <th class="num">{% translate "Late" %}</th>
+      <th class="num">{% translate "Time to take" %}</th>
+      <th>{% translate "Time to finish (average)" %}</th>
+      <th class="num">{% translate "Median" %}</th>
+    </tr></thead>
+    <tbody>
+      {% for row in departments %}
+      <tr>
+        <td><b>{{ row.team.name }}</b></td>
+        <td class="num">{{ row.received }}</td>
+        <td class="num">{{ row.finished }}</td>
+        <td class="num">{{ row.open }}</td>
+        <td class="num{% if row.late %} late-text{% endif %}">{{ row.late }}</td>
+        <td class="num">{{ row.to_take|duration }}</td>
+        <td><span class="bar-cell"><span class="bar" style="--w: {{ row.bar }}"></span><span>{{ row.average|duration }}</span></span></td>
+        <td class="num">{{ row.median|duration }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="stats-grid">
+  <section class="panel">
+    <header class="panel-bar"><h2>{% translate "Tickets per day" %}</h2></header>
+    <div class="day-chart" role="img" aria-label="{% translate 'Tickets per day' %}">
+      {% for day, n, h in by_day %}<span class="day" title="{{ day|date:'D j M' }}: {{ n }}"><span class="col" style="--h: {{ h }}%"></span></span>{% endfor %}
+    </div>
+    <p class="axis"><span>{{ by_day.0.0|date:"j M" }}</span><span>{% blocktranslate with n=busiest %}busiest day: {{ n }}{% endblocktranslate %}</span><span>{{ by_day|last|first|date:"j M" }}</span></p>
+  </section>
+  <section class="panel">
+    <header class="panel-bar"><h2>{% translate "By type" %}</h2></header>
+    {% if types %}
+    <ul class="type-list">
+      {% for name, n in types %}<li><span>{% if name %}{{ name }}{% else %}{% translate "General" %}{% endif %}</span><b>{{ n }}</b></li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">{% translate "No tickets in this period." %}</p>{% endif %}
+  </section>
+</div>
+
+<section class="panel table-panel">
+  <header class="panel-bar"><h2>{% translate "By store" %}</h2><span class="muted">{% translate "Tickets about each store that went through your departments" %}</span></header>
+  {% if stores %}
+  <table class="tickets stats-table">
+    <thead><tr><th>{% translate "Store" %}</th><th>{% translate "Tickets" %}</th><th class="num">{% translate "Still open" %}</th><th class="num">{% translate "Urgent" %}</th><th class="num">{% translate "Time to resolve" %}</th></tr></thead>
+    <tbody>
+      {% for row in stores %}
+      <tr>
+        <td><span class="mono muted">{{ row.store.code }}</span> {{ row.store.name }}</td>
+        <td><span class="bar-cell"><span class="bar" style="--w: {{ row.bar }}"></span><span>{{ row.count }}</span></span></td>
+        <td class="num">{{ row.open }}</td>
+        <td class="num{% if row.urgent %} late-text{% endif %}">{{ row.urgent }}</td>
+        <td class="num">{{ row.average|duration }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<div class="empty-inline"><p>{% translate "No store tickets in this period." %}</p></div>{% endif %}
+</section>
+{% endblock %}

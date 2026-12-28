@@ -7,6 +7,7 @@ Who gets notified for each event. The person who made the change is never notifi
   ticket.sent_back the creator if it came back to them, else the people it went back to
   ticket.resolved  the creator ("please confirm")
   ticket.reopened  the people who get the ticket back
+  ticket.priority_changed  to urgent: the people on the active steps (or their team)
   ticket.commented the creator and the people on the active steps
                    (internal notes: only the people on the active steps)
 """
@@ -46,6 +47,13 @@ def _recipients(event) -> set[int]:
         return set()  # the step.activated events that follow notify those people
     if event.type == Type.RESOLVED:
         return {ticket.creator_id}
+    if event.type == Type.PRIORITY_CHANGED:
+        if event.payload.get("after") != "urgent":
+            return set()
+        people = set()
+        for step in ticket.steps.filter(state=TicketStep.State.ACTIVE):
+            people |= _people_for_step(step, ticket.is_confidential)
+        return people
     if event.type == Type.COMMENTED:
         if event.is_internal:
             return people_on_active_steps

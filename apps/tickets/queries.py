@@ -2,6 +2,8 @@
 Which tickets a user can see.
 
   - the creator sees their own tickets (only *where* they are, see serializers)
+  - a store's supervisor (area manager) follows that store's tickets the same way:
+    the ones the store sent, and the others about the store unless confidential
   - handlers see the full ticket:
       super admins: all
       anyone who has, had or was given a step
@@ -9,7 +11,11 @@ Which tickets a user can see.
       members of every team the ticket has reached (not confidential tickets)
 """
 
+from datetime import timedelta
+
+from django.conf import settings
 from django.db.models import Q
+from django.utils import timezone
 
 from apps.accounts.models import Membership
 
@@ -33,10 +39,21 @@ def _handler_condition(user) -> Q:
     return Q(pk__in=steps_of_user) | Q(pk__in=reached_my_team)
 
 
+def _supervised_condition(user) -> Q:
+    return Q(creator_team__supervisor=user) | Q(store__supervisor=user, is_confidential=False)
+
+
 def visible_tickets(user):
     if user.is_superuser:
         return Ticket.objects.all()
-    return Ticket.objects.filter(Q(creator=user) | _handler_condition(user))
+    return Ticket.objects.filter(
+        Q(creator=user) | _supervised_condition(user) | _handler_condition(user)
+    )  # forward joins only: no duplicate rows
+
+
+def supervised_tickets(user):
+    """The tickets of the stores this person supervises (read-only follow-up)."""
+    return Ticket.objects.filter(_supervised_condition(user))
 
 
 def is_handler(user, ticket: Ticket) -> bool:
@@ -74,3 +91,26 @@ def handled_ids(user, tickets) -> set[int]:
         .filter(_handler_condition(user))
         .values_list("pk", flat=True)
     )
+
+
+# --- Archive and deletion --------------------------------------------------
+
+
+def archived_before():
+    """Tickets closed (or cancelled) before this moment are archived."""
+    return timezone.now() - timedelta(days=settings.ARCHIVE_CLOSED_AFTER_DAYS)
+
+
+def without_archived(tickets):
+    """Hide tickets closed more than ARCHIVE_CLOSED_AFTER_DAYS ago (open ones have no closed_at)."""
+    return tickets.exclude(closed_at__lt=archived_before())
+
+
+def is_archived(ticket: Ticket) -> bool:
+    return ticket.closed_at is not None and ticket.closed_at < archived_before()
+
+
+def deletion_date(ticket: Ticket):
+    if ticket.closed_at is None:
+        return None
+    return ticket.closed_at + timedelta(days=settings.DELETE_CLOSED_AFTER_DAYS)

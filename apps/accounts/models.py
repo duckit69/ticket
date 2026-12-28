@@ -28,6 +28,10 @@ class RateTier(models.TextChoices):
 class User(AbstractUser):
     rate_tier = models.CharField(max_length=20, choices=RateTier.choices, default=RateTier.STANDARD)
     preferred_language = models.CharField(max_length=5, default="fr")
+    # HR's staff number (matricule, e.g. P0472): finds the person again on the next import
+    employee_id = models.CharField(_("staff number"), max_length=20, blank=True, db_index=True)
+    # set with a temporary password: the person chooses their own at the next sign-in
+    must_change_password = models.BooleanField(default=False)
 
     def __str__(self):
         return self.get_full_name() or self.username
@@ -44,6 +48,14 @@ class Team(models.Model):
     name = models.CharField(max_length=120)
     kind = models.CharField(max_length=20, choices=Kind.choices)
     is_active = models.BooleanField(default=True)
+    supervisor = models.ForeignKey(
+        "User",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="supervised_stores",
+        help_text=_("Stores only: the area manager who follows this store's tickets."),
+    )
 
     class Meta:
         verbose_name = _("team")

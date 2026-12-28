@@ -1,0 +1,6 @@
+{% load i18n web %}{% if saved_replies %}<label class="saved-reply">{% icon "message-square-text" 14 %}<span class="visually-hidden">{% translate "Insert a saved reply" %}</span>
+  <select data-saved-reply data-requester="{{ ticket.requested_by_name|default:ticket.creator.get_full_name|default:ticket.creator.username }}" data-ticket="{{ ticket.public_id }}">
+    <option value="">{% translate "Saved replies…" %}</option>
+    {% regroup saved_replies by team.name as groups %}{% for group in groups %}<optgroup label="{{ group.grouper }}">{% for reply in group.list %}<option value="{{ reply.body }}">{{ reply.title }}</option>{% endfor %}</optgroup>{% endfor %}
+  </select>
+</label>{% endif %}

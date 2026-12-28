@@ -30,7 +30,7 @@ def test_demo_refuses_to_mix_with_existing_tickets_and_resets(db, settings):
         call_command("seed_demo", verbosity=0)
     admin = User.objects.create_superuser("boss", password="x")
     call_command("seed_demo", reset=True, verbosity=0)
-    assert Ticket.objects.count() == 23
+    assert Ticket.objects.count() == 25
     assert Ticket.objects.filter(public_id__endswith="-000001").exists()  # numbering restarted
     assert User.objects.filter(pk=admin.pk).exists()  # super admins are kept
 

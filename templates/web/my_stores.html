@@ -1,0 +1,51 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "My stores" %}{% endblock %}
+{% block crumbs %}<span>{% translate "My stores" %}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "My stores" %}</h1>
+    <p class="sub">{% blocktranslate count n=stores|length %}The tickets of the store you supervise and where they are now.{% plural %}The tickets of the {{ n }} stores you supervise and where they are now.{% endblocktranslate %}</p>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <label>{% translate "Store" %}
+    <select name="store">
+      <option value="">{% translate "All my stores" %}</option>
+      {% for s in stores %}<option value="{{ s.code }}" {% if chosen == s.code %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="check"><input type="checkbox" name="open" value="1" {% if only_open %}checked{% endif %}> {% translate "Open tickets only" %}</label>
+  <button class="button">{% icon "filter" 16 %}{% translate "Apply" %}</button>
+  {% if query %}<a class="button ghost" href="{% url 'web:my-stores' %}">{% translate "Clear" %}</a>{% endif %}
+</form>
+
+<div id="live-stores" data-live>
+{% if page.object_list %}
+<ol class="request-list">
+  {% for ticket in page %}
+  <li>
+    <a class="request-row" href="{% url 'web:ticket' ticket.public_id %}">
+      <span class="request-main">
+        <span class="ticket-id">{{ ticket.public_id }} · {{ ticket.creator_team.name|default:ticket.store.name }}{% if ticket.requested_by_name %} · {{ ticket.requested_by_name }}{% endif %}</span>
+        <span class="request-title">{{ ticket.title }}</span>
+        <span class="tags">{% include "web/_type_tag.html" %}</span>
+      </span>
+      <span class="mini-route" aria-label="{% translate 'Route' %}">
+        {% for step in ticket.steps.all %}<span class="dot {{ step.state }}" title="{{ step.queue_label }}"></span>{% endfor %}
+        <span class="mini-where">{% include "web/_where.html" %}</span>
+      </span>
+      <span class="request-status">{% include "web/_pill.html" %}<span class="muted">{{ ticket.updated_at|waited }}</span></span>
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+{% include "web/_pager.html" %}
+{% else %}
+<div class="empty-state">
+  <p>{% translate "No ticket from your stores here." %}</p>
+</div>
+{% endif %}
+</div>
+{% endblock %}

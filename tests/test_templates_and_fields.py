@@ -10,7 +10,7 @@ from apps.workflows.models import StepDefinition, TemplateVersion, WorkflowTempl
 
 def test_seed_is_safe_to_run_twice(templates):
     call_command("seed_templates", verbosity=0)
-    assert WorkflowTemplate.objects.count() == 3
+    assert WorkflowTemplate.objects.count() == 4
     assert TemplateVersion.objects.filter(template__key="onboarding").count() == 1
 
 

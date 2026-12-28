@@ -8,6 +8,7 @@ people.csv  : username,first_name,last_name,email,team_code,role
               (role = manager, member or viewer; one line per membership)
 
 Running it again updates what changed; it never deletes anything.
+--password gives every person of people.csv that password (tests only).
 New users get an unusable password: they set one with "forgot password"
 or an admin sets it, until login comes from the company directory.
 """
@@ -27,9 +28,11 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--teams", type=Path)
         parser.add_argument("--people", type=Path)
+        parser.add_argument("--password", help="Give every person this password (tests only).")
 
     @transaction.atomic
-    def handle(self, *args, teams=None, people=None, **options):
+    def handle(self, *args, teams=None, people=None, password=None, **options):
+        self.password = password
         if not teams and not people:
             raise CommandError("Give --teams and/or --people.")
         if teams:
@@ -60,7 +63,10 @@ class Command(BaseCommand):
                     "email": row.get("email", "").strip(),
                 },
             )
-            if created:
+            if self.password:
+                user.set_password(self.password)
+                user.save(update_fields=["password"])
+            elif created:
                 user.set_unusable_password()
                 user.save(update_fields=["password"])
 

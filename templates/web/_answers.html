@@ -1,0 +1,11 @@
+{# Filled-in values: plain fields as a list, "rows" fields as a table. #}
+{% with plain=answers %}{% if plain %}
+{% for a in answers %}{% if a.rows %}
+<p class="answer-caption">{{ a.label }}</p>
+<div class="rows-scroll"><table class="answer-table">
+  <thead><tr>{% for c in a.columns %}<th scope="col">{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in a.rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}{% endfor %}
+<dl class="answers">{% for a in answers %}{% if not a.rows %}<dt>{{ a.label }}</dt><dd>{{ a.value|linebreaksbr }}</dd>{% endif %}{% endfor %}</dl>
+{% endif %}{% endwith %}

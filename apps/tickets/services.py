@@ -33,6 +33,7 @@ from .errors import Conflict, InvalidData, NotAllowed, StaleVersion
 from .models import (
     Attachment,
     Comment,
+    Priority,
     Ticket,
     TicketCounter,
     TicketEvent,
@@ -72,32 +73,54 @@ def create_ticket(
     creator_team: Team | None = None,
     store: Team | None = None,
     files=(),
+    request_data: dict | None = None,
+    requested_by: str = "",
+    priority: str = Priority.NORMAL,
 ) -> Ticket:
     """
     Two kinds of tickets:
-      - from a template (template_key): steps come from the template's current version;
+      - from a template (template_key): steps come from the template's current version,
+        and the sender fills the template's request form (`request_data`);
       - general: the creator lists `targets`, one after another or all at once (parallel).
+    A template ticket without a title is named after the template.
+    A store shares one account, so a ticket sent from a store names the person
+    who asks (`requested_by`).
     """
-    if not title.strip():
+    if not title.strip() and not template_key:
         raise InvalidData(_("A title is required."), {"title": "Required."})
     creator_team = _resolve_creator_team(actor, creator_team)
+    requested_by = " ".join(requested_by.split())[:100]
+    if creator_team and creator_team.is_store and not requested_by:
+        raise InvalidData(
+            _("Please write who is asking (first and last name)."), {"requested_by": "Required."}
+        )
     if store is None and creator_team is not None and creator_team.is_store:
         store = creator_team
     if store is not None and not store.is_store:
         raise InvalidData(_("This team is not a store."), {"store": "Must be a store."})
     checked_files = check_uploads(files)
+    priority = _check_priority(priority)
 
     with transaction.atomic():
         ticket = Ticket(
+            priority=priority,
             public_id=_next_public_id(),
             title=title.strip(),
             description=description,
             creator=actor,
             creator_team=creator_team,
             store=store,
+            requested_by_name=requested_by,
         )
         if template_key:
             planned_steps = _steps_from_template(ticket, template_key, store)
+            ticket.request_data = _check_request(ticket, request_data)
+            if not ticket.title:
+                ticket.title = _default_title(ticket)
+        elif request_data:
+            raise InvalidData(
+                _("Only a process has a request form."), {"request_data": "Not expected."}
+            )
         else:
             planned_steps = _steps_from_targets(ticket, targets or [], parallel)
         ticket.save()
@@ -151,6 +174,11 @@ def _steps_from_template(ticket: Ticket, key: str, store: Team | None) -> list[T
             _("No published template %(key)r.") % {"key": key}, {"template": "Unknown."}
         )
 
+    if not template.can_be_started_from(ticket.creator_team):
+        raise NotAllowed(
+            _("%(name)s cannot be sent from %(team)s.")
+            % {"name": template.name, "team": ticket.creator_team.name}
+        )
     ticket.template_version = version
     ticket.is_confidential = template.is_confidential
     steps = []
@@ -167,6 +195,30 @@ def _steps_from_template(ticket: Ticket, key: str, store: Team | None) -> list[T
             )
         )
     return steps
+
+
+def _default_title(ticket: Ticket) -> str:
+    """
+    The template's name, followed by the first column of its first "rows" field,
+    e.g. "Création de compte Cegid – Bilel Bouzidi, Aymen Djouada".
+    """
+    title = ticket.template_version.template.name
+    for field in ticket.template_version.request_fields:
+        if field.get("type") == "rows":
+            first = field["columns"][0]["name"]
+            names = [str(row.get(first, "")) for row in ticket.request_data.get(field["name"], [])]
+            if any(names):
+                title = f"{title} – {', '.join(n for n in names if n)}"
+            break
+    return title if len(title) <= 200 else title[:199] + "…"
+
+
+def _check_request(ticket: Ticket, data: dict | None) -> dict:
+    """The sender's answers to the template's request form, checked like a step's form."""
+    try:
+        return clean_step_data(ticket.template_version.request_fields, data or {})
+    except ValidationError as error:
+        raise InvalidData(_("Some fields are missing or wrong."), error.message_dict) from None
 
 
 def _steps_from_targets(ticket: Ticket, targets: list[Target], parallel: bool) -> list[TicketStep]:
@@ -421,6 +473,28 @@ def update_ticket(actor: User, ticket: Ticket, changes: dict, expected_version=N
 # --- Comments ---------------------------------------------------------------
 
 
+def set_priority(actor: User, ticket: Ticket, priority: str, expected_version=None) -> Ticket:
+    """The creator, or a team working on the ticket, may mark it urgent (or low)."""
+    priority = _check_priority(priority)
+    with _change(ticket, actor, expected_version) as change:
+        if not policies.can_set_priority(actor, change.ticket):
+            raise NotAllowed(_("You cannot change the priority of this ticket."))
+        if change.ticket.is_finished:
+            raise Conflict(_("A finished ticket cannot be edited."))
+        if change.ticket.priority != priority:
+            before = change.ticket.priority
+            change.ticket.priority = priority
+            change.emit(Event.PRIORITY_CHANGED, before=before, after=priority)
+    return change.ticket
+
+
+def _check_priority(value) -> str:
+    value = value or Priority.NORMAL
+    if value not in Priority.values:
+        raise InvalidData(_("Unknown priority."), {"priority": f"One of {Priority.values}."})
+    return value
+
+
 def add_comment(
     actor: User, ticket: Ticket, body: str, internal: bool = False, files=()
 ) -> Comment:
@@ -646,3 +720,20 @@ def _close(change: _Change, automatic: bool = False):
     change.ticket.status = TicketStatus.CLOSED
     change.ticket.closed_at = timezone.now()
     change.emit(Event.CLOSED, automatic=automatic)
+
+
+def delete_old_tickets(closed_before) -> int:
+    """
+    Delete tickets closed or cancelled before `closed_before` (one year by default), with
+    their steps, comments, history, notifications and files. Open tickets are never deleted.
+    """
+    old = Ticket.objects.filter(closed_at__lt=closed_before)
+    count = 0
+    for ticket in old.iterator(chunk_size=200):
+        with transaction.atomic():
+            files = [a.file for a in ticket.attachments.all()]
+            ticket.delete()
+            # remove the stored files once the rows are really gone
+            transaction.on_commit(lambda files=files: [f.delete(save=False) for f in files])
+        count += 1
+    return count

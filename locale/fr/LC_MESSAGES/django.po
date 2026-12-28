@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 14:58+0100\n"
+"POT-Creation-Date: 2026-12-23 16:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,53 +33,181 @@ msgstr "Élevé"
 msgid "Unlimited"
 msgstr "Illimité"
 
-#: apps/accounts/models.py:38
+#: apps/accounts/models.py:32
+msgid "staff number"
+msgstr "matricule"
+
+#: apps/accounts/models.py:42 templates/web/manage/tool_list.html:20
+#: templates/web/people/detail.html:28 templates/web/stats.html:16
+#: templates/web/stats.html:36
 msgid "Department"
 msgstr "Département"
 
-#: apps/accounts/models.py:39 templates/web/board.html:8
-#: templates/web/detail.html:172 templates/web/list.html:25
+#: apps/accounts/models.py:43 templates/web/board.html:9
+#: templates/web/detail.html:191 templates/web/list.html:26
+#: templates/web/my_stores.html:13 templates/web/people/detail.html:28
+#: templates/web/stats.html:84
 msgid "Store"
 msgstr "Magasin"
 
-#: apps/accounts/models.py:49 apps/workflows/models.py:111
+#: apps/accounts/models.py:57
+msgid "Stores only: the area manager who follows this store's tickets."
+msgstr ""
+"Magasins seulement : le superviseur (area manager) qui suit les tickets de "
+"ce magasin."
+
+#: apps/accounts/models.py:61 apps/workflows/models.py:158
 msgid "team"
 msgstr "équipe"
 
-#: apps/accounts/models.py:50
+#: apps/accounts/models.py:62
 msgid "teams"
 msgstr "équipes"
 
-#: apps/accounts/models.py:63
+#: apps/accounts/models.py:75
 msgid "Manager"
 msgstr "Responsable"
 
-#: apps/accounts/models.py:64
+#: apps/accounts/models.py:76
 msgid "Member"
 msgstr "Membre"
 
-#: apps/accounts/models.py:65
+#: apps/accounts/models.py:77
 msgid "Viewer (TV screen)"
 msgstr "Lecteur (écran TV)"
 
-#: apps/accounts/models.py:72
+#: apps/accounts/models.py:84
 msgid "membership"
 msgstr "appartenance"
 
-#: apps/accounts/models.py:73
+#: apps/accounts/models.py:85
 msgid "memberships"
 msgstr "appartenances"
 
-#: apps/accounts/models.py:107
+#: apps/accounts/models.py:119
 msgid "API client"
 msgstr "client API"
 
-#: apps/accounts/models.py:108
+#: apps/accounts/models.py:120
 msgid "API clients"
 msgstr "clients API"
 
-#: apps/notifications/apps.py:7 templates/web/base.html:21
-#: templates/web/notifications.html:2 templates/web/notifications.html:5
+#: apps/accounts/people.py:57
+msgid "You cannot manage people."
+msgstr "Vous ne pouvez pas gérer les personnes."
+
+#: apps/accounts/people.py:59 templates/web/people/detail.html:18
+msgid "Only a super admin can change this account."
+msgstr "Seul un super admin peut modifier ce compte."
+
+#: apps/accounts/people.py:89
+msgid ""
+"The username may use letters, digits and . _ @ + - only (no spaces or "
+"accents)."
+msgstr ""
+"L'identifiant peut contenir des lettres, des chiffres et . _ @ + - seulement"
+" (ni espaces ni accents)."
+
+#: apps/accounts/people.py:105
+msgid "This username is already used."
+msgstr "Cet identifiant est déjà utilisé."
+
+#: apps/accounts/people.py:135
+msgid "You cannot deactivate your own account."
+msgstr "Vous ne pouvez pas désactiver votre propre compte."
+
+#: apps/accounts/people.py:154
+msgid "You cannot remove yourself from this team."
+msgstr "Vous ne pouvez pas vous retirer de cette équipe."
+
+#: apps/accounts/people.py:173
+msgid "Unknown role."
+msgstr "Rôle inconnu."
+
+#: apps/accounts/people.py:190
+msgid "A store needs a name and its mailbox."
+msgstr "Un magasin a besoin d'un nom et de sa boîte mail."
+
+#: apps/accounts/people.py:193
+msgid "An account already uses this mailbox."
+msgstr "Un compte utilise déjà cette boîte mail."
+
+#: apps/accounts/people.py:195
+msgid "This store code is already used."
+msgstr "Ce code magasin est déjà utilisé."
+
+#: apps/accounts/views.py:38
+msgid "Settings are for super admins only."
+msgstr "Les réglages sont réservés aux super admins."
+
+#: apps/accounts/views.py:52
+msgid "Your password is saved."
+msgstr "Votre mot de passe est enregistré."
+
+#: apps/helpdesk/apps.py:7
+msgid "Help desk tools"
+msgstr "Outils du service"
+
+#: apps/helpdesk/models.py:25 apps/helpdesk/models.py:52
+msgid "department"
+msgstr "service"
+
+#: apps/helpdesk/models.py:27
+msgid "title"
+msgstr "titre"
+
+#: apps/helpdesk/models.py:29
+msgid "text"
+msgstr "texte"
+
+#: apps/helpdesk/models.py:30
+#, python-brace-format
+msgid ""
+"{requester} and {ticket} are replaced by the requester's name and number."
+msgstr ""
+"{requester} et {ticket} sont remplacés par le nom du demandeur et le numéro "
+"du ticket."
+
+#: apps/helpdesk/models.py:38
+msgid "saved reply"
+msgstr "réponse enregistrée"
+
+#: apps/helpdesk/models.py:39
+msgid "saved replies"
+msgstr "réponses enregistrées"
+
+#: apps/helpdesk/models.py:54
+msgid "question"
+msgstr "question"
+
+#: apps/helpdesk/models.py:55
+msgid "answer"
+msgstr "réponse"
+
+#: apps/helpdesk/models.py:57
+msgid "other words"
+msgstr "autres mots"
+
+#: apps/helpdesk/models.py:60
+msgid "Words people may type for this problem, e.g. caisse, TPE, bloqué"
+msgstr "Mots que l'on peut taper pour ce problème, ex. caisse, TPE, bloqué"
+
+#: apps/helpdesk/models.py:62 apps/workflows/models.py:108
+msgid "published"
+msgstr "publiée"
+
+#: apps/helpdesk/models.py:71
+msgid "FAQ article"
+msgstr "article d'aide"
+
+#: apps/helpdesk/models.py:72 apps/web/desk_views.py:135
+#: templates/web/base.html:56
+msgid "FAQ articles"
+msgstr "Articles d'aide"
+
+#: apps/notifications/apps.py:7 templates/web/base.html:26
+#: templates/web/base.html:43 templates/web/notifications.html:2
+#: templates/web/notifications.html:3 templates/web/notifications.html:6
 msgid "Notifications"
 msgstr "Notifications"
 
@@ -113,7 +241,12 @@ msgstr "%(ticket)s a été rouvert."
 msgid "New comment on %(ticket)s."
 msgstr "Nouveau commentaire sur %(ticket)s."
 
-#: apps/notifications/messages.py:20
+#: apps/notifications/messages.py:19
+#, python-format
+msgid "%(ticket)s is now urgent."
+msgstr "%(ticket)s est maintenant urgent."
+
+#: apps/notifications/messages.py:21
 #, python-format
 msgid "%(ticket)s was updated."
 msgstr "%(ticket)s a été modifié."
@@ -127,7 +260,7 @@ msgid "notifications"
 msgstr "notifications"
 
 #: apps/tickets/apps.py:7 templates/board/board.html:7
-#: templates/web/detail.html:5
+#: templates/web/stats.html:84
 msgid "Tickets"
 msgstr "Tickets"
 
@@ -192,15 +325,15 @@ msgstr "%(hours)d h %(minutes)02d"
 msgid "%(days)d d"
 msgstr "%(days)d j"
 
-#: apps/tickets/models.py:30
+#: apps/tickets/models.py:30 templates/web/stats.html:39
 msgid "Open"
 msgstr "Ouvert"
 
-#: apps/tickets/models.py:31 apps/web/views.py:95
+#: apps/tickets/models.py:31 apps/web/views.py:116
 msgid "In progress"
 msgstr "En cours"
 
-#: apps/tickets/models.py:32 apps/web/views.py:100
+#: apps/tickets/models.py:32 apps/web/views.py:121
 msgid "Waiting on requester"
 msgstr "En attente du demandeur"
 
@@ -216,199 +349,233 @@ msgstr "Clôturé"
 msgid "Cancelled"
 msgstr "Annulé"
 
-#: apps/tickets/models.py:85
+#: apps/tickets/models.py:42
+msgid "Low"
+msgstr "Basse"
+
+#: apps/tickets/models.py:43
+msgid "Normal"
+msgstr "Normale"
+
+#: apps/tickets/models.py:44 templates/board/label.html:3
+#: templates/web/_priority.html:1 templates/web/stats.html:84
+msgid "Urgent"
+msgstr "Urgent"
+
+#: apps/tickets/models.py:100
 msgid "ticket"
 msgstr "ticket"
 
-#: apps/tickets/models.py:86
+#: apps/tickets/models.py:101
 msgid "tickets"
 msgstr "tickets"
 
-#: apps/tickets/models.py:104
+#: apps/tickets/models.py:119
 msgid "Pending"
 msgstr "À venir"
 
-#: apps/tickets/models.py:105
+#: apps/tickets/models.py:120
 msgid "Active"
 msgstr "Actif"
 
-#: apps/tickets/models.py:106
+#: apps/tickets/models.py:121
 msgid "Done"
 msgstr "Terminé"
 
-#: apps/tickets/models.py:107
+#: apps/tickets/models.py:122
 msgid "Skipped"
 msgstr "Sauté"
 
-#: apps/tickets/models.py:147
+#: apps/tickets/models.py:162
 msgid "ticket step"
 msgstr "étape de ticket"
 
-#: apps/tickets/models.py:148
+#: apps/tickets/models.py:163
 msgid "ticket steps"
 msgstr "étapes de ticket"
 
-#: apps/tickets/models.py:184
+#: apps/tickets/models.py:199
 msgid "comment"
 msgstr "commentaire"
 
-#: apps/tickets/models.py:185
+#: apps/tickets/models.py:200
 msgid "comments"
 msgstr "commentaires"
 
-#: apps/tickets/models.py:219
+#: apps/tickets/models.py:234
 msgid "attachment"
 msgstr "pièce jointe"
 
-#: apps/tickets/models.py:220
+#: apps/tickets/models.py:235
 msgid "attachments"
 msgstr "pièces jointes"
 
-#: apps/tickets/models.py:270
+#: apps/tickets/models.py:286
 msgid "ticket event"
 msgstr "événement"
 
-#: apps/tickets/models.py:271
+#: apps/tickets/models.py:287
 msgid "ticket events"
 msgstr "événements"
 
-#: apps/tickets/services.py:82
+#: apps/tickets/services.py:90
 msgid "A title is required."
 msgstr "Un titre est obligatoire."
 
-#: apps/tickets/services.py:87
+#: apps/tickets/services.py:95
+msgid "Please write who is asking (first and last name)."
+msgstr "Indiquez qui fait la demande (nom et prénom)."
+
+#: apps/tickets/services.py:100
 msgid "This team is not a store."
 msgstr "Cette équipe n'est pas un magasin."
 
-#: apps/tickets/services.py:126
+#: apps/tickets/services.py:122
+msgid "Only a process has a request form."
+msgstr "Seul un processus a un formulaire de demande."
+
+#: apps/tickets/services.py:149
 msgid "You cannot create tickets for this team."
 msgstr "Vous ne pouvez pas créer de tickets pour cette équipe."
 
-#: apps/tickets/services.py:139
+#: apps/tickets/services.py:162
 msgid "You are not allowed to create tickets."
 msgstr "Vous n'êtes pas autorisé à créer des tickets."
 
-#: apps/tickets/services.py:141
+#: apps/tickets/services.py:164
 msgid "You belong to several teams: choose the one you are sending from."
 msgstr ""
 "Vous faites partie de plusieurs équipes : choisissez celle au nom de "
 "laquelle vous envoyez."
 
-#: apps/tickets/services.py:151
+#: apps/tickets/services.py:174
 #, python-format
 msgid "No published template %(key)r."
 msgstr "Aucun modèle publié %(key)r."
 
-#: apps/tickets/services.py:159
+#: apps/tickets/services.py:179
+#, python-format
+msgid "%(name)s cannot be sent from %(team)s."
+msgstr "%(name)s ne peut pas être envoyé depuis %(team)s."
+
+#: apps/tickets/services.py:187
 msgid "This template needs a store."
 msgstr "Ce modèle demande un magasin."
 
-#: apps/tickets/services.py:174
+#: apps/tickets/services.py:221 apps/tickets/services.py:332
+msgid "Some fields are missing or wrong."
+msgstr "Des champs manquent ou sont incorrects."
+
+#: apps/tickets/services.py:226
 msgid "Choose at least one destination."
 msgstr "Choisissez au moins un destinataire."
 
-#: apps/tickets/services.py:177 apps/tickets/services.py:605
+#: apps/tickets/services.py:229 apps/tickets/services.py:679
 #, python-format
 msgid "At most %(n)d destinations."
 msgstr "%(n)d destinataires au maximum."
 
-#: apps/tickets/services.py:210
+#: apps/tickets/services.py:262
 msgid "Someone else already took this step."
 msgstr "Quelqu'un d'autre a déjà pris cette étape."
 
-#: apps/tickets/services.py:212
+#: apps/tickets/services.py:264
 msgid "You cannot take this step."
 msgstr "Vous ne pouvez pas prendre cette étape."
 
-#: apps/tickets/services.py:222
+#: apps/tickets/services.py:274
 msgid "Nobody has this step."
 msgstr "Personne n'a cette étape."
 
-#: apps/tickets/services.py:224
+#: apps/tickets/services.py:276
 msgid "This step was sent to one person; a manager can reassign it."
 msgstr ""
 "Cette étape a été envoyée à une personne ; un responsable peut la "
 "réattribuer."
 
-#: apps/tickets/services.py:226
+#: apps/tickets/services.py:278
 msgid "Only the person on it or a manager can release this step."
 msgstr "Seule la personne qui l'a ou un responsable peut libérer cette étape."
 
-#: apps/tickets/services.py:239
+#: apps/tickets/services.py:291
 msgid "Only a manager of this team can assign."
 msgstr "Seul un responsable de cette équipe peut attribuer."
 
-#: apps/tickets/services.py:241
+#: apps/tickets/services.py:293
 msgid "Only a super admin can reassign a step sent to one person."
 msgstr ""
 "Seul un super administrateur peut réattribuer une étape envoyée à une "
 "personne."
 
-#: apps/tickets/services.py:243
+#: apps/tickets/services.py:295
 msgid "This person is not in the team."
 msgstr "Cette personne ne fait pas partie de l'équipe."
 
-#: apps/tickets/services.py:280
-msgid "Some fields are missing or wrong."
-msgstr "Des champs manquent ou sont incorrects."
-
-#: apps/tickets/services.py:304
+#: apps/tickets/services.py:356
 msgid "This step cannot be skipped."
 msgstr "Cette étape ne peut pas être sautée."
 
-#: apps/tickets/services.py:306
+#: apps/tickets/services.py:358
 msgid "Only a manager of this team can skip a step."
 msgstr "Seul un responsable de cette équipe peut sauter une étape."
 
-#: apps/tickets/services.py:354
+#: apps/tickets/services.py:406
 msgid "The ticket is not waiting for you."
 msgstr "Le ticket ne vous attend pas."
 
-#: apps/tickets/services.py:379
+#: apps/tickets/services.py:431
 msgid "No completed step to send the ticket back to."
 msgstr "Aucune étape terminée vers laquelle renvoyer le ticket."
 
-#: apps/tickets/services.py:392
+#: apps/tickets/services.py:444
 msgid "The ticket is already finished."
 msgstr "Le ticket est déjà terminé."
 
-#: apps/tickets/services.py:408
+#: apps/tickets/services.py:460 apps/tickets/services.py:483
 msgid "A finished ticket cannot be edited."
 msgstr "Un ticket terminé ne peut plus être modifié."
 
-#: apps/tickets/services.py:435
+#: apps/tickets/services.py:481
+msgid "You cannot change the priority of this ticket."
+msgstr "Vous ne pouvez pas changer la priorité de ce ticket."
+
+#: apps/tickets/services.py:494
+msgid "Unknown priority."
+msgstr "Priorité inconnue."
+
+#: apps/tickets/services.py:509
 msgid "Only people working on the ticket can write internal notes."
 msgstr ""
 "Seules les personnes qui traitent le ticket peuvent écrire des notes "
 "internes."
 
-#: apps/tickets/services.py:509
+#: apps/tickets/services.py:583
 msgid "This step does not belong to the ticket."
 msgstr "Cette étape n'appartient pas au ticket."
 
-#: apps/tickets/services.py:511
+#: apps/tickets/services.py:585
 msgid "This step is not active."
 msgstr "Cette étape n'est pas active."
 
-#: apps/tickets/services.py:518
+#: apps/tickets/services.py:592
 msgid "You cannot work on this step."
 msgstr "Vous ne pouvez pas traiter cette étape."
 
-#: apps/tickets/services.py:526
+#: apps/tickets/services.py:600
 msgid "Only the ticket creator can do this."
 msgstr "Seul le créateur du ticket peut faire cela."
 
-#: apps/tickets/services.py:531
+#: apps/tickets/services.py:605
 #, python-format
 msgid "The ticket must be %(status)s for this."
 msgstr "Le ticket doit être « %(status)s » pour cela."
 
-#: apps/tickets/services.py:536
+#: apps/tickets/services.py:610
 #, python-format
 msgid "%(field)s is required."
 msgstr "%(field)s est obligatoire."
 
-#: apps/tickets/services.py:596
+#: apps/tickets/services.py:670
 #, python-format
 msgid "A store can only send tickets to departments (refused: %(names)s)."
 msgstr ""
@@ -483,186 +650,486 @@ msgstr "Rouvert par le demandeur"
 msgid "Closed automatically"
 msgstr "Clôturé automatiquement"
 
+#: apps/web/activity.py:67
+#, python-format
+msgid "Priority changed to %(priority)s"
+msgstr "Priorité changée : %(priority)s"
+
 #: apps/web/apps.py:7
 msgid "Web app"
 msgstr "Application web"
 
-#: apps/web/templatetags/web.py:74
+#: apps/web/desk_views.py:78
+msgid "Good news. Thank you for telling us."
+msgstr "Bonne nouvelle. Merci de nous l'avoir dit."
+
+#: apps/web/desk_views.py:125 templates/web/base.html:55
+msgid "Saved replies"
+msgstr "Réponses enregistrées"
+
+#: apps/web/desk_views.py:127
+msgid ""
+"Answers your team sends often. On a ticket, pick one to insert it in the "
+"comment."
+msgstr ""
+"Les réponses que votre équipe envoie souvent. Sur un ticket, choisissez-en "
+"une pour l'insérer dans le commentaire."
+
+#: apps/web/desk_views.py:129
+msgid "New saved reply"
+msgstr "Nouvelle réponse"
+
+#: apps/web/desk_views.py:137
+msgid ""
+"Short answers stores read before sending a ticket. They also appear while a "
+"store types the title of a new ticket."
+msgstr ""
+"Des réponses courtes que les magasins lisent avant d'envoyer un ticket. "
+"Elles s'affichent aussi pendant qu'un magasin tape le titre d'un nouveau "
+"ticket."
+
+#: apps/web/desk_views.py:140
+msgid "New article"
+msgstr "Nouvel article"
+
+#: apps/web/desk_views.py:183
+msgid "Deleted."
+msgstr "Supprimé."
+
+#: apps/web/desk_views.py:189 apps/web/people_views.py:231
+#: apps/web/people_views.py:235
+msgid "Saved."
+msgstr "Enregistré."
+
+#: apps/web/forms.py:96 templates/web/_rows_line.html:3
+msgid "Yes"
+msgstr "Oui"
+
+#: apps/web/forms.py:96 templates/web/_rows_line.html:3
+msgid "No"
+msgstr "Non"
+
+#: apps/web/people_views.py:30 apps/web/people_views.py:71
+msgid "First name"
+msgstr "Prénom"
+
+#: apps/web/people_views.py:31 apps/web/people_views.py:72
+msgid "Last name"
+msgstr "Nom"
+
+#: apps/web/people_views.py:32 apps/web/people_views.py:73
+msgid "Email"
+msgstr "E-mail"
+
+#: apps/web/people_views.py:34 templates/registration/login.html:21
+#: templates/web/people/list.html:43
+#: templates/web/people/password_once.html:16
+msgid "Username"
+msgstr "Identifiant"
+
+#: apps/web/people_views.py:37
+msgid "Leave empty to use first letter + last name, e.g. l.benali."
+msgstr "Laissez vide pour utiliser l'initiale + le nom, ex. l.benali."
+
+#: apps/web/people_views.py:39 templates/web/board.html:14
+#: templates/web/people/list.html:20
+msgid "Team"
+msgstr "Équipe"
+
+#: apps/web/people_views.py:41 templates/web/people/detail.html:32
+#: templates/web/people/detail.html:56
+msgid "Role"
+msgstr "Rôle"
+
+#: apps/web/people_views.py:50
+msgid "Store name"
+msgstr "Nom du magasin"
+
+#: apps/web/people_views.py:52
+msgid "Store mailbox"
+msgstr "Boîte mail du magasin"
+
+#: apps/web/people_views.py:53
+msgid "Shared by the store; the part before @ becomes its username."
+msgstr "Partagée par le magasin ; la partie avant @ devient son identifiant."
+
+#: apps/web/people_views.py:56
+msgid "Cegid code"
+msgstr "Code Cegid"
+
+#: apps/web/people_views.py:59
+msgid "Optional: a temporary code is given until the real one is known."
+msgstr "Facultatif : un code provisoire est donné en attendant le vrai."
+
+#: apps/web/people_views.py:62
+msgid "Area manager"
+msgstr "Superviseur"
+
+#: apps/web/people_views.py:154 templates/web/people/list.html:12
+msgid "Add a person"
+msgstr "Ajouter une personne"
+
+#: apps/web/people_views.py:179 templates/web/people/list.html:11
+msgid "Add a store"
+msgstr "Ajouter un magasin"
+
+#: apps/web/people_views.py:229
+msgid "Check the name and email."
+msgstr "Vérifiez le nom et l'e-mail."
+
+#: apps/web/people_views.py:239
+#, python-format
+msgid "Removed from %(team)s."
+msgstr "Retiré de %(team)s."
+
+#: apps/web/people_views.py:243
+msgid "The account is active again."
+msgstr "Le compte est de nouveau actif."
+
+#: apps/web/people_views.py:245
+msgid "The account is deactivated: it can no longer sign in."
+msgstr "Le compte est désactivé : il ne peut plus se connecter."
+
+#: apps/web/people_views.py:249
+msgid "Unknown action."
+msgstr "Action inconnue."
+
+#: apps/web/templatetags/web.py:75
 #, python-format
 msgid "%(n)s KB"
 msgstr "%(n)s Ko"
 
-#: apps/web/templatetags/web.py:76
+#: apps/web/templatetags/web.py:77
 #, python-format
 msgid "%(n)s MB"
 msgstr "%(n)s Mo"
 
-#: apps/web/templatetags/web.py:84
+#: apps/web/templatetags/web.py:85
 msgid "just now"
 msgstr "à l'instant"
 
-#: apps/web/templatetags/web.py:85
+#: apps/web/templatetags/web.py:86 templates/web/list.html:74
 #, python-format
 msgid "%(t)s ago"
 msgstr "il y a %(t)s"
 
-#: apps/web/views.py:90
+#: apps/web/views.py:111
 msgid "To take"
 msgstr "À prendre"
 
-#: apps/web/views.py:108
+#: apps/web/views.py:129
 msgid "Resolved this week"
 msgstr "Résolus cette semaine"
 
-#: apps/web/views.py:303
+#: apps/web/views.py:139
+msgid "Coming next"
+msgstr "À venir"
+
+#: apps/web/views.py:429
 msgid "You took the ticket."
 msgstr "Vous avez pris le ticket."
 
-#: apps/web/views.py:304
+#: apps/web/views.py:430
 msgid "You released the ticket."
 msgstr "Vous avez libéré le ticket."
 
-#: apps/web/views.py:305
+#: apps/web/views.py:431
 msgid "Ticket assigned."
 msgstr "Ticket attribué."
 
-#: apps/web/views.py:306
+#: apps/web/views.py:432
 msgid "Step finished."
 msgstr "Étape terminée."
 
-#: apps/web/views.py:307
+#: apps/web/views.py:433
 msgid "Ticket sent back."
 msgstr "Ticket renvoyé."
 
-#: apps/web/views.py:308
+#: apps/web/views.py:434
 msgid "Step skipped."
 msgstr "Étape sautée."
 
-#: apps/web/views.py:309
+#: apps/web/views.py:435
 msgid "Ticket sent again."
 msgstr "Ticket envoyé à nouveau."
 
-#: apps/web/views.py:310
+#: apps/web/views.py:436
 msgid "Ticket closed. Thank you."
 msgstr "Ticket clôturé. Merci."
 
-#: apps/web/views.py:311
+#: apps/web/views.py:437
 msgid "Ticket reopened."
 msgstr "Ticket rouvert."
 
-#: apps/web/views.py:312
+#: apps/web/views.py:438
 msgid "Ticket cancelled."
 msgstr "Ticket annulé."
 
-#: apps/web/views.py:313
+#: apps/web/views.py:439
 msgid "Comment added."
 msgstr "Commentaire ajouté."
 
-#: apps/web/views.py:335
+#: apps/web/views.py:440
+msgid "Priority changed."
+msgstr "Priorité changée."
+
+#: apps/web/views.py:462
 msgid "Choose who to assign."
 msgstr "Choisissez à qui attribuer."
 
-#: apps/web/views.py:424
+#: apps/web/views.py:566
 #, python-format
 msgid "Ticket %(id)s sent."
 msgstr "Ticket %(id)s envoyé."
+
+#: apps/web/workflow_views.py:74
+msgid "Published. New tickets use this version."
+msgstr "Publié. Les nouveaux tickets utilisent cette version."
+
+#: apps/web/workflow_views.py:76
+msgid "Draft saved. Publish it when it is ready."
+msgstr "Brouillon enregistré. Publiez-le quand il est prêt."
+
+#: apps/web/workflow_views.py:99
+msgid "Add a question"
+msgstr "Ajouter une question"
+
+#: apps/web/workflow_views.py:100
+msgid "Add a column"
+msgstr "Ajouter une colonne"
+
+#: apps/web/workflow_views.py:101
+msgid "No form at this step"
+msgstr "Pas de formulaire à cette étape"
+
+#: apps/web/workflow_views.py:102
+#, python-format
+msgid "Form at this step (%(n)s)"
+msgstr "Formulaire de cette étape (%(n)s)"
+
+#: apps/web/workflow_views.py:103
+msgid "Sender"
+msgstr "Expéditeur"
+
+#: apps/web/workflow_views.py:104 apps/web/workflow_views.py:182
+#: apps/web/workflow_views.py:291 templates/web/new.html:34
+msgid "the store"
+msgstr "le magasin"
+
+#: apps/web/workflow_views.py:105
+msgid "to choose"
+msgstr "à choisir"
+
+#: apps/web/workflow_views.py:207
+msgid "Give the process a name."
+msgstr "Donnez un nom à la démarche."
+
+#: apps/web/workflow_views.py:210
+msgid "Choose who can send it."
+msgstr "Choisissez qui peut l'envoyer."
+
+#: apps/web/workflow_views.py:213
+msgid "Choose the department that manages this process."
+msgstr "Choisissez le service qui gère cette démarche."
+
+#: apps/web/workflow_views.py:215 templates/web/manage/workflow_edit.html:28
+msgid "Request form"
+msgstr "Formulaire de demande"
+
+#: apps/web/workflow_views.py:276
+msgid "Add at least one step."
+msgstr "Ajoutez au moins une étape."
+
+#: apps/web/workflow_views.py:280
+#, python-format
+msgid "Step %(n)d is not valid."
+msgstr "L'étape %(n)d n'est pas valide."
+
+#: apps/web/workflow_views.py:289
+#, python-format
+msgid "Step %(n)d: choose who does it."
+msgstr "Étape %(n)d : choisissez qui la fait."
+
+#: apps/web/workflow_views.py:298
+#, python-format
+msgid "Step %(n)d"
+msgstr "Étape %(n)d"
+
+#: apps/web/workflow_views.py:307
+msgid "the form is not valid."
+msgstr "le formulaire n'est pas valide."
+
+#: apps/web/workflow_views.py:314
+msgid "every question needs a label."
+msgstr "chaque question doit avoir un intitulé."
+
+#: apps/web/workflow_views.py:358
+msgid "Short text"
+msgstr "Texte court"
+
+#: apps/web/workflow_views.py:359
+msgid "Long text"
+msgstr "Texte long"
+
+#: apps/web/workflow_views.py:360
+msgid "E-mail"
+msgstr "E-mail"
+
+#: apps/web/workflow_views.py:361
+msgid "Date"
+msgstr "Date"
+
+#: apps/web/workflow_views.py:362
+msgid "Number"
+msgstr "Nombre"
+
+#: apps/web/workflow_views.py:363
+msgid "List of choices"
+msgstr "Liste de choix"
+
+#: apps/web/workflow_views.py:364
+msgid "Yes / no"
+msgstr "Oui / non"
+
+#: apps/web/workflow_views.py:365
+msgid "Table (several lines)"
+msgstr "Tableau (plusieurs lignes)"
 
 #: apps/workflows/apps.py:7
 msgid "Workflow templates"
 msgstr "Modèles de parcours"
 
-#: apps/workflows/models.py:25
+#: apps/workflows/models.py:25 templates/web/people/list.html:28
+msgid "Departments and stores"
+msgstr "Départements et magasins"
+
+#: apps/workflows/models.py:26
+msgid "Stores only"
+msgstr "Magasins seulement"
+
+#: apps/workflows/models.py:27
+msgid "Departments only"
+msgstr "Départements seulement"
+
+#: apps/workflows/models.py:30
 msgid "key"
 msgstr "clé"
 
-#: apps/workflows/models.py:25
+#: apps/workflows/models.py:30
 msgid "Stable id used by the API, e.g. onboarding"
 msgstr "Identifiant stable utilisé par l'API, ex. onboarding"
 
-#: apps/workflows/models.py:27 apps/workflows/models.py:105
+#: apps/workflows/models.py:32 apps/workflows/models.py:152
 msgid "name"
 msgstr "nom"
 
-#: apps/workflows/models.py:28
+#: apps/workflows/models.py:33
 msgid "description"
 msgstr "description"
 
-#: apps/workflows/models.py:30
+#: apps/workflows/models.py:35
 msgid "confidential"
 msgstr "confidentiel"
 
-#: apps/workflows/models.py:32
+#: apps/workflows/models.py:37
 msgid ""
 "Members do not see these tickets in their queue; the manager assigns them."
 msgstr ""
 "Les membres ne voient pas ces tickets dans leur file ; le responsable les "
 "attribue."
 
-#: apps/workflows/models.py:34
+#: apps/workflows/models.py:40
+msgid "who can send it"
+msgstr "qui peut l'envoyer"
+
+#: apps/workflows/models.py:44
+msgid "Who sees this process in New ticket."
+msgstr "Qui voit ce processus dans Nouveau ticket."
+
+#: apps/workflows/models.py:46
 msgid "active"
 msgstr "actif"
 
-#: apps/workflows/models.py:37 apps/workflows/models.py:52
+#: apps/workflows/models.py:54
+msgid "managed by"
+msgstr "géré par"
+
+#: apps/workflows/models.py:55
+msgid "The managers of this department may edit it. Empty: super admins only."
+msgstr ""
+"Les responsables de ce service peuvent la modifier. Vide : super admins "
+"seulement."
+
+#: apps/workflows/models.py:59 apps/workflows/models.py:82
 msgid "workflow template"
 msgstr "modèle de parcours"
 
-#: apps/workflows/models.py:38
+#: apps/workflows/models.py:60
 msgid "workflow templates"
 msgstr "modèles de parcours"
 
-#: apps/workflows/models.py:54
+#: apps/workflows/models.py:84
 msgid "number"
 msgstr "numéro"
 
-#: apps/workflows/models.py:55
+#: apps/workflows/models.py:85
 msgid "published at"
 msgstr "publiée le"
 
-#: apps/workflows/models.py:57
+#: apps/workflows/models.py:87
 msgid "notes"
 msgstr "notes"
 
-#: apps/workflows/models.py:57
+#: apps/workflows/models.py:87
 msgid "What changed in this version"
 msgstr "Ce qui a changé dans cette version"
 
-#: apps/workflows/models.py:61 apps/workflows/models.py:100
+#: apps/workflows/models.py:90
+msgid "request form"
+msgstr "formulaire de demande"
+
+#: apps/workflows/models.py:94
+msgid ""
+"What the sender fills in when creating the ticket, e.g. the new workers (a "
+"\"rows\" field). Same format as a step's form."
+msgstr ""
+"Ce que l'expéditeur remplit en créant le ticket, par ex. les nouveaux "
+"collaborateurs (un champ « rows »). Même format que le formulaire d'une "
+"étape."
+
+#: apps/workflows/models.py:100 apps/workflows/models.py:147
 msgid "template version"
 msgstr "version de modèle"
 
-#: apps/workflows/models.py:62
+#: apps/workflows/models.py:101
 msgid "template versions"
 msgstr "versions de modèle"
 
-#: apps/workflows/models.py:69
-msgid "published"
-msgstr "publiée"
-
-#: apps/workflows/models.py:69
+#: apps/workflows/models.py:108
 msgid "draft"
 msgstr "brouillon"
 
-#: apps/workflows/models.py:103
+#: apps/workflows/models.py:150
 msgid "position"
 msgstr "position"
 
-#: apps/workflows/models.py:103
+#: apps/workflows/models.py:150
 msgid "0 = first. Same position = in parallel."
 msgstr "0 = la première. Même position = en même temps."
 
-#: apps/workflows/models.py:105
+#: apps/workflows/models.py:152
 msgid "e.g. HR validation"
 msgstr "ex. Validation RH"
 
-#: apps/workflows/models.py:112
+#: apps/workflows/models.py:159
 msgid "Fixed team for this step"
 msgstr "Équipe fixe pour cette étape"
 
-#: apps/workflows/models.py:115
+#: apps/workflows/models.py:162
 msgid "goes to the ticket's store"
 msgstr "va au magasin du ticket"
 
-#: apps/workflows/models.py:118
+#: apps/workflows/models.py:165
 msgid ""
 "Instead of a fixed team, send this step to the store chosen on the ticket "
 "(e.g. the new worker's store)."
@@ -670,11 +1137,11 @@ msgstr ""
 "Au lieu d'une équipe fixe, envoyer cette étape au magasin choisi sur le "
 "ticket (ex. le magasin du nouvel employé)."
 
-#: apps/workflows/models.py:123
+#: apps/workflows/models.py:170
 msgid "form fields"
 msgstr "champs du formulaire"
 
-#: apps/workflows/models.py:127
+#: apps/workflows/models.py:174
 msgid ""
 "Form to fill at this step, e.g. [{\"name\": \"email\", \"label\": \"Email\","
 " \"type\": \"email\", \"required\": true}]"
@@ -682,37 +1149,37 @@ msgstr ""
 "Formulaire à remplir à cette étape, ex. [{\"name\": \"email\", \"label\": "
 "\"E-mail\", \"type\": \"email\", \"required\": true}]"
 
-#: apps/workflows/models.py:132
+#: apps/workflows/models.py:179
 msgid "can be skipped"
 msgstr "peut être sautée"
 
-#: apps/workflows/models.py:134
+#: apps/workflows/models.py:181
 msgid "The team manager or a super admin may skip it (with a reason)."
 msgstr ""
 "Le responsable de l'équipe ou un super administrateur peut la sauter (avec "
 "un motif)."
 
-#: apps/workflows/models.py:138
+#: apps/workflows/models.py:185
 msgid "template step"
 msgstr "étape de modèle"
 
-#: apps/workflows/models.py:139
+#: apps/workflows/models.py:186
 msgid "template steps"
 msgstr "étapes de modèle"
 
-#: apps/workflows/models.py:143
+#: apps/workflows/models.py:190
 msgid "ticket store"
 msgstr "magasin du ticket"
 
-#: config/settings.py:124
+#: config/settings.py:135
 msgid "French"
 msgstr "Français"
 
-#: config/settings.py:124
+#: config/settings.py:135
 msgid "Arabic"
 msgstr "Arabe"
 
-#: config/settings.py:124
+#: config/settings.py:135
 msgid "English"
 msgstr "Anglais"
 
@@ -720,34 +1187,46 @@ msgstr "Anglais"
 msgid "Teams, people, templates and API keys"
 msgstr "Équipes, personnes, modèles et clés API"
 
-#: templates/board/board.html:21
+#: templates/admin/base_site.html:12 templates/web/base.html:31
+msgid "Settings"
+msgstr "Réglages"
+
+#: templates/admin/base_site.html:12
+msgid "Back to the app"
+msgstr "Retour à l'application"
+
+#: templates/board/board.html:22
+msgid "Live"
+msgstr "En direct"
+
+#: templates/board/board.html:28
 msgid "to take"
 msgstr "à prendre"
 
-#: templates/board/board.html:26 templates/board/board.html:38
+#: templates/board/board.html:33 templates/board/board.html:45
 #, python-format
 msgid "and %(n)s more"
 msgid_plural "and %(n)s more"
 msgstr[0] "et %(n)s autre"
 msgstr[1] "et %(n)s autres"
 
-#: templates/board/board.html:28
+#: templates/board/board.html:35
 msgid "Nothing to take. New tickets will appear here."
 msgstr "Rien à prendre. Les nouveaux tickets s'afficheront ici."
 
-#: templates/board/board.html:33
+#: templates/board/board.html:40
 msgid "in progress"
 msgstr "en cours"
 
-#: templates/board/board.html:40
+#: templates/board/board.html:47
 msgid "Nobody is working on a ticket right now."
 msgstr "Personne ne traite de ticket en ce moment."
 
-#: templates/board/board.html:45
+#: templates/board/board.html:52
 msgid "Connection lost – showing the last update."
 msgstr "Connexion perdue – affichage de la dernière mise à jour."
 
-#: templates/board/label.html:2 templates/web/_card.html:9
+#: templates/board/label.html:2 templates/web/_card.html:10
 msgid "Waiting for"
 msgstr "En attente depuis"
 
@@ -759,6 +1238,47 @@ msgstr "nouveau"
 msgid "Confidential ticket"
 msgstr "Ticket confidentiel"
 
+#: templates/registration/choose_password.html:7
+#: templates/registration/choose_password.html:17
+msgid "Choose your password"
+msgstr "Choisissez votre mot de passe"
+
+#: templates/registration/choose_password.html:13
+#: templates/registration/login.html:13 templates/web/base.html:18
+msgid "Ticket desk"
+msgstr "Gestion des tickets"
+
+#: templates/registration/choose_password.html:18
+#, python-format
+msgid ""
+"Welcome %(name)s. You signed in with a temporary password: choose your own "
+"to continue."
+msgstr ""
+"Bienvenue %(name)s. Vous vous êtes connecté avec un mot de passe provisoire "
+": choisissez le vôtre pour continuer."
+
+#: templates/registration/choose_password.html:22
+msgid "New password"
+msgstr "Nouveau mot de passe"
+
+#: templates/registration/choose_password.html:25
+msgid "New password again"
+msgstr "Nouveau mot de passe, encore"
+
+#: templates/registration/choose_password.html:28
+msgid "At least 8 characters, not only digits, and not close to your name."
+msgstr ""
+"Au moins 8 caractères, pas uniquement des chiffres, et pas proche de votre "
+"nom."
+
+#: templates/registration/choose_password.html:29
+msgid "Save my password"
+msgstr "Enregistrer mon mot de passe"
+
+#: templates/registration/choose_password.html:31 templates/web/base.html:32
+msgid "Sign out"
+msgstr "Se déconnecter"
+
 #: templates/registration/login.html:7 templates/registration/login.html:17
 #: templates/registration/login.html:28
 msgid "Sign in"
@@ -768,10 +1288,6 @@ msgstr "Connexion"
 msgid "Wrong username or password. Check both and try again."
 msgstr ""
 "Identifiant ou mot de passe incorrect. Vérifiez les deux et réessayez."
-
-#: templates/registration/login.html:21
-msgid "Username"
-msgstr "Identifiant"
 
 #: templates/registration/login.html:24
 msgid "Password"
@@ -788,7 +1304,20 @@ msgstr ""
 msgid "Language"
 msgstr "Langue"
 
-#: templates/web/_card.html:14
+#: templates/web/_card.html:8
+#, python-format
+msgid "Now at %(where)s"
+msgstr "En ce moment chez %(where)s"
+
+#: templates/web/_card.html:8
+msgid "Waiting on the requester"
+msgstr "En attente du demandeur"
+
+#: templates/web/_card.html:10 templates/web/detail.html:13
+msgid "Sent"
+msgstr "Envoyé"
+
+#: templates/web/_card.html:16
 msgid "Take"
 msgstr "Prendre"
 
@@ -818,11 +1347,33 @@ msgstr "Page %(n)s sur %(total)s"
 msgid "Next"
 msgstr "Suivant"
 
-#: templates/web/_type_tag.html:1 templates/web/list.html:21
+#: templates/web/_rows_field.html:6 templates/web/manage/workflow_edit.html:70
+#: templates/web/manage/workflow_edit.html:92
+msgid "Remove"
+msgstr "Retirer"
+
+#: templates/web/_rows_field.html:13
+msgid "Add a line"
+msgstr "Ajouter une ligne"
+
+#: templates/web/_rows_line.html:5
+msgid "Remove this line"
+msgstr "Retirer cette ligne"
+
+#: templates/web/_saved_replies.html:1
+msgid "Insert a saved reply"
+msgstr "Insérer une réponse enregistrée"
+
+#: templates/web/_saved_replies.html:3
+msgid "Saved replies…"
+msgstr "Réponses enregistrées…"
+
+#: templates/web/_type_tag.html:1 templates/web/list.html:22
+#: templates/web/stats.html:74
 msgid "General"
 msgstr "Général"
 
-#: templates/web/_type_tag.html:1
+#: templates/web/_type_tag.html:1 templates/web/manage/workflows.html:20
 msgid "Confidential"
 msgstr "Confidentiel"
 
@@ -842,183 +1393,248 @@ msgstr "Terminé, en attente de confirmation"
 msgid "Skip to content"
 msgstr "Aller au contenu"
 
-#: templates/web/base.html:14
-msgid "Main menu"
-msgstr "Menu principal"
-
-#: templates/web/base.html:16 templates/web/my_requests.html:9
-#: templates/web/new.html:2 templates/web/new.html:6
-msgid "New ticket"
-msgstr "Nouveau ticket"
-
-#: templates/web/base.html:18
-msgid "Board"
-msgstr "Tableau"
-
-#: templates/web/base.html:19 templates/web/list.html:2
-#: templates/web/list.html:6
-msgid "All tickets"
-msgstr "Tous les tickets"
-
-#: templates/web/base.html:20 templates/web/my_requests.html:2
-#: templates/web/my_requests.html:6
-msgid "My requests"
-msgstr "Mes demandes"
-
-#: templates/web/base.html:25
-msgid "Settings"
-msgstr "Réglages"
-
-#: templates/web/base.html:34
+#: templates/web/base.html:22
 msgid "Search a ticket number or a title"
-msgstr "Chercher un numéro de ticket ou un titre"
+msgstr "Chercher un ticket"
 
-#: templates/web/base.html:34 templates/web/list.html:38
+#: templates/web/base.html:22 templates/web/faq.html:16
+#: templates/web/list.html:39 templates/web/manage/tool_list.html:15
+#: templates/web/people/list.html:17
 msgid "Search"
 msgstr "Rechercher"
 
-#: templates/web/base.html:39
-msgid "Sign out"
-msgstr "Se déconnecter"
+#: templates/web/base.html:25 templates/web/faq.html:10
+#: templates/web/my_requests.html:10 templates/web/new.html:2
+#: templates/web/new.html:3 templates/web/new.html:7
+msgid "New ticket"
+msgstr "Nouveau ticket"
 
-#: templates/web/board.html:8
+#: templates/web/base.html:28
+msgid "My account"
+msgstr "Mon compte"
+
+#: templates/web/base.html:30
+msgid "Change my password"
+msgstr "Changer mon mot de passe"
+
+#: templates/web/base.html:37
+msgid "Main menu"
+msgstr "Menu principal"
+
+#: templates/web/base.html:39 templates/web/board.html:3
+msgid "Board"
+msgstr "Tableau"
+
+#: templates/web/base.html:40 templates/web/detail.html:3
+#: templates/web/list.html:2 templates/web/list.html:3
+#: templates/web/list.html:7
+msgid "All tickets"
+msgstr "Tous les tickets"
+
+#: templates/web/base.html:41 templates/web/my_requests.html:2
+#: templates/web/my_requests.html:3 templates/web/my_requests.html:7
+msgid "My requests"
+msgstr "Mes demandes"
+
+#: templates/web/base.html:42 templates/web/my_stores.html:2
+#: templates/web/my_stores.html:3 templates/web/my_stores.html:7
+msgid "My stores"
+msgstr "Mes magasins"
+
+#: templates/web/base.html:44 templates/web/faq.html:2
+#: templates/web/faq.html:3 templates/web/faq.html:7
+#: templates/web/faq_article.html:3
+msgid "Help"
+msgstr "Aide"
+
+#: templates/web/base.html:48 templates/web/stats.html:2
+#: templates/web/stats.html:3 templates/web/stats.html:7
+msgid "Statistics"
+msgstr "Statistiques"
+
+#: templates/web/base.html:51 templates/web/manage/tool_list.html:3
+#: templates/web/manage/workflows.html:3 templates/web/stats.html:3
+msgid "Management"
+msgstr "Gestion"
+
+#: templates/web/base.html:54 templates/web/manage/workflow_edit.html:3
+#: templates/web/manage/workflows.html:2 templates/web/manage/workflows.html:3
+#: templates/web/manage/workflows.html:7
+msgid "Processes"
+msgstr "Démarches"
+
+#: templates/web/base.html:58 templates/web/people/detail.html:3
+#: templates/web/people/form.html:3 templates/web/people/list.html:2
+#: templates/web/people/list.html:3 templates/web/people/list.html:7
+#: templates/web/people/password_once.html:3
+msgid "People"
+msgstr "Personnes"
+
+#: templates/web/base.html:68
+msgid "You are here"
+msgstr "Vous êtes ici"
+
+#: templates/web/base.html:82
+msgid "This page was updated while you were writing."
+msgstr "Cette page a changé pendant que vous écriviez."
+
+#: templates/web/base.html:82
+msgid "Refresh"
+msgstr "Actualiser"
+
+#: templates/web/board.html:9
 msgid "Tickets waiting for your team"
 msgstr "Les tickets qui attendent votre équipe"
 
-#: templates/web/board.html:13
-msgid "Team"
-msgstr "Équipe"
-
-#: templates/web/board.html:17
+#: templates/web/board.html:18
 msgid "Show"
 msgstr "Afficher"
 
-#: templates/web/board.html:20
+#: templates/web/board.html:21
 msgid "TV screen"
 msgstr "Écran TV"
 
-#: templates/web/board.html:30
+#: templates/web/board.html:28
+msgid ""
+"Tickets whose next stop is your team, still with another team. Only managers"
+" see this."
+msgstr ""
+"Tickets dont la prochaine étape est votre équipe, encore chez une autre "
+"équipe. Seuls les responsables voient cette colonne."
+
+#: templates/web/board.html:31
 msgid "Nothing to take."
 msgstr "Rien à prendre."
 
-#: templates/web/board.html:30
+#: templates/web/board.html:31
 msgid "Nobody is on a ticket."
 msgstr "Personne ne traite de ticket."
 
-#: templates/web/board.html:30
+#: templates/web/board.html:31
+msgid "Nothing on its way."
+msgstr "Rien en route."
+
+#: templates/web/board.html:31
 msgid "None."
 msgstr "Aucun."
 
-#: templates/web/detail.html:11
+#: templates/web/detail.html:9
+#, python-format
+msgid ""
+"Archived: it no longer appears in the lists. It will be deleted on %(day)s."
+msgstr ""
+"Archivé : il n'apparaît plus dans les listes. Il sera supprimé le %(day)s."
+
+#: templates/web/detail.html:12 templates/web/manage/workflow_edit.html:22
 msgid "Route of the ticket"
 msgstr "Parcours du ticket"
 
-#: templates/web/detail.html:12
-msgid "Sent"
-msgstr "Envoyé"
-
-#: templates/web/detail.html:17
+#: templates/web/detail.html:18
 msgid "skipped"
 msgstr "sautée"
 
-#: templates/web/detail.html:27 templates/web/list.html:51
+#: templates/web/detail.html:28 templates/web/list.html:54
 msgid "Request"
 msgstr "Demande"
 
-#: templates/web/detail.html:39
+#: templates/web/detail.html:37
+msgid "Filled in by the teams"
+msgstr "Rempli par les équipes"
+
+#: templates/web/detail.html:52
 #, python-format
 msgid "%(queue)s, waiting for %(t)s"
 msgstr "%(queue)s, en attente depuis %(t)s"
 
-#: templates/web/detail.html:42
+#: templates/web/detail.html:55
 msgid "Nobody has it yet"
 msgstr "Personne ne l'a encore pris"
 
-#: templates/web/detail.html:46
+#: templates/web/detail.html:59
 msgid "Take it"
 msgstr "Le prendre"
 
-#: templates/web/detail.html:47
+#: templates/web/detail.html:60
 msgid "Release"
 msgstr "Libérer"
 
-#: templates/web/detail.html:51
+#: templates/web/detail.html:64
 msgid "Assign to"
 msgstr "Attribuer à"
 
-#: templates/web/detail.html:53
+#: templates/web/detail.html:66
 msgid "Assign to…"
 msgstr "Attribuer à…"
 
-#: templates/web/detail.html:56
+#: templates/web/detail.html:69
 msgid "Assign"
 msgstr "Attribuer"
 
-#: templates/web/detail.html:63
+#: templates/web/detail.html:76
 msgid "Finish this step"
 msgstr "Terminer cette étape"
 
-#: templates/web/detail.html:67
+#: templates/web/detail.html:80
 msgid "Comment for the requester (optional)"
 msgstr "Commentaire pour le demandeur (facultatif)"
 
-#: templates/web/detail.html:68
+#: templates/web/detail.html:82
 msgid "Then send it to (optional)"
 msgstr "Puis l'envoyer à (facultatif)"
 
-#: templates/web/detail.html:70
+#: templates/web/detail.html:84
 msgid "Nobody else: continue the route"
 msgstr "Personne d'autre : suivre le parcours"
 
-#: templates/web/detail.html:78
+#: templates/web/detail.html:92
 msgid "Finish step"
 msgstr "Terminer l'étape"
 
-#: templates/web/detail.html:82
+#: templates/web/detail.html:96
 msgid "Send back"
 msgstr "Renvoyer"
 
-#: templates/web/detail.html:85
+#: templates/web/detail.html:99
 msgid "What is missing or wrong?"
 msgstr "Qu'est-ce qui manque ou ne va pas ?"
 
-#: templates/web/detail.html:86
+#: templates/web/detail.html:100
 msgid "Send back to the previous step"
 msgstr "Renvoyer à l'étape précédente"
 
-#: templates/web/detail.html:92
+#: templates/web/detail.html:106
 msgid "Skip this step"
 msgstr "Sauter cette étape"
 
-#: templates/web/detail.html:95
+#: templates/web/detail.html:109
 msgid "Why can it be skipped?"
 msgstr "Pourquoi peut-on la sauter ?"
 
-#: templates/web/detail.html:96
+#: templates/web/detail.html:110
 msgid "Skip step"
 msgstr "Sauter l'étape"
 
-#: templates/web/detail.html:106
+#: templates/web/detail.html:120
 msgid "This ticket was sent back to you"
 msgstr "Ce ticket vous a été renvoyé"
 
-#: templates/web/detail.html:108
+#: templates/web/detail.html:122
 msgid "Answer below, then send it again."
 msgstr "Répondez ci-dessous, puis renvoyez-le."
 
-#: templates/web/detail.html:111
+#: templates/web/detail.html:125
 msgid "Your answer"
 msgstr "Votre réponse"
 
-#: templates/web/detail.html:112
+#: templates/web/detail.html:126
 msgid "Send again"
 msgstr "Envoyer à nouveau"
 
-#: templates/web/detail.html:118
+#: templates/web/detail.html:132
 msgid "Is everything done?"
 msgstr "Tout est fait ?"
 
-#: templates/web/detail.html:119
+#: templates/web/detail.html:133
 msgid ""
 "Confirm to close the ticket. Without an answer it closes by itself after 7 "
 "days."
@@ -1026,182 +1642,561 @@ msgstr ""
 "Confirmez pour clôturer le ticket. Sans réponse, il se clôture seul après 7 "
 "jours."
 
-#: templates/web/detail.html:121
+#: templates/web/detail.html:135
 msgid "Yes, close it"
 msgstr "Oui, clôturer"
 
-#: templates/web/detail.html:124
+#: templates/web/detail.html:138
 msgid "No, reopen it"
 msgstr "Non, le rouvrir"
 
-#: templates/web/detail.html:127
+#: templates/web/detail.html:141
 msgid "What is still wrong?"
 msgstr "Qu'est-ce qui ne va toujours pas ?"
 
-#: templates/web/detail.html:128
+#: templates/web/detail.html:142
 msgid "Reopen"
 msgstr "Rouvrir"
 
-#: templates/web/detail.html:136
+#: templates/web/detail.html:152
 msgid "Activity"
 msgstr "Activité"
 
-#: templates/web/detail.html:139 templates/web/detail.html:144
+#: templates/web/detail.html:155 templates/web/detail.html:161
 msgid "Comment"
 msgstr "Commenter"
 
-#: templates/web/detail.html:140
+#: templates/web/detail.html:157
 msgid "Write a comment…"
 msgstr "Écrire un commentaire…"
 
-#: templates/web/detail.html:143
+#: templates/web/detail.html:160
 msgid "Internal note (the requester will not see it)"
 msgstr "Note interne (le demandeur ne la verra pas)"
 
-#: templates/web/detail.html:153 templates/web/detail.html:159
+#: templates/web/detail.html:170 templates/web/detail.html:176
 msgid "You"
 msgstr "Vous"
 
-#: templates/web/detail.html:153
+#: templates/web/detail.html:170
 msgid "The team"
 msgstr "L'équipe"
 
-#: templates/web/detail.html:153 templates/web/detail.html:181
+#: templates/web/detail.html:170 templates/web/detail.html:200
 msgid "Internal"
 msgstr "Interne"
 
-#: templates/web/detail.html:159
+#: templates/web/detail.html:176
 msgid "by you"
 msgstr "par vous"
 
-#: templates/web/detail.html:159
+#: templates/web/detail.html:176
 #, python-format
 msgid "by %(name)s"
 msgstr "par %(name)s"
 
-#: templates/web/detail.html:169 templates/web/list.html:12
-#: templates/web/list.html:54
+#: templates/web/detail.html:186 templates/web/list.html:13
+#: templates/web/list.html:57
 msgid "Status"
 msgstr "Statut"
 
-#: templates/web/detail.html:170 templates/web/list.html:53
+#: templates/web/detail.html:187 templates/web/list.html:56
 msgid "Where it is"
 msgstr "Où il en est"
 
-#: templates/web/detail.html:171 templates/web/list.html:52
+#: templates/web/detail.html:188 templates/web/new.html:70
+msgid "Priority"
+msgstr "Priorité"
+
+#: templates/web/detail.html:188 templates/web/manage/tool_edit.html:26
+#: templates/web/people/detail.html:35 templates/web/people/detail.html:73
+msgid "Save"
+msgstr "Enregistrer"
+
+#: templates/web/detail.html:189
+msgid "Requested by"
+msgstr "Demandé par"
+
+#: templates/web/detail.html:190 templates/web/list.html:55
 msgid "Sent by"
 msgstr "Envoyé par"
 
-#: templates/web/detail.html:173
+#: templates/web/detail.html:192
 msgid "Created"
 msgstr "Créé"
 
-#: templates/web/detail.html:174 templates/web/list.html:56
+#: templates/web/detail.html:193 templates/web/list.html:59
+#: templates/web/manage/tool_list.html:20
 msgid "Updated"
 msgstr "Mis à jour"
 
-#: templates/web/detail.html:179
+#: templates/web/detail.html:198
 #, python-format
 msgid "%(n)s file"
 msgid_plural "%(n)s files"
 msgstr[0] "%(n)s fichier"
 msgstr[1] "%(n)s fichiers"
 
-#: templates/web/detail.html:187
+#: templates/web/detail.html:206
 msgid "Cancel this ticket"
 msgstr "Annuler ce ticket"
 
-#: templates/web/detail.html:190
+#: templates/web/detail.html:209
 msgid "Reason (optional)"
 msgstr "Motif (facultatif)"
 
-#: templates/web/detail.html:191
+#: templates/web/detail.html:210
 msgid "Cancel ticket"
 msgstr "Annuler le ticket"
 
-#: templates/web/list.html:7
+#: templates/web/faq.html:8
+msgid "Answers to common problems. If yours is not here, send a ticket."
+msgstr ""
+"Les réponses aux problèmes courants. Si le vôtre n'y est pas, envoyez un "
+"ticket."
+
+#: templates/web/faq.html:15
+msgid "Describe the problem, e.g. cash desk frozen"
+msgstr "Décrivez le problème, ex. caisse bloquée"
+
+#: templates/web/faq.html:15
+msgid "Search the help"
+msgstr "Chercher dans l'aide"
+
+#: templates/web/faq.html:32
+#, python-format
+msgid "Nothing found for “%(query)s”."
+msgstr "Rien trouvé pour « %(query)s »."
+
+#: templates/web/faq.html:32
+msgid "Send a ticket about it"
+msgstr "Envoyer un ticket à ce sujet"
+
+#: templates/web/faq.html:33
+msgid ""
+"No articles yet. Department managers write them in Management, FAQ articles."
+msgstr ""
+"Pas encore d'articles. Les responsables de service les écrivent dans "
+"Gestion, Articles d'aide."
+
+#: templates/web/faq_article.html:10
+msgid "Did this fix the problem?"
+msgstr "Le problème est-il réglé ?"
+
+#: templates/web/faq_article.html:11
+msgid "Yes, it is fixed"
+msgstr "Oui, c'est réglé"
+
+#: templates/web/faq_article.html:12
+#, python-format
+msgid "No, send a ticket to %(team)s"
+msgstr "Non, envoyer un ticket à %(team)s"
+
+#: templates/web/list.html:8
 #, python-format
 msgid "%(n)s ticket you can see"
 msgid_plural "%(n)s tickets you can see"
 msgstr[0] "%(n)s ticket visible"
 msgstr[1] "%(n)s tickets visibles"
 
-#: templates/web/list.html:14 templates/web/list.html:20
-#: templates/web/list.html:27
+#: templates/web/list.html:15 templates/web/list.html:21
+#: templates/web/list.html:28
 msgid "All"
 msgstr "Tous"
 
-#: templates/web/list.html:18
+#: templates/web/list.html:19
 msgid "Type"
 msgstr "Type"
 
-#: templates/web/list.html:31
+#: templates/web/list.html:32
 msgid "Sort"
 msgstr "Trier"
 
-#: templates/web/list.html:33
+#: templates/web/list.html:34
 msgid "Last updated"
 msgstr "Dernière mise à jour"
 
-#: templates/web/list.html:34
+#: templates/web/list.html:35
 msgid "Waiting longest"
 msgstr "En attente depuis le plus longtemps"
 
-#: templates/web/list.html:35
+#: templates/web/list.html:36
 msgid "Newest"
 msgstr "Les plus récents"
 
-#: templates/web/list.html:39
+#: templates/web/list.html:40
 msgid "Title or ticket number"
 msgstr "Titre ou numéro de ticket"
 
-#: templates/web/list.html:41
+#: templates/web/list.html:42
+#, python-format
+msgid "Closed more than %(n)s day ago"
+msgid_plural "Closed more than %(n)s days ago"
+msgstr[0] "Clôturé il y a plus de %(n)s jour"
+msgstr[1] "Clôturé il y a plus de %(n)s jours"
+
+#: templates/web/list.html:42
+msgid "Include archived"
+msgstr "Inclure les archivés"
+
+#: templates/web/list.html:43 templates/web/my_stores.html:20
+#: templates/web/people/list.html:33
 msgid "Apply"
 msgstr "Appliquer"
 
-#: templates/web/list.html:42
+#: templates/web/list.html:44 templates/web/my_stores.html:21
+#: templates/web/people/list.html:34
 msgid "Clear"
 msgstr "Effacer"
 
-#: templates/web/list.html:50
+#: templates/web/list.html:53
 msgid "Ticket"
 msgstr "Ticket"
 
-#: templates/web/list.html:55
+#: templates/web/list.html:58
 msgid "Taken by"
 msgstr "Pris par"
 
-#: templates/web/list.html:81
+#: templates/web/list.html:83
 msgid "No ticket matches these filters."
 msgstr "Aucun ticket ne correspond à ces filtres."
 
-#: templates/web/list.html:82
+#: templates/web/list.html:84
 msgid "Clear the filters"
 msgstr "Effacer les filtres"
 
-#: templates/web/my_requests.html:7
+#: templates/web/manage/tool_edit.html:3
+#: templates/web/manage/workflows.html:24
+msgid "Edit"
+msgstr "Modifier"
+
+#: templates/web/manage/tool_edit.html:8
+#, python-brace-format
+msgid ""
+"In the text, {requester} becomes the requester's name and {ticket} the "
+"ticket number."
+msgstr ""
+"Dans le texte, {requester} devient le nom du demandeur et {ticket} le numéro"
+" du ticket."
+
+#: templates/web/manage/tool_edit.html:27 templates/web/new.html:130
+#: templates/web/people/form.html:24
+msgid "Cancel"
+msgstr "Annuler"
+
+#: templates/web/manage/tool_edit.html:28
+msgid "Delete it for good?"
+msgstr "Le supprimer définitivement ?"
+
+#: templates/web/manage/tool_edit.html:28
+msgid "Delete"
+msgstr "Supprimer"
+
+#: templates/web/manage/tool_list.html:16
+#, python-format
+msgid "%(n)s item"
+msgid_plural "%(n)s items"
+msgstr[0] "%(n)s élément"
+msgstr[1] "%(n)s éléments"
+
+#: templates/web/manage/tool_list.html:20 templates/web/new.html:59
+msgid "Title"
+msgstr "Titre"
+
+#: templates/web/manage/tool_list.html:20
+#: templates/web/manage/workflow_edit.html:86
+msgid "Question"
+msgstr "Question"
+
+#: templates/web/manage/tool_list.html:20
+msgid "Read"
+msgstr "Lu"
+
+#: templates/web/manage/tool_list.html:20
+msgid "Fixed it"
+msgstr "A réglé"
+
+#: templates/web/manage/tool_list.html:26
+msgid "Hidden"
+msgstr "Masqué"
+
+#: templates/web/manage/tool_list.html:35
+msgid "Nothing yet."
+msgstr "Rien pour l'instant."
+
+#: templates/web/manage/workflow_edit.html:2
+#: templates/web/manage/workflow_edit.html:3
+#: templates/web/manage/workflow_edit.html:9
+#: templates/web/manage/workflows.html:10
+msgid "New process"
+msgstr "Nouvelle démarche"
+
+#: templates/web/manage/workflow_edit.html:10
+#, python-format
+msgid "Draft v%(n)s"
+msgstr "Brouillon v%(n)s"
+
+#: templates/web/manage/workflow_edit.html:10
+msgid "not used yet: publish it to apply it to new tickets."
+msgstr ""
+"pas encore utilisé : publiez-le pour l'appliquer aux nouveaux tickets."
+
+#: templates/web/manage/workflow_edit.html:10
+#, python-format
+msgid ""
+"New tickets use version %(n)s. Your changes become a draft until you publish"
+" them."
+msgstr ""
+"Les nouveaux tickets utilisent la version %(n)s. Vos changements restent un "
+"brouillon jusqu'à leur publication."
+
+#: templates/web/manage/workflow_edit.html:10
+msgid "Describe the steps; publish when it is ready."
+msgstr "Décrivez les étapes, puis publiez quand c'est prêt."
+
+#: templates/web/manage/workflow_edit.html:13
+msgid "Save draft"
+msgstr "Enregistrer le brouillon"
+
+#: templates/web/manage/workflow_edit.html:14
+msgid "Publish"
+msgstr "Publier"
+
+#: templates/web/manage/workflow_edit.html:21
+msgid "The route"
+msgstr "Le parcours"
+
+#: templates/web/manage/workflow_edit.html:21
+msgid "Who does what, in order"
+msgstr "Qui fait quoi, dans l'ordre"
+
+#: templates/web/manage/workflow_edit.html:24
+msgid "Add a step"
+msgstr "Ajouter une étape"
+
+#: templates/web/manage/workflow_edit.html:28
+msgid "What the sender fills in when creating the ticket"
+msgstr "Ce que l'expéditeur remplit en créant le ticket"
+
+#: templates/web/manage/workflow_edit.html:35
+msgid "About"
+msgstr "Informations"
+
+#: templates/web/manage/workflow_edit.html:36
+#: templates/web/people/list.html:42
+msgid "Name"
+msgstr "Nom"
+
+#: templates/web/manage/workflow_edit.html:36
+msgid "e.g. Cegid account creation"
+msgstr "ex. Création de compte Cegid"
+
+#: templates/web/manage/workflow_edit.html:37
+msgid "Description"
+msgstr "Description"
+
+#: templates/web/manage/workflow_edit.html:37
+msgid "Shown under the name in New ticket"
+msgstr "Affichée sous le nom dans Nouveau ticket"
+
+#: templates/web/manage/workflow_edit.html:38
+msgid "Who can send it"
+msgstr "Qui peut l'envoyer"
+
+#: templates/web/manage/workflow_edit.html:41
+#: templates/web/manage/workflows.html:15
+msgid "Managed by"
+msgstr "Gérée par"
+
+#: templates/web/manage/workflow_edit.html:42
+msgid "Super admins only"
+msgstr "Super admins seulement"
+
+#: templates/web/manage/workflow_edit.html:43
+msgid "The managers of this department may edit the process."
+msgstr "Les responsables de ce service peuvent modifier la démarche."
+
+#: templates/web/manage/workflow_edit.html:45
+msgid "Confidential: only managers see these tickets and assign them"
+msgstr ""
+"Confidentiel : seuls les responsables voient ces tickets et les attribuent"
+
+#: templates/web/manage/workflow_edit.html:46
+msgid "Active: shown in New ticket"
+msgstr "Active : proposée dans Nouveau ticket"
+
+#: templates/web/manage/workflow_edit.html:47
+msgid "What changed (optional)"
+msgstr "Ce qui a changé (facultatif)"
+
+#: templates/web/manage/workflow_edit.html:47
+msgid "e.g. IT step added"
+msgstr "ex. étape informatique ajoutée"
+
+#: templates/web/manage/workflow_edit.html:49
+msgid ""
+"Never ask for passwords in a form: tickets are read by several people and "
+"kept for a year."
+msgstr ""
+"Ne demandez jamais de mot de passe dans un formulaire : les tickets sont lus"
+" par plusieurs personnes et gardés un an."
+
+#: templates/web/manage/workflow_edit.html:61
+msgid "Step name"
+msgstr "Nom de l'étape"
+
+#: templates/web/manage/workflow_edit.html:61
+msgid "Step name, e.g. HR confirms"
+msgstr "Nom de l'étape, ex. Les RH confirment"
+
+#: templates/web/manage/workflow_edit.html:62
+msgid "Who does it"
+msgstr "Qui la fait"
+
+#: templates/web/manage/workflow_edit.html:63
+msgid "Who does it?"
+msgstr "Qui la fait ?"
+
+#: templates/web/manage/workflow_edit.html:65
+msgid "The ticket's store"
+msgstr "Le magasin du ticket"
+
+#: templates/web/manage/workflow_edit.html:68
+#: templates/web/manage/workflow_edit.html:90
+msgid "Move up"
+msgstr "Monter"
+
+#: templates/web/manage/workflow_edit.html:69
+#: templates/web/manage/workflow_edit.html:91
+msgid "Move down"
+msgstr "Descendre"
+
+#: templates/web/manage/workflow_edit.html:70
+msgid "Remove the step"
+msgstr "Retirer l'étape"
+
+#: templates/web/manage/workflow_edit.html:74
+msgid "At the same time as the step before"
+msgstr "En même temps que l'étape d'avant"
+
+#: templates/web/manage/workflow_edit.html:75
+msgid "The manager may skip it"
+msgstr "Le responsable peut la passer"
+
+#: templates/web/manage/workflow_edit.html:86
+msgid "Question, e.g. Store e-mail"
+msgstr "Question, ex. E-mail du magasin"
+
+#: templates/web/manage/workflow_edit.html:87
+msgid "Answer type"
+msgstr "Type de réponse"
+
+#: templates/web/manage/workflow_edit.html:88
+msgid "Required"
+msgstr "Obligatoire"
+
+#: templates/web/manage/workflow_edit.html:94
+msgid "Choices"
+msgstr "Choix"
+
+#: templates/web/manage/workflow_edit.html:94
+msgid "Choices, separated by commas: Vendeur, Caissier, Gérant"
+msgstr "Choix, séparés par des virgules : Vendeur, Caissier, Gérant"
+
+#: templates/web/manage/workflow_edit.html:95
+msgid "Columns of the table (one line per person or item):"
+msgstr "Colonnes du tableau (une ligne par personne ou par article) :"
+
+#: templates/web/manage/workflows.html:8
+msgid ""
+"Ready-made tickets that follow fixed steps, e.g. a new employee: the store "
+"asks, HR confirms, IT creates the accounts."
+msgstr ""
+"Des tickets tout prêts qui suivent des étapes fixes, ex. un nouvel employé :"
+" le magasin demande, les RH confirment, l'informatique crée les comptes."
+
+#: templates/web/manage/workflows.html:15
+msgid "Process"
+msgstr "Démarche"
+
+#: templates/web/manage/workflows.html:15
+msgid "Steps"
+msgstr "Étapes"
+
+#: templates/web/manage/workflows.html:15
+msgid "Version"
+msgstr "Version"
+
+#: templates/web/manage/workflows.html:20
+msgid "Inactive"
+msgstr "Inactive"
+
+#: templates/web/manage/workflows.html:23
+msgid "not published"
+msgstr "pas publiée"
+
+#: templates/web/manage/workflows.html:23
+#, python-format
+msgid "draft v%(n)s"
+msgstr "brouillon v%(n)s"
+
+#: templates/web/manage/workflows.html:27
+msgid "No processes yet."
+msgstr "Pas encore de démarche."
+
+#: templates/web/manage/workflows.html:32
+msgid ""
+"You can edit the processes of the departments you manage. A change only "
+"applies to new tickets: tickets already sent keep their steps."
+msgstr ""
+"Vous pouvez modifier les démarches des services que vous gérez. Un "
+"changement ne vaut que pour les nouveaux tickets : ceux déjà envoyés gardent"
+" leurs étapes."
+
+#: templates/web/my_requests.html:8
 msgid "The tickets you sent and where they are now."
 msgstr "Les tickets que vous avez envoyés et où ils en sont."
 
-#: templates/web/my_requests.html:22
+#: templates/web/my_requests.html:24 templates/web/my_stores.html:35
 msgid "Route"
 msgstr "Parcours"
 
-#: templates/web/my_requests.html:34
+#: templates/web/my_requests.html:36
 msgid "You have not sent any ticket yet."
 msgstr "Vous n'avez encore envoyé aucun ticket."
 
-#: templates/web/my_requests.html:35
+#: templates/web/my_requests.html:37
 msgid "Send your first ticket"
 msgstr "Envoyer votre premier ticket"
 
-#: templates/web/new.html:7
+#: templates/web/my_stores.html:8
+#, python-format
+msgid "The tickets of the store you supervise and where they are now."
+msgid_plural ""
+"The tickets of the %(n)s stores you supervise and where they are now."
+msgstr[0] "Les tickets du magasin que vous supervisez et où ils en sont."
+msgstr[1] ""
+"Les tickets des %(n)s magasins que vous supervisez et où ils en sont."
+
+#: templates/web/my_stores.html:15
+msgid "All my stores"
+msgstr "Tous mes magasins"
+
+#: templates/web/my_stores.html:19
+msgid "Open tickets only"
+msgstr "Tickets ouverts seulement"
+
+#: templates/web/my_stores.html:47
+msgid "No ticket from your stores here."
+msgstr "Aucun ticket de vos magasins ici."
+
+#: templates/web/new.html:8
 msgid "Choose what you need. Known processes already know their route."
 msgstr ""
 "Choisissez ce dont vous avez besoin. Les démarches connues ont déjà leur "
 "parcours."
 
-#: templates/web/new.html:13
+#: templates/web/new.html:14
 msgid ""
 "Your account cannot send tickets. In a store, only the store manager sends "
 "tickets."
@@ -1209,105 +2204,427 @@ msgstr ""
 "Votre compte ne peut pas envoyer de tickets. En magasin, seul le responsable"
 " envoie les tickets."
 
-#: templates/web/new.html:20
+#: templates/web/new.html:21
 msgid "What do you need?"
 msgstr "De quoi avez-vous besoin ?"
 
-#: templates/web/new.html:24
+#: templates/web/new.html:25
 msgid "General request"
 msgstr "Demande générale"
 
-#: templates/web/new.html:25
+#: templates/web/new.html:26
 msgid "You choose who receives it"
 msgstr "Vous choisissez qui la reçoit"
 
-#: templates/web/new.html:33
-msgid "the store"
-msgstr "le magasin"
+#: templates/web/new.html:42
+msgid "Requested by (name)"
+msgstr "Demandé par (nom)"
 
-#: templates/web/new.html:40
-msgid "Title"
-msgstr "Titre"
+#: templates/web/new.html:43
+msgid "First and last name"
+msgstr "Prénom et nom"
 
-#: templates/web/new.html:41
+#: templates/web/new.html:60
 msgid "e.g. Cash desk 2 frozen on the payment screen"
 msgstr "ex. Caisse 2 bloquée sur l'écran de paiement"
 
-#: templates/web/new.html:43
+#: templates/web/new.html:63
+msgid "Maybe already answered:"
+msgstr "Peut-être déjà résolu :"
+
+#: templates/web/new.html:66
 msgid "Details"
 msgstr "Détails"
 
-#: templates/web/new.html:44
+#: templates/web/new.html:67
 msgid "What happened, since when, what you already tried"
 msgstr "Ce qui s'est passé, depuis quand, ce que vous avez déjà essayé"
 
-#: templates/web/new.html:50
+#: templates/web/new.html:74
+msgid ""
+"Urgent: a store cannot sell, or someone cannot work. The team is told right "
+"away."
+msgstr ""
+"Urgent : un magasin ne peut pas vendre, ou quelqu'un ne peut pas travailler."
+" L'équipe est prévenue tout de suite."
+
+#: templates/web/new.html:80
 msgid "Send to"
 msgstr "Envoyer à"
 
-#: templates/web/new.html:51
+#: templates/web/new.html:81
+msgid "Click them in the order the ticket should follow: 1, 2, 3…"
+msgstr "Cliquez-les dans l'ordre que le ticket doit suivre : 1, 2, 3…"
+
+#: templates/web/new.html:83 templates/web/people/list.html:29
 msgid "Departments"
 msgstr "Services"
 
-#: templates/web/new.html:56
+#: templates/web/new.html:88
 msgid "From a store, tickets go to the departments."
 msgstr "Depuis un magasin, les tickets vont aux services."
 
-#: templates/web/new.html:58
+#: templates/web/new.html:90 templates/web/people/list.html:30
 msgid "Stores"
 msgstr "Magasins"
 
-#: templates/web/new.html:64
+#: templates/web/new.html:96
 msgid "Or one person"
 msgstr "Ou une personne"
 
-#: templates/web/new.html:73
+#: templates/web/new.html:105
 msgid "If you choose several"
 msgstr "Si vous en choisissez plusieurs"
 
-#: templates/web/new.html:74
-msgid "One after another, in the order above"
-msgstr "L'un après l'autre, dans l'ordre ci-dessus"
+#: templates/web/new.html:106
+msgid "One after another, in the order you clicked"
+msgstr "L'un après l'autre, dans l'ordre de vos clics"
 
-#: templates/web/new.html:75
+#: templates/web/new.html:107
 msgid "All at the same time"
 msgstr "Tous en même temps"
 
-#: templates/web/new.html:79
+#: templates/web/new.html:112
 msgid "Store concerned"
 msgstr "Magasin concerné"
 
-#: templates/web/new.html:81
+#: templates/web/new.html:114
 msgid "No store"
 msgstr "Aucun magasin"
 
-#: templates/web/new.html:84
+#: templates/web/new.html:117
 msgid ""
 "Required for processes that end in a store, such as a new worker's arrival."
 msgstr ""
 "Obligatoire pour les démarches qui finissent en magasin, comme l'arrivée "
 "d'un employé."
 
-#: templates/web/new.html:88
+#: templates/web/new.html:122
 msgid "Send as"
 msgstr "Envoyer au nom de"
 
-#: templates/web/new.html:96
-msgid "Cancel"
-msgstr "Annuler"
-
-#: templates/web/new.html:97
+#: templates/web/new.html:131
 msgid "Send ticket"
 msgstr "Envoyer le ticket"
 
-#: templates/web/notifications.html:7
+#: templates/web/notifications.html:8
 msgid "Mark all as read"
 msgstr "Tout marquer comme lu"
 
-#: templates/web/notifications.html:23
+#: templates/web/notifications.html:25
 msgid ""
 "No notifications. You will see here when a ticket arrives for you or comes "
 "back to you."
 msgstr ""
 "Aucune notification. Vous verrez ici quand un ticket arrive pour vous ou "
 "vous revient."
+
+#: templates/web/people/detail.html:8
+#, python-format
+msgid "last sign-in %(when)s"
+msgstr "dernière connexion %(when)s"
+
+#: templates/web/people/detail.html:8
+msgid "never signed in"
+msgstr "jamais connecté"
+
+#: templates/web/people/detail.html:10 templates/web/people/list.html:55
+msgid "Deactivated"
+msgstr "Désactivé"
+
+#: templates/web/people/detail.html:11 templates/web/people/list.html:56
+msgid "Super admin"
+msgstr "Super admin"
+
+#: templates/web/people/detail.html:12 templates/web/people/list.html:57
+#: templates/web/people/password_once.html:2
+#: templates/web/people/password_once.html:3
+#: templates/web/people/password_once.html:17
+msgid "Temporary password"
+msgstr "Mot de passe provisoire"
+
+#: templates/web/people/detail.html:23 templates/web/people/list.html:44
+msgid "Teams and roles"
+msgstr "Équipes et rôles"
+
+#: templates/web/people/detail.html:39
+msgid "Remove from this team"
+msgstr "Retirer de cette équipe"
+
+#: templates/web/people/detail.html:45
+msgid "In no team: this person cannot send or receive tickets."
+msgstr ""
+"Dans aucune équipe : cette personne ne peut ni envoyer ni recevoir de "
+"tickets."
+
+#: templates/web/people/detail.html:50
+msgid "Add to a team"
+msgstr "Ajouter à une équipe"
+
+#: templates/web/people/detail.html:53
+msgid "store"
+msgstr "magasin"
+
+#: templates/web/people/detail.html:59
+msgid "Add"
+msgstr "Ajouter"
+
+#: templates/web/people/detail.html:61
+msgid ""
+"Manager: assigns the team's tickets and sees all of them. Member: takes "
+"tickets. Viewer: TV screen, read only."
+msgstr ""
+"Responsable : attribue les tickets de l'équipe et les voit tous. Membre : "
+"prend des tickets. Écran TV : lecture seule."
+
+#: templates/web/people/detail.html:67
+msgid "Name and email"
+msgstr "Nom et e-mail"
+
+#: templates/web/people/detail.html:78
+msgid "Access"
+msgstr "Accès"
+
+#: templates/web/people/detail.html:81
+msgid ""
+"Forgotten password? Give a new temporary one: it is shown once, and they "
+"choose their own at the next sign-in."
+msgstr ""
+"Mot de passe oublié ? Donnez-en un nouveau provisoire : il s'affiche une "
+"seule fois, et la personne choisit le sien à la prochaine connexion."
+
+#: templates/web/people/detail.html:82
+msgid "New temporary password"
+msgstr "Nouveau mot de passe provisoire"
+
+#: templates/web/people/detail.html:87
+msgid ""
+"Someone who left: deactivate the account. Their tickets and history stay."
+msgstr ""
+"Quelqu'un qui est parti : désactivez le compte. Ses tickets et l'historique "
+"restent."
+
+#: templates/web/people/detail.html:88
+msgid "Deactivate"
+msgstr "Désactiver"
+
+#: templates/web/people/detail.html:91
+msgid "This account cannot sign in."
+msgstr "Ce compte ne peut pas se connecter."
+
+#: templates/web/people/detail.html:92
+msgid "Activate again"
+msgstr "Réactiver"
+
+#: templates/web/people/form.html:8
+msgid ""
+"The store gets one account, shared by everyone working there. A temporary "
+"password is shown on the next page."
+msgstr ""
+"Le magasin reçoit un seul compte, partagé par tous ceux qui y travaillent. "
+"Un mot de passe provisoire s'affiche à la page suivante."
+
+#: templates/web/people/form.html:8
+msgid ""
+"A temporary password is shown on the next page; the person chooses their own"
+" at the first sign-in."
+msgstr ""
+"Un mot de passe provisoire s'affiche à la page suivante ; la personne "
+"choisit le sien à la première connexion."
+
+#: templates/web/people/form.html:23
+msgid "Add the store"
+msgstr "Ajouter le magasin"
+
+#: templates/web/people/form.html:23
+msgid "Add the person"
+msgstr "Ajouter la personne"
+
+#: templates/web/people/list.html:8
+msgid ""
+"Everyone who can sign in, their teams and roles. Stores share one account "
+"each."
+msgstr ""
+"Tous ceux qui peuvent se connecter, leurs équipes et leurs rôles. Chaque "
+"magasin partage un seul compte."
+
+#: templates/web/people/list.html:18
+msgid "Name, username or email"
+msgstr "Nom, identifiant ou e-mail"
+
+#: templates/web/people/list.html:22
+msgid "All teams"
+msgstr "Toutes les équipes"
+
+#: templates/web/people/list.html:26
+msgid "Kind"
+msgstr "Type"
+
+#: templates/web/people/list.html:45
+msgid "Last sign-in"
+msgstr "Dernière connexion"
+
+#: templates/web/people/list.html:62
+msgid "Never"
+msgstr "Jamais"
+
+#: templates/web/people/list.html:70
+msgid "Nobody matches this search."
+msgstr "Personne ne correspond à cette recherche."
+
+#: templates/web/people/password_once.html:7
+#, python-format
+msgid "%(name)s is added"
+msgstr "%(name)s est ajouté"
+
+#: templates/web/people/password_once.html:7
+#, python-format
+msgid "Password for %(name)s"
+msgstr "Mot de passe de %(name)s"
+
+#: templates/web/people/password_once.html:8
+msgid ""
+"Copy it now: it is shown only once. At the first sign-in, they choose their "
+"own password."
+msgstr ""
+"Copiez-le maintenant : il ne s'affiche qu'une fois. À la première connexion,"
+" la personne choisit son propre mot de passe."
+
+#: templates/web/people/password_once.html:14
+msgid "Store code"
+msgstr "Code magasin"
+
+#: templates/web/people/password_once.html:14
+msgid "temporary"
+msgstr "provisoire"
+
+#: templates/web/people/password_once.html:15
+msgid "Sign-in page"
+msgstr "Page de connexion"
+
+#: templates/web/people/password_once.html:18
+msgid "Copied"
+msgstr "Copié"
+
+#: templates/web/people/password_once.html:18
+msgid "Copy"
+msgstr "Copier"
+
+#: templates/web/people/password_once.html:20
+msgid "Give it by phone or in person, never in a ticket."
+msgstr "Donnez-le par téléphone ou en main propre, jamais dans un ticket."
+
+#: templates/web/people/password_once.html:22
+msgid "Open the account"
+msgstr "Ouvrir le compte"
+
+#: templates/web/people/password_once.html:23
+msgid "Back to people"
+msgstr "Retour aux personnes"
+
+#: templates/web/stats.html:8
+#, python-format
+msgid "The last %(n)s day, for the departments you manage."
+msgid_plural "The last %(n)s days, for the departments you manage."
+msgstr[0] "Le dernier jour, pour les services que vous gérez."
+msgstr[1] "Les %(n)s derniers jours, pour les services que vous gérez."
+
+#: templates/web/stats.html:11
+msgid "Period"
+msgstr "Période"
+
+#: templates/web/stats.html:12
+#, python-format
+msgid "%(n)s day"
+msgid_plural "%(n)s days"
+msgstr[0] "%(n)s jour"
+msgstr[1] "%(n)s jours"
+
+#: templates/web/stats.html:17
+msgid "All my departments"
+msgstr "Tous mes services"
+
+#: templates/web/stats.html:25
+msgid "Tickets received"
+msgstr "Tickets reçus"
+
+#: templates/web/stats.html:26
+msgid "Open now"
+msgstr "En cours maintenant"
+
+#: templates/web/stats.html:27
+msgid "Urgent and open"
+msgstr "Urgents en cours"
+
+#: templates/web/stats.html:28
+msgid "Waiting more than a day"
+msgstr "En attente depuis plus d'un jour"
+
+#: templates/web/stats.html:29
+msgid "Average time to resolve"
+msgstr "Délai moyen de résolution"
+
+#: templates/web/stats.html:33
+msgid "By department"
+msgstr "Par service"
+
+#: templates/web/stats.html:37
+msgid "Received"
+msgstr "Reçus"
+
+#: templates/web/stats.html:38
+msgid "Finished"
+msgstr "Terminés"
+
+#: templates/web/stats.html:40
+msgid "Late"
+msgstr "En retard"
+
+#: templates/web/stats.html:41
+msgid "Time to take"
+msgstr "Délai de prise en charge"
+
+#: templates/web/stats.html:42
+msgid "Time to finish (average)"
+msgstr "Délai de traitement (moyenne)"
+
+#: templates/web/stats.html:43
+msgid "Median"
+msgstr "Médiane"
+
+#: templates/web/stats.html:64 templates/web/stats.html:65
+msgid "Tickets per day"
+msgstr "Tickets par jour"
+
+#: templates/web/stats.html:68
+#, python-format
+msgid "busiest day: %(n)s"
+msgstr "jour le plus chargé : %(n)s"
+
+#: templates/web/stats.html:71
+msgid "By type"
+msgstr "Par type"
+
+#: templates/web/stats.html:76
+msgid "No tickets in this period."
+msgstr "Aucun ticket sur cette période."
+
+#: templates/web/stats.html:81
+msgid "By store"
+msgstr "Par magasin"
+
+#: templates/web/stats.html:81
+msgid "Tickets about each store that went through your departments"
+msgstr "Tickets de chaque magasin passés par vos services"
+
+#: templates/web/stats.html:84
+msgid "Still open"
+msgstr "Encore ouverts"
+
+#: templates/web/stats.html:84
+msgid "Time to resolve"
+msgstr "Délai de résolution"
+
+#: templates/web/stats.html:97
+msgid "No store tickets in this period."
+msgstr "Aucun ticket de magasin sur cette période."

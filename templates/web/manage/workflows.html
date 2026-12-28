@@ -1,0 +1,33 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "Processes" %}{% endblock %}
+{% block crumbs %}<span>{% translate "Management" %}</span>{% icon "chevron-right" 14 %}<span>{% translate "Processes" %}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Processes" %}</h1>
+    <p class="sub">{% translate "Ready-made tickets that follow fixed steps, e.g. a new employee: the store asks, HR confirms, IT creates the accounts." %}</p>
+  </div>
+  <a class="button" href="{% url 'web:workflow-new' %}">{% icon "plus" 16 %}{% translate "New process" %}</a>
+</div>
+
+<section class="panel table-panel">
+  <table class="tickets">
+    <thead><tr><th>{% translate "Process" %}</th><th>{% translate "Steps" %}</th><th>{% translate "Managed by" %}</th><th>{% translate "Version" %}</th><th></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr{% if not row.template.is_active %} class="dim"{% endif %}>
+        <td class="request">{% if row.can_edit %}<a href="{% url 'web:workflow' row.template.key %}">{{ row.template.name }}</a>{% else %}<b>{{ row.template.name }}</b>{% endif %}
+          <span class="tags"><span class="tag plain">{{ row.template.get_started_by_display }}</span>{% if row.template.is_confidential %}<span class="tag lock">{% icon "lock" 12 %}{% translate "Confidential" %}</span>{% endif %}{% if not row.template.is_active %}<span class="tag plain">{% translate "Inactive" %}</span>{% endif %}</span></td>
+        <td><span class="route-chips">{% for name in row.route %}<span>{{ name }}</span>{% if not forloop.last %}<i aria-hidden="true">{% if LANGUAGE_BIDI %}←{% else %}→{% endif %}</i>{% endif %}{% endfor %}</span></td>
+        <td>{{ row.template.owner_team.name|default:"–" }}</td>
+        <td class="nowrap">{% if row.published %}v{{ row.published.number }}{% else %}<span class="muted">{% translate "not published" %}</span>{% endif %}{% if row.draft %} <span class="tag draft">{% blocktranslate with n=row.draft.number %}draft v{{ n }}{% endblocktranslate %}</span>{% endif %}</td>
+        <td class="nowrap">{% if row.can_edit %}<a class="button small ghost" href="{% url 'web:workflow' row.template.key %}">{% icon "pencil" 14 %}{% translate "Edit" %}</a>{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5" class="muted">{% translate "No processes yet." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+<p class="small-print muted">{% translate "You can edit the processes of the departments you manage. A change only applies to new tickets: tickets already sent keep their steps." %}</p>
+{% endblock %}

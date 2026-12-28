@@ -1,0 +1,36 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "Help" %}{% endblock %}
+{% block crumbs %}<span>{% translate "Help" %}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "Help" %}</h1>
+    <p class="sub">{% translate "Answers to common problems. If yours is not here, send a ticket." %}</p>
+  </div>
+  <a class="button" href="{% url 'web:new' %}">{% icon "plus" 16 %}{% translate "New ticket" %}</a>
+</div>
+
+<form class="faq-search" role="search">
+  {% icon "search" 18 %}
+  <input name="q" type="search" value="{{ query }}" placeholder="{% translate 'Describe the problem, e.g. cash desk frozen' %}" aria-label="{% translate 'Search the help' %}">
+  <button class="button">{% translate "Search" %}</button>
+</form>
+
+{% if groups %}
+<div class="faq-groups">
+  {% for team, articles in groups %}
+  <section class="panel faq-group">
+    <h2 class="panel-title">{% icon "book-open" 16 %}{{ team.name }}<span class="count">{{ articles|length }}</span></h2>
+    <ul class="faq-list">
+      {% for article in articles %}<li><a href="{% url 'web:faq-article' article.pk %}">{% icon "chevron-right" 14 %}<bdi>{{ article.question }}</bdi></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  {% if query %}<p>{% blocktranslate %}Nothing found for “{{ query }}”.{% endblocktranslate %}</p><p><a class="button" href="{% url 'web:new' %}?title={{ query|urlencode }}">{% translate "Send a ticket about it" %}</a></p>
+  {% else %}<p>{% translate "No articles yet. Department managers write them in Management, FAQ articles." %}</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% load i18n web %}{# A "rows" field: a small table filled line by line (e.g. several new workers). #}
+<fieldset class="rows-field" data-name="{{ field.name }}" data-max="{{ field.max_rows|default:20 }}">
+  <legend>{{ field.label|default:field.name }}{% if field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</legend>
+  <div class="rows-scroll">
+  <table class="rows-table">
+    <thead><tr>{% for c in field.columns %}<th scope="col">{{ c.label|default:c.name }}{% if c.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</th>{% endfor %}<th><span class="visually-hidden">{% translate "Remove" %}</span></th></tr></thead>
+    <tbody>
+      {% for row in rows %}{% include "web/_rows_line.html" %}{% empty %}{% include "web/_rows_line.html" with row=None %}{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <template class="row-template">{% include "web/_rows_line.html" with row=None %}</template>
+  <button type="button" class="button ghost add-row">{% icon "plus" 16 %}{% translate "Add a line" %}</button>
+</fieldset>

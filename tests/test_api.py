@@ -8,7 +8,12 @@ URL = "/api/v1/tickets/"
 
 
 def create(client, **body):
-    body = {"title": "Printer broken", "targets": [{"team": "IT"}], **body}
+    body = {
+        "title": "Printer broken",
+        "targets": [{"team": "IT"}],
+        "requested_by": "Lina Benali",
+        **body,
+    }
     return client.post(URL, body, format="json")
 
 
@@ -85,10 +90,16 @@ def test_same_idempotency_key_creates_once(org, api):
     client = api(org.store_boss)
     key = str(uuid.uuid4())
     first = client.post(
-        URL, {"title": "A", "targets": [{"team": "IT"}]}, format="json", HTTP_IDEMPOTENCY_KEY=key
+        URL,
+        {"title": "A", "targets": [{"team": "IT"}], "requested_by": "Lina"},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key,
     )
     again = client.post(
-        URL, {"title": "A", "targets": [{"team": "IT"}]}, format="json", HTTP_IDEMPOTENCY_KEY=key
+        URL,
+        {"title": "A", "targets": [{"team": "IT"}], "requested_by": "Lina"},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key,
     )
     assert first.status_code == again.status_code == 201
     assert first.data["public_id"] == again.data["public_id"]
@@ -100,10 +111,16 @@ def test_idempotency_key_with_other_body_is_refused(org, api):
     client = api(org.store_boss)
     key = "offline-sync-42"
     client.post(
-        URL, {"title": "A", "targets": [{"team": "IT"}]}, format="json", HTTP_IDEMPOTENCY_KEY=key
+        URL,
+        {"title": "A", "targets": [{"team": "IT"}], "requested_by": "Lina"},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key,
     )
     response = client.post(
-        URL, {"title": "B", "targets": [{"team": "IT"}]}, format="json", HTTP_IDEMPOTENCY_KEY=key
+        URL,
+        {"title": "B", "targets": [{"team": "IT"}], "requested_by": "Lina"},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key,
     )
     assert response.status_code == 422
     assert response.data["error"]["code"] == "idempotency_key_reused"
@@ -112,11 +129,14 @@ def test_idempotency_key_with_other_body_is_refused(org, api):
 def test_failed_request_can_be_retried_with_same_key(org, api):
     client = api(org.store_boss)
     bad = client.post(
-        URL, {"title": "", "targets": [{"team": "IT"}]}, format="json", HTTP_IDEMPOTENCY_KEY="k1"
+        URL,
+        {"title": "", "targets": [{"team": "IT"}], "requested_by": "Lina"},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY="k1",
     )
     good = client.post(
         URL,
-        {"title": "Fixed", "targets": [{"team": "IT"}]},
+        {"title": "Fixed", "targets": [{"team": "IT"}], "requested_by": "Lina"},
         format="json",
         HTTP_IDEMPOTENCY_KEY="k1",
     )
@@ -126,7 +146,7 @@ def test_failed_request_can_be_retried_with_same_key(org, api):
 def test_too_long_idempotency_key(org, api):
     response = api(org.store_boss).post(
         URL,
-        {"title": "A", "targets": [{"team": "IT"}]},
+        {"title": "A", "targets": [{"team": "IT"}], "requested_by": "Lina"},
         format="json",
         HTTP_IDEMPOTENCY_KEY="x" * 101,
     )
@@ -245,7 +265,9 @@ def test_skip_over_http(org, templates, api):
     draft.steps.update(skippable=True)
     draft.publish()
     created = api(org.store_boss).post(
-        URL, {"title": "Scanner", "template": "equipment-request"}, format="json"
+        URL,
+        {"title": "Scanner", "template": "equipment-request", "requested_by": "Lina"},
+        format="json",
     )
     pid = created.data["public_id"]
     step_id = first_step_id(api, org.it_boss, pid)

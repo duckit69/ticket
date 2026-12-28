@@ -1,0 +1,98 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{{ person.get_full_name|default:person.username }}{% endblock %}
+{% block crumbs %}<a href="{% url 'web:people' %}">{% translate "People" %}</a>{% icon "chevron-right" 14 %}<span>{{ person.get_full_name|default:person.username }}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1><bdi>{{ person.get_full_name|default:person.username }}</bdi></h1>
+    <p class="sub">{{ person.username }}{% if person.email %} · {{ person.email }}{% endif %} · {% if person.last_login %}{% blocktranslate with when=person.last_login|waited %}last sign-in {{ when }}{% endblocktranslate %}{% else %}{% translate "never signed in" %}{% endif %}</p>
+    <p class="tags">
+      {% if not person.is_active %}<span class="tag plain">{% translate "Deactivated" %}</span>{% endif %}
+      {% if person.is_superuser %}<span class="tag lock">{% translate "Super admin" %}</span>{% endif %}
+      {% if person.must_change_password %}<span class="tag t2">{% translate "Temporary password" %}</span>{% endif %}
+    </p>
+  </div>
+</div>
+
+{% if not editable %}
+<div class="empty-state"><p>{% translate "Only a super admin can change this account." %}</p></div>
+{% endif %}
+
+<div class="person-grid">
+  <section class="panel">
+    <h2 class="panel-title">{% translate "Teams and roles" %}</h2>
+    {% if memberships %}
+    <ul class="memberships">
+      {% for m in memberships %}
+      <li>
+        <span><bdi>{{ m.team.name }}</bdi> <span class="muted">{% if m.team.is_store %}{% translate "Store" %}{% else %}{% translate "Department" %}{% endif %} · {{ m.team.code }}</span></span>
+        {% if editable %}
+        <form method="post" class="inline-form">{% csrf_token %}
+          <input type="hidden" name="action" value="role"><input type="hidden" name="team" value="{{ m.team.pk }}">
+          <select name="role" aria-label="{% translate 'Role' %}" onchange="this.form.requestSubmit()">
+            {% for value, label in roles %}<option value="{{ value }}" {% if m.role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+          <noscript><button class="button ghost small">{% translate "Save" %}</button></noscript>
+        </form>
+        <form method="post" class="inline-form">{% csrf_token %}
+          <input type="hidden" name="action" value="remove-team"><input type="hidden" name="team" value="{{ m.team.pk }}">
+          <button class="icon-button" title="{% translate 'Remove from this team' %}" aria-label="{% translate 'Remove from this team' %}">{% icon "x" 16 %}</button>
+        </form>
+        {% else %}<span>{{ m.get_role_display }}</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">{% translate "In no team: this person cannot send or receive tickets." %}</p>{% endif %}
+
+    {% if editable %}
+    <form method="post" class="add-team">{% csrf_token %}
+      <input type="hidden" name="action" value="add-team">
+      <label><span>{% translate "Add to a team" %}</span>
+        <select name="team" required>
+          <option value="">—</option>
+          {% for t in other_teams %}<option value="{{ t.pk }}">{{ t.name }}{% if t.is_store %} ({% translate "store" %}){% endif %}</option>{% endfor %}
+        </select>
+      </label>
+      <label><span>{% translate "Role" %}</span>
+        <select name="role">{% for value, label in roles %}<option value="{{ value }}" {% if value == 'member' %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+      </label>
+      <button class="button ghost">{% icon "plus" 16 %}{% translate "Add" %}</button>
+    </form>
+    <p class="muted small-print">{% translate "Manager: assigns the team's tickets and sees all of them. Member: takes tickets. Viewer: TV screen, read only." %}</p>
+    {% endif %}
+  </section>
+
+  {% if editable %}
+  <section class="panel">
+    <h2 class="panel-title">{% translate "Name and email" %}</h2>
+    <form method="post" class="form-panel" novalidate>{% csrf_token %}
+      <input type="hidden" name="action" value="details">
+      {% for field in details %}
+      <label><span>{{ field.label }}</span>{{ field }}{% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}</label>
+      {% endfor %}
+      <div class="form-actions"><button class="button">{% translate "Save" %}</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">{% translate "Access" %}</h2>
+    <form method="post" class="access-row">{% csrf_token %}
+      <input type="hidden" name="action" value="password">
+      <p>{% translate "Forgotten password? Give a new temporary one: it is shown once, and they choose their own at the next sign-in." %}</p>
+      <button class="button ghost">{% translate "New temporary password" %}</button>
+    </form>
+    <form method="post" class="access-row">{% csrf_token %}
+      {% if person.is_active %}
+      <input type="hidden" name="action" value="deactivate">
+      <p>{% translate "Someone who left: deactivate the account. Their tickets and history stay." %}</p>
+      <button class="button danger" {% if person == user %}disabled{% endif %}>{% translate "Deactivate" %}</button>
+      {% else %}
+      <input type="hidden" name="action" value="activate">
+      <p>{% translate "This account cannot sign in." %}</p>
+      <button class="button">{% translate "Activate again" %}</button>
+      {% endif %}
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

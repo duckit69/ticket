@@ -16,6 +16,7 @@ def describe(event) -> str:
         Type.RESOLVED: _("%(ticket)s is resolved. Please confirm or reopen it."),
         Type.REOPENED: _("%(ticket)s was reopened."),
         Type.COMMENTED: _("New comment on %(ticket)s."),
+        Type.PRIORITY_CHANGED: _("%(ticket)s is now urgent."),
     }
     template = texts.get(event.type, _("%(ticket)s was updated."))
     return template % {"ticket": ticket, "step": step}

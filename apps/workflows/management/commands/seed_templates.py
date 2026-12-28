@@ -1,5 +1,6 @@
 """
-Create the starting templates: onboarding, offboarding, equipment request.
+Create the starting templates: onboarding, offboarding, equipment request,
+Cegid account request (sent by a store).
 
     python manage.py seed_templates
 
@@ -20,6 +21,7 @@ TEMPLATES = [
         "key": "onboarding",
         "name": "Arrivée d'un employé",
         "confidential": True,
+        "started_by": "departments",
         "steps": [
             (
                 "HR",
@@ -56,6 +58,7 @@ TEMPLATES = [
         "key": "offboarding",
         "name": "Départ d'un employé",
         "confidential": True,
+        "started_by": "departments",
         "steps": [
             (
                 "HR",
@@ -104,6 +107,76 @@ TEMPLATES = [
     },
 ]
 
+JOBS = [
+    "Conseiller de vente",
+    "Caissier",
+    "Magasinier",
+    "2ème adjoint responsable",
+    "1er adjoint responsable",
+    "Responsable de magasin",
+]
+
+TEMPLATES.append(
+    {
+        # A store asks for Cegid accounts for its new workers: HR confirms they are
+        # really hired, then IT creates the accounts.
+        "key": "compte-cegid",
+        "name": "Création de compte Cegid",
+        "confidential": False,
+        "started_by": "stores",
+        "request": [
+            {
+                "name": "people",
+                "label": "Collaborateurs",
+                "type": "rows",
+                "required": True,
+                "columns": [
+                    {
+                        "name": "full_name",
+                        "label": "Nom et prénom",
+                        "type": "text",
+                        "required": True,
+                    },
+                    {
+                        "name": "job",
+                        "label": "Poste",
+                        "type": "choice",
+                        "choices": JOBS,
+                        "required": True,
+                    },
+                    {"name": "start_date", "label": "Date d'arrivée", "type": "date"},
+                ],
+            },
+        ],
+        "steps": [
+            (
+                "HR",
+                "Confirmer le recrutement",
+                [
+                    {
+                        "name": "hired",
+                        "label": "Ces personnes sont bien recrutées dans ce magasin",
+                        "type": "checkbox",
+                        "required": True,
+                    },
+                ],
+            ),
+            (
+                "IT",
+                "Créer les comptes Cegid",
+                [
+                    {
+                        "name": "logins",
+                        "label": "Identifiants Cegid créés (un par personne, sans mot de passe)",
+                        "type": "textarea",
+                        "required": True,
+                    },
+                ],
+            ),
+        ],
+    }
+)
+
 DEFAULT_TEAMS = {"HR": "Ressources humaines", "IT": "Informatique"}
 
 
@@ -122,13 +195,26 @@ class Command(BaseCommand):
         for spec in TEMPLATES:
             template, created = WorkflowTemplate.objects.get_or_create(
                 key=spec["key"],
-                defaults={"name": spec["name"], "is_confidential": spec["confidential"]},
+                defaults={
+                    "name": spec["name"],
+                    "is_confidential": spec["confidential"],
+                    "started_by": spec.get("started_by", WorkflowTemplate.StartedBy.ANYONE),
+                    # the first department in the process manages it
+                    "owner_team": next(
+                        (teams[t] for t, _name, _fields in spec["steps"] if t in teams), None
+                    ),
+                },
             )
             if not created:
                 self.stdout.write(f"{template.name}: already exists, left unchanged.")
                 continue
 
-            version = TemplateVersion.objects.create(template=template, number=1, notes="Initial")
+            version = TemplateVersion.objects.create(
+                template=template,
+                number=1,
+                notes="Initial",
+                request_fields=spec.get("request", []),
+            )
             for position, (target, name, fields) in enumerate(spec["steps"]):
                 StepDefinition.objects.create(
                     version=version,

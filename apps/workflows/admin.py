@@ -2,7 +2,8 @@
 Template editing in the Django admin.
 
 1. Open a published version and use the action "Copy as a new draft".
-2. Edit the draft's steps (add, remove, reorder, change forms).
+2. Edit the draft: its request form (what the sender fills in) and its steps
+   (add, remove, reorder, change forms).
 3. Use the action "Publish" — new tickets use it from now on.
 Published versions are read-only so running tickets are never affected.
 """
@@ -39,7 +40,7 @@ class VersionInline(admin.TabularInline):
 
 @admin.register(WorkflowTemplate)
 class WorkflowTemplateAdmin(admin.ModelAdmin):
-    list_display = ["name", "key", "is_confidential", "is_active", "current_version"]
+    list_display = ["name", "key", "started_by", "is_confidential", "is_active", "current_version"]
     prepopulated_fields = {"key": ["name"]}
     inlines = [VersionInline]
 
@@ -53,7 +54,7 @@ class TemplateVersionAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
         if obj and obj.is_published:
-            return ["template", "number", "published_at", "notes"]
+            return ["template", "number", "published_at", "notes", "request_fields"]
         return ["published_at"]
 
     @admin.action(description="Copy as a new draft")

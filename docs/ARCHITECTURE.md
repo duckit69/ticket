@@ -25,8 +25,8 @@ The executive wall, Tradi, department TVs and future apps (HR app...) only use i
 | **Team** | A department (`HR`, `IT`…) or a store (code = Cegid store code, e.g. `011`). |
 | **Membership** | User × team × role: `manager`, `member` or `viewer` (TV). A user can be in several teams. |
 | **Super admin** | `is_superuser`. Use separate accounts for it. Sees and can do everything. |
-| **WorkflowTemplate** | A known process: onboarding, offboarding, equipment request. Can be confidential. |
-| **TemplateVersion** | Numbered; edited as a draft, then published; published versions never change. |
+| **WorkflowTemplate** | A known process: onboarding, offboarding, equipment request, Cegid account request. Can be confidential. *Who can send it*: departments and stores, stores only, or departments only. |
+| **TemplateVersion** | Numbered; edited as a draft, then published; published versions never change. Holds the *request form* the sender fills (a `rows` field lets a store list several people), saved on `Ticket.request_data`. |
 | **StepDefinition** | Position, name, team (or "the store on the ticket"), form fields, skippable. |
 | **Ticket** | `TCK-2026-000123`; `status` + `current_position`; `version` for optimistic locking. |
 | **TicketStep** | One queue (team **or** person), `state`, who claimed it, form data. |
@@ -59,6 +59,10 @@ of them are done or skipped. Example – onboarding v1:
 | Action | Who |
 | --- | --- |
 | Create | Department members/managers; in a store only the store manager; super admins |
+| Who is asking | A store shares one account (its mailbox), so a ticket sent from a store requires *Demandé par (nom)* (`Ticket.requested_by_name`); shown to everyone who sees the ticket and in the API as `requested_by` |
+| Store supervisors | `Team.supervisor` (an area manager, member of the SUP department) follows the tickets of their stores: those the store sent, and non-confidential ones about the store. Same view as the store (where, not who), page *Mes magasins*; cannot act for the store. Next: validate or reject store requests |
+| Managing people | Super admins and the managers of `PEOPLE_MANAGER_TEAMS` (HR by default) add people and stores, change teams and roles, deactivate accounts and give temporary passwords, on the **People** page (`apps/accounts/people.py`). They never change super admin or staff accounts. A temporary password is shown once; the person must choose their own at the next sign-in (`User.must_change_password`). Changes are kept in the admin history |
+| Start a process | Only from the kind of team the template allows (e.g. Cegid accounts from stores, arrivals from HR); a super admin without a team may start any |
 | Send to | From a store: departments only (not other stores, not people; later also its supervisor). From a department: anywhere. Same rule when a store step forwards the ticket |
 | Claim | Members/managers of the step's team (confidential: managers only); a step sent to a person is theirs at once |
 | Assign / reassign / release someone else | Manager of the step's team, super admin (personal steps: super admin only) |

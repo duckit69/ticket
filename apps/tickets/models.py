@@ -38,6 +38,15 @@ class TicketStatus(models.TextChoices):
 FINISHED_STATUSES = {TicketStatus.CLOSED, TicketStatus.CANCELLED}
 
 
+class Priority(models.TextChoices):
+    LOW = "low", _("Low")
+    NORMAL = "normal", _("Normal")
+    URGENT = "urgent", _("Urgent")
+
+
+PRIORITY_ORDER = {Priority.URGENT: 0, Priority.NORMAL: 1, Priority.LOW: 2}
+
+
 class Ticket(models.Model):
     public_id = models.CharField(max_length=20, unique=True, editable=False)
     title = models.CharField(max_length=200)
@@ -46,6 +55,11 @@ class Ticket(models.Model):
         TemplateVersion, null=True, blank=True, on_delete=models.PROTECT, related_name="tickets"
     )  # empty = a "general" ticket routed by its creator
     is_confidential = models.BooleanField(default=False)
+    # stores share one account per store: who in the store asked for it
+    requested_by_name = models.CharField(max_length=100, blank=True)
+    request_data = models.JSONField(
+        default=dict, blank=True
+    )  # what the sender filled in the template's request form
 
     creator = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_tickets"
@@ -71,6 +85,7 @@ class Ticket(models.Model):
     status = models.CharField(
         max_length=30, choices=TicketStatus.choices, default=TicketStatus.OPEN
     )
+    priority = models.CharField(max_length=10, choices=Priority.choices, default=Priority.NORMAL)
     current_position = models.PositiveIntegerField(null=True, blank=True)
     version = models.PositiveIntegerField(
         default=1, help_text="Optimistic lock, +1 on every change"
@@ -253,6 +268,7 @@ class TicketEvent(models.Model):
         REOPENED = "ticket.reopened"
         CLOSED = "ticket.closed"
         CANCELLED = "ticket.cancelled"
+        PRIORITY_CHANGED = "ticket.priority_changed"
         COMMENTED = "ticket.commented"
 
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, related_name="events")

@@ -2,6 +2,10 @@
 #   docker compose up -d                 start everything
 #   docker compose run --rm web python manage.py migrate
 # The deploy job of the CI does both (see .github/workflows/deploy.yml).
+#
+# HTTPS: the "caddy" service (profile "https") serves https://tickets.tradifoot.local.
+# deploy/make-env.sh turns it on with COMPOSE_PROFILES=https in .env. Without it, put
+# your own reverse proxy in front of port 8000 (reachable from this machine only).
 
 services:
   db:
@@ -31,7 +35,7 @@ services:
       DATABASE_URL: postgres://tickets:${POSTGRES_PASSWORD}@db:5432/tickets
       REDIS_URL: redis://redis:6379/0
     ports:
-      - "${PORT:-8000}:8000"
+      - "127.0.0.1:${PORT:-8000}:8000"   # this machine only: other computers use https
     volumes:
       - media:/app/media   # uploaded ticket files
     depends_on:
@@ -54,6 +58,23 @@ services:
       db:
         condition: service_healthy
 
+  # HTTPS in front of the app for the company network (see deploy/Caddyfile).
+  caddy:
+    image: caddy:2
+    profiles: ["https"]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # its certificate authority: keep it, or every PC must trust a new one
+      - caddy_config:/config
+    depends_on:
+      - web
+
 volumes:
   pgdata:
   media:
+  caddy_data:
+  caddy_config:

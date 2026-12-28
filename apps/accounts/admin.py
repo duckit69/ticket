@@ -22,9 +22,10 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(Team)
 class TeamAdmin(admin.ModelAdmin):
-    list_display = ["code", "name", "kind", "is_active"]
-    list_filter = ["kind", "is_active"]
+    list_display = ["code", "name", "kind", "supervisor", "is_active"]
+    list_filter = ["kind", "is_active", "supervisor"]
     search_fields = ["code", "name"]
+    autocomplete_fields = ["supervisor"]
 
 
 @admin.register(Membership)

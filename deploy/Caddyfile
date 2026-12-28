@@ -1,0 +1,27 @@
+# Web server in front of the app.
+#
+# PILOT: plain http on the company network, by name or by address:
+#   http://tickets.tradifoot.local  or  http://10.10.10.9
+# (with DJANGO_HTTPS=0 in .env). Passwords are not encrypted on the network.
+#
+# HTTPS LATER: replace the ":80" block with the one below, set DJANGO_HTTPS=1 in .env,
+# run "docker compose restart caddy web", and install Caddy's root certificate on the
+# computers (docs/PILOT.md, "HTTPS").
+#
+#   tickets.tradifoot.local, localhost {
+#   	tls internal
+#   	encode gzip
+#   	request_body {
+#   		max_size 110MB
+#   	}
+#   	reverse_proxy web:8000
+#   }
+
+:80 {
+	encode gzip
+	# 10 files of 10 MB per upload, plus the form
+	request_body {
+		max_size 110MB
+	}
+	reverse_proxy web:8000
+}

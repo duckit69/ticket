@@ -29,7 +29,10 @@ def browser(org):
 
 def send_to_it(org, title="Till frozen", creator=None):
     return services.create_ticket(
-        actor=creator or org.store_boss, title=title, targets=[Target(team=org.it)]
+        actor=creator or org.store_boss,
+        requested_by="Lina Benali",
+        title=title,
+        targets=[Target(team=org.it)],
     )
 
 
@@ -139,8 +142,8 @@ def test_list_filters_and_search(org, browser):
 def test_creator_does_not_see_who_has_the_ticket_in_the_list(org, browser):
     ticket = send_to_it(org)
     services.claim_step(org.it_sami, ticket, ticket.steps.get().pk)
-    assert 'title="Sami">SA<' not in page(browser(org.store_boss).get("/tickets/"))
-    assert 'title="Sami">SA<' in page(browser(org.it_boss).get("/tickets/"))
+    assert "<bdi>Sami</bdi>" not in page(browser(org.store_boss).get("/tickets/"))
+    assert "<bdi>Sami</bdi>" in page(browser(org.it_boss).get("/tickets/"))
 
 
 def test_search_box(org, browser):
@@ -298,7 +301,9 @@ def test_skip_cancel_resubmit_comment(org, templates, browser):
     draft.steps.update(skippable=True)
     draft.publish()
     store = browser(org.store_boss)
-    store.post("/tickets/new/", {"type": "equipment-request", "title": "Scanner"})
+    store.post(
+        "/tickets/new/", {"requested_by": "Lina", "type": "equipment-request", "title": "Scanner"}
+    )
     ticket = Ticket.objects.get(title="Scanner")
     act(browser(org.it_boss), ticket, "skip", step=ticket.steps.get(position=0).pk, reason="ok")
     assert ticket.steps.get(position=0).state == "skipped"
@@ -337,6 +342,7 @@ def test_new_general_ticket_in_parallel(org, browser):
     response = browser(org.store_boss).post(
         "/tickets/new/",
         {
+            "requested_by": "Lina",
             "type": "general",
             "title": "Move shelves",
             "targets": ["team:IT", "team:HR", "user:"],
@@ -351,7 +357,8 @@ def test_new_general_ticket_in_parallel(org, browser):
 
 def test_new_ticket_errors_keep_what_was_typed(org, browser):
     response = browser(org.store_boss).post(
-        "/tickets/new/", {"type": "general", "title": "Printer", "description": "Paper jam"}
+        "/tickets/new/",
+        {"requested_by": "Lina", "type": "general", "title": "Printer", "description": "Paper jam"},
     )
     html = page(response)
     assert "Choisissez au moins un destinataire." in html
@@ -360,8 +367,12 @@ def test_new_ticket_errors_keep_what_was_typed(org, browser):
 
 def test_new_ticket_page(org, templates, browser):
     html = page(browser(org.store_boss).get("/tickets/new/"))
-    assert "Arrivée d'un employé" in html or "Arrivée d&#x27;un employé" in html
+    # a store sees its own processes, not HR's arrival process
+    assert "Création de compte Cegid" in html
+    assert "Arrivée d'un employé" not in html
     assert "Informatique" in html
+    hr_page = page(browser(org.hr_boss).get("/tickets/new/"))
+    assert "Arrivée d'un employé" in hr_page and "Création de compte Cegid" not in hr_page
     clerk_page = page(browser(org.store_clerk).get("/tickets/new/"))
     assert "seul le responsable envoie" in clerk_page
     two_teams = page(browser(org.admin).get("/tickets/new/"))
@@ -384,7 +395,7 @@ def test_notifications_page(org, browser):
     sami = browser(org.it_sami)
     html = page(sami.get("/notifications/"))
     assert "attend Informatique" in html
-    assert 'class="badge">1<' in html
+    assert 'class="count" data-unread>1<' in html
     sami.post("/notifications/")
     assert org.it_sami.notifications.filter(is_read=False).count() == 0
     assert "Aucune notification" in page(browser(org.hr_ana).get("/notifications/"))
@@ -442,6 +453,60 @@ def test_store_manager_is_only_offered_departments(org):
     assert 'value="team:024"' in page(hr_page.get("/tickets/new/"))
 
     refused = page(
-        store_page.post("/tickets/new/", {"type": "general", "title": "x", "targets": ["team:024"]})
+        store_page.post(
+            "/tickets/new/",
+            {"requested_by": "Lina", "type": "general", "title": "x", "targets": ["team:024"]},
+        )
     )
     assert "Un magasin ne peut envoyer des tickets qu'aux services" in refused
+
+
+def test_route_follows_the_order_of_the_clicks(org):
+    """The page sends the chosen teams in click order; the route keeps that order."""
+    client = Client()
+    client.force_login(org.store_boss)
+    client.post(
+        "/tickets/new/",
+        {
+            "requested_by": "Lina",
+            "type": "general",
+            "title": "Order",
+            "targets": ["team:IT", "team:HR"],
+            "parallel": "0",
+        },
+    )
+    ticket = org.store_boss.created_tickets.get(title="Order")
+    assert [s.team.code for s in ticket.steps.order_by("position")] == ["IT", "HR"]
+
+
+def test_store_manager_has_no_store_field(org):
+    client = Client()
+    client.force_login(org.store_boss)
+    html = page(client.get("/tickets/new/"))
+    assert 'name="store"' not in html
+    assert 'id="chosen-targets"' in html and "targets.js" in html
+    client.post(
+        "/tickets/new/",
+        {"requested_by": "Lina", "type": "general", "title": "Mine", "targets": ["team:IT"]},
+    )
+    assert org.store_boss.created_tickets.get(title="Mine").store == org.store  # his own store
+
+    hr = Client()
+    hr.force_login(org.hr_ana)
+    assert 'name="store"' in page(hr.get("/tickets/new/"))
+
+
+def test_icons_drop_signature_blocks_added_by_copy_tools(tmp_path, monkeypatch):
+    from apps.web.templatetags import web
+
+    signed = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+        'xmlns:c2pa="http://c2pa.org/manifest"> <path d="M1 1"/> '
+        "<metadata><c2pa:manifest>AAAA</c2pa:manifest></metadata></svg>"
+    )
+    (tmp_path / "signed.svg").write_text(signed)
+    monkeypatch.setattr(web, "ICONS", tmp_path)
+    web._svg.cache_clear()
+    html = web.icon("signed")
+    web._svg.cache_clear()
+    assert "c2pa" not in html and "metadata" not in html and '<path d="M1 1"/>' in html

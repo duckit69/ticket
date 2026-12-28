@@ -1,24 +1,31 @@
-{% load i18n static %}<!DOCTYPE html>
+{% load i18n static web %}<!DOCTYPE html>
 <html lang="{{ language }}" dir="{% if rtl %}rtl{% else %}ltr{% endif %}">
 <head>
   <meta charset="utf-8">
   <link rel="icon" href="{% static 'web/favicon.svg' %}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ team.name }} · {% translate "Tickets" %}</title>
-  <link rel="preload" href="{% static 'tickets/fonts/readex-pro-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'tickets/fonts/inter-latin-wght-normal.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'tickets/base.css' %}">
   <link rel="stylesheet" href="{% static 'tickets/board.css' %}">
   <noscript><meta http-equiv="refresh" content="{{ refresh }}"></noscript>
 </head>
-<body data-refresh="{{ refresh }}" data-lang="{{ language }}">
+<body data-refresh="{{ refresh }}" data-lang="{{ language }}" data-live-url="{% url 'web:live' %}">
   <header class="top">
-    <h1 class="team">{{ team.name }}</h1>
-    <p class="clock"><time id="clock">{{ now|time:"H:i" }}</time> <small id="date">{{ now|date:"l j F" }}</small></p>
+    <div class="headline">
+      <span class="brand-mark">{% icon "ticket" 28 %}</span>
+      <div><p class="org">Tradifoot</p><h1 class="team">{{ team.name }}</h1></div>
+    </div>
+    <div class="clock">
+      <time id="clock">{{ now|time:"H:i" }}</time>
+      <small id="date">{{ now|date:"l j F" }}</small>
+      <span class="clock-tools"><span class="live" id="live"><i></i>{% translate "Live" %}</span><form class="tv-signout" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{% translate "Sign out" %}</button></form></span>
+    </div>
   </header>
 
   <main id="board" class="columns">
     <section class="column to-take" aria-labelledby="to-take">
-      <h2 id="to-take"><span class="count">{{ to_take_count }}</span> {% translate "to take" %}</h2>
+      <h2 id="to-take"><span class="dot"></span>{% translate "to take" %}<span class="count">{{ to_take_count }}</span></h2>
       {% if to_take %}
       <ol class="rows">
         {% for row in to_take %}{% include "board/label.html" %}{% endfor %}
@@ -30,7 +37,7 @@
     </section>
 
     <section class="column in-progress" aria-labelledby="in-progress">
-      <h2 id="in-progress"><span class="count">{{ in_progress_count }}</span> {% translate "in progress" %}</h2>
+      <h2 id="in-progress"><span class="dot"></span>{% translate "in progress" %}<span class="count">{{ in_progress_count }}</span></h2>
       {% if in_progress %}
       <ol class="rows">
         {% for row in in_progress %}{% include "board/label.html" %}{% endfor %}
@@ -43,6 +50,8 @@
   </main>
 
   <p class="stale" id="stale" hidden>{% translate "Connection lost – showing the last update." %}</p>
+  {# small on purpose: nobody signs a TV out by accident, but a laptop used for testing can #}
+  <form class="tv-sign-out" method="post" action="{% url 'logout' %}">{% csrf_token %}<button>{% translate "Sign out" %}</button></form>
   <script src="{% static 'tickets/board.js' %}"></script>
 </body>
 </html>

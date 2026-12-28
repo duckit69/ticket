@@ -20,7 +20,9 @@ def tv(org):
 
 
 def send_to_it(org, title="Till frozen"):
-    return services.create_ticket(actor=org.store_boss, title=title, targets=[Target(team=org.it)])
+    return services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title=title, targets=[Target(team=org.it)]
+    )
 
 
 def test_tickets_split_into_to_take_and_in_progress(org, tv):

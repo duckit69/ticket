@@ -11,7 +11,10 @@ from apps.tickets.services import Target
 
 def general(org, creator=None, team=None):
     return services.create_ticket(
-        actor=creator or org.store_boss, title="Till", targets=[Target(team=team or org.it)]
+        actor=creator or org.store_boss,
+        requested_by="Lina Benali",
+        title="Till",
+        targets=[Target(team=team or org.it)],
     )
 
 
@@ -175,7 +178,10 @@ def test_confidential_tickets_are_hidden_from_members(org, templates):
 
 def test_managers_keep_seeing_tickets_that_left_their_team(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="x", targets=[Target(team=org.it), Target(team=org.hr)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="x",
+        targets=[Target(team=org.it), Target(team=org.hr)],
     )
     services.complete_step(org.it_sami, ticket, first_step(ticket).pk)
     assert ticket in visible_tickets(org.it_boss)
@@ -201,17 +207,28 @@ def test_store_sends_only_to_departments(org):
 
     other_store = Team.objects.create(code="024", name="Clarks Oran", kind=Team.Kind.STORE)
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Till", targets=[Target(team=org.it), Target(team=org.hr)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Till",
+        targets=[Target(team=org.it), Target(team=org.hr)],
     )
     assert ticket.steps.count() == 2
 
     with pytest.raises(NotAllowed) as error:
         services.create_ticket(
-            actor=org.store_boss, title="x", targets=[Target(team=org.it), Target(team=other_store)]
+            actor=org.store_boss,
+            requested_by="Lina Benali",
+            title="x",
+            targets=[Target(team=org.it), Target(team=other_store)],
         )
     assert "Clarks Oran" in error.value.message
     with pytest.raises(NotAllowed):  # not to a person either (supervisors come later)
-        services.create_ticket(actor=org.store_boss, title="x", targets=[Target(user=org.it_sami)])
+        services.create_ticket(
+            actor=org.store_boss,
+            requested_by="Lina Benali",
+            title="x",
+            targets=[Target(user=org.it_sami)],
+        )
 
 
 def test_departments_still_send_anywhere(org):

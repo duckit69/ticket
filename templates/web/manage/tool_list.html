@@ -1,0 +1,38 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{{ spec.title }}{% endblock %}
+{% block crumbs %}<span>{% translate "Management" %}</span>{% icon "chevron-right" 14 %}<span>{{ spec.title }}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ spec.title }}</h1>
+    <p class="sub">{{ spec.intro }}</p>
+  </div>
+  <a class="button" href="{% url 'web:tool-new' kind %}">{% icon "plus" 16 %}{{ spec.new }}</a>
+</div>
+
+<section class="panel table-panel">
+  <header class="panel-bar">
+    <form class="search inline" role="search">{% icon "search" 16 %}<input name="q" type="search" value="{{ query }}" placeholder="{% translate 'Search' %}" aria-label="{% translate 'Search' %}"></form>
+    <span class="muted">{% blocktranslate count n=items|length %}{{ n }} item{% plural %}{{ n }} items{% endblocktranslate %}</span>
+  </header>
+  {% if items %}
+  <table class="tickets">
+    <thead><tr><th>{% if kind == 'replies' %}{% translate "Title" %}{% else %}{% translate "Question" %}{% endif %}</th><th>{% translate "Department" %}</th>{% if kind == 'faq' %}<th class="num">{% translate "Read" %}</th><th class="num">{% translate "Fixed it" %}</th>{% endif %}<th>{% translate "Updated" %}</th></tr></thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td class="request"><a href="{% url 'web:tool' kind item.pk %}">{% if kind == 'replies' %}{{ item.title }}{% else %}{{ item.question }}{% endif %}</a>
+          <span class="excerpt">{% if kind == 'replies' %}{{ item.body|truncatechars:90 }}{% else %}{{ item.answer|truncatechars:90 }}{% endif %}</span>
+          {% if kind == 'faq' and not item.is_published %}<span class="tags"><span class="tag plain">{% translate "Hidden" %}</span></span>{% endif %}</td>
+        <td>{{ item.team.name }}</td>
+        {% if kind == 'faq' %}<td class="num">{{ item.views }}</td><td class="num">{{ item.solved }}</td>{% endif %}
+        <td class="muted nowrap">{{ item.updated_at|date:"j M Y" }}{% if item.updated_by %}<br><small>{{ item.updated_by }}</small>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-inline"><p>{% translate "Nothing yet." %}</p><a class="button ghost" href="{% url 'web:tool-new' kind %}">{% icon "plus" 16 %}{{ spec.new }}</a></div>
+  {% endif %}
+</section>
+{% endblock %}

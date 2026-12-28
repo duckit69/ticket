@@ -11,6 +11,7 @@ Small helpers for the web templates.
 """
 
 import hashlib
+import re
 from functools import cache
 from pathlib import Path
 
@@ -26,9 +27,14 @@ ICONS = Path(__file__).resolve().parent.parent / "icons"
 TINTS = 8
 
 
+# Some copy tools add a signature block (C2PA) to SVG files: 8 KB per icon, inlined many
+# times per page. Only the drawing is kept.
+_METADATA = re.compile(r"<metadata>.*?</metadata>|\s*xmlns:c2pa=\"[^\"]*\"", re.S)
+
+
 @cache
 def _svg(name: str) -> str:
-    return (ICONS / f"{name}.svg").read_text().strip()
+    return _METADATA.sub("", (ICONS / f"{name}.svg").read_text()).strip()
 
 
 @register.simple_tag
@@ -41,9 +47,10 @@ def icon(name: str, size: int = 18) -> str:
 
 @register.filter
 def initials(user) -> str:
-    if user is None:
+    if user is None or user == "":
         return ""
-    name = (user.get_full_name() or user.username).replace(".", " ").replace("_", " ")
+    raw = user if isinstance(user, str) else (user.get_full_name() or user.username)
+    name = raw.replace(".", " ").replace("_", " ")
     parts = [part for part in name.split() if part]
     letters = "".join(part[0] for part in parts[:2]) if len(parts) > 1 else name[:2]
     return letters.upper()
@@ -93,3 +100,11 @@ def is_late(moment) -> bool:
 @register.filter
 def get(mapping, key):
     return mapping.get(key) if mapping else None
+
+
+@register.filter
+def duration(minutes) -> str:
+    """A number of minutes as 12 min, 3 h 05 or 2 d; a dash when unknown."""
+    if minutes is None or minutes == "":
+        return "–"
+    return short_duration(int(minutes))

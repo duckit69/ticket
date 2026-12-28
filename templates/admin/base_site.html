@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% load static %}
+{% load static i18n web %}
 
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Tradifoot Tickets{% endblock %}
 
@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}">Tradifoot<span>Tickets</span></a></div>
+<div id="site-name"><a href="{% url 'admin:index' %}"><span class="brand-mark">{% icon "ticket" 18 %}</span>Tradifoot<span>{% translate "Settings" %}</span></a><a class="back-to-app" href="{% url 'web:home' %}">{% translate "Back to the app" %}</a></div>
 {% if user.is_anonymous %}
   {% include "admin/color_theme_toggle.html" %}
 {% endif %}

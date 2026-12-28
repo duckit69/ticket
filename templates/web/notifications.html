@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}{% load i18n web %}
 {% block title %}{% translate "Notifications" %}{% endblock %}
+{% block crumbs %}<span>{% translate "Notifications" %}</span>{% endblock %}
 {% block content %}
 <div class="page-head">
   <div><h1>{% translate "Notifications" %}</h1></div>
@@ -7,6 +8,7 @@
   <form method="post">{% csrf_token %}<button class="button ghost">{% icon "check" 16 %}{% translate "Mark all as read" %}</button></form>
   {% endif %}
 </div>
+<div id="live-notes" data-live>
 {% if items %}
 <ol class="notes">
   {% for item in items %}
@@ -22,4 +24,5 @@
 {% else %}
 <div class="empty-state"><p>{% translate "No notifications. You will see here when a ticket arrives for you or comes back to you." %}</p></div>
 {% endif %}
+</div>
 {% endblock %}

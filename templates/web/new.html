@@ -1,5 +1,6 @@
 {% extends "web/base.html" %}{% load i18n static web %}{% get_current_language_bidi as LANGUAGE_BIDI %}
 {% block title %}{% translate "New ticket" %}{% endblock %}
+{% block crumbs %}<span>{% translate "New ticket" %}</span>{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
@@ -37,27 +38,58 @@
   </fieldset>
 
   <div class="panel form-panel">
-    <label><span>{% translate "Title" %} <span class="required" aria-hidden="true">*</span></span>
-      <input name="title" required maxlength="200" value="{{ chosen.title|default:'' }}" placeholder="{% translate 'e.g. Cash desk 2 frozen on the payment screen' %}">
+    {% if sends_as_store %}{# a store shares one account: say who is asking #}
+    <label><span>{% translate "Requested by (name)" %} <span class="required" aria-hidden="true">*</span></span>
+      <input name="requested_by" required maxlength="100" autocomplete="name" value="{{ chosen.requested_by|default:'' }}" placeholder="{% translate 'First and last name' %}">
     </label>
+    {% endif %}
+
+    {% for template, version in templates %}{% if version.request_fields %}
+    <div class="request-form" data-type="{{ template.key }}"{% if chosen.type != template.key %} hidden{% endif %}>
+      {% for field in version.request_fields %}
+      {% if chosen.type == template.key %}{% with value=chosen_request|get:field.name %}
+        {% if field.type == "rows" %}{% include "web/_rows_field.html" with rows=value %}{% else %}{% include "web/_step_field.html" with prefix="req_" %}{% endif %}
+      {% endwith %}{% else %}
+        {% if field.type == "rows" %}{% include "web/_rows_field.html" with rows=None %}{% else %}{% include "web/_step_field.html" with prefix="req_" value=None %}{% endif %}
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}{% endfor %}
+
+    <label><span>{% translate "Title" %} <span class="required title-required" aria-hidden="true">*</span></span>
+      <input name="title" required maxlength="200" value="{{ chosen.title|default:'' }}" placeholder="{% translate 'e.g. Cash desk 2 frozen on the payment screen' %}" data-faq-search autocomplete="off">
+    </label>
+    <aside class="faq-hint" id="faq-hint" hidden aria-live="polite">
+      <p>{% icon "circle-help" 16 %}<b>{% translate "Maybe already answered:" %}</b></p>
+      <ul></ul>
+    </aside>
     <label>{% translate "Details" %}
       <textarea name="description" rows="4" placeholder="{% translate 'What happened, since when, what you already tried' %}">{{ chosen.description|default:'' }}</textarea>
     </label>
+    <fieldset class="priority-choice">
+      <legend>{% translate "Priority" %}</legend>
+      <div class="segmented">
+        {% for value, label in priorities %}<label class="seg seg-{{ value }}"><input type="radio" name="priority" value="{{ value }}" {% if chosen.priority == value or not chosen.priority and value == 'normal' %}checked{% endif %}><span>{% if value == 'urgent' %}{% icon "flame" 14 %}{% endif %}{{ label }}</span></label>{% endfor %}
+      </div>
+      <p class="hint">{% translate "Urgent: a store cannot sell, or someone cannot work. The team is told right away." %}</p>
+    </fieldset>
     {% include "web/_file_input.html" %}
 
     <div class="only-general">
       <fieldset class="targets">
         <legend>{% translate "Send to" %} <span class="required" aria-hidden="true">*</span></legend>
+        <p class="hint">{% translate "Click them in the order the ticket should follow: 1, 2, 3…" %}</p>
+        {{ chosen_targets|json_script:"chosen-targets" }}
         <p class="hint">{% translate "Departments" %}</p>
         <div class="chips">
-          {% for team in departments %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span>{{ team.name }}</span></label>{% endfor %}
+          {% for team in departments %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span><b class="order" aria-hidden="true"></b>{{ team.name }}</span></label>{% endfor %}
         </div>
         {% if sends_as_store %}
         <p class="hint">{% translate "From a store, tickets go to the departments." %}</p>
         {% else %}
         <p class="hint">{% translate "Stores" %}</p>
         <div class="chips">
-          {% for team in stores %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span>{{ team.code }} {{ team.name }}</span></label>{% endfor %}
+          {% for team in stores %}<label class="chip"><input type="checkbox" name="targets" value="team:{{ team.code }}" {% if "team:"|add:team.code in chosen_targets %}checked{% endif %}><span><b class="order" aria-hidden="true"></b>{{ team.code }} {{ team.name }}</span></label>{% endfor %}
         </div>
         {% endif %}
         {% if people and not sends_as_store %}
@@ -71,11 +103,12 @@
       </fieldset>
       <fieldset class="mode">
         <legend>{% translate "If you choose several" %}</legend>
-        <label class="check"><input type="radio" name="parallel" value="0" {% if chosen.parallel != '1' %}checked{% endif %}> {% translate "One after another, in the order above" %}</label>
+        <label class="check"><input type="radio" name="parallel" value="0" {% if chosen.parallel != '1' %}checked{% endif %}> {% translate "One after another, in the order you clicked" %}</label>
         <label class="check"><input type="radio" name="parallel" value="1" {% if chosen.parallel == '1' %}checked{% endif %}> {% translate "All at the same time" %}</label>
       </fieldset>
     </div>
 
+    {% if not sends_as_store %}{# a store manager's tickets are always about his own store #}
     <label>{% translate "Store concerned" %}
       <select name="store">
         <option value="">{% translate "No store" %}</option>
@@ -83,6 +116,7 @@
       </select>
       <span class="hint">{% translate "Required for processes that end in a store, such as a new worker's arrival." %}</span>
     </label>
+    {% endif %}
 
     {% if creator_teams|length > 1 %}
     <label>{% translate "Send as" %}
@@ -100,4 +134,4 @@
 </form>
 {% endif %}
 {% endblock %}
-{% block scripts %}<script src="{% static 'web/files.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'web/files.js' %}"></script><script src="{% static 'web/targets.js' %}"></script><script src="{% static 'web/request_form.js' %}"></script>{{ faq|json_script:"faq-data" }}<script src="{% static 'web/faq_hint.js' %}"></script>{% endblock %}

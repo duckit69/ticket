@@ -1,0 +1,15 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{{ article.question }}{% endblock %}
+{% block crumbs %}<a href="{% url 'web:faq' %}">{% translate "Help" %}</a>{% icon "chevron-right" 14 %}<span>{{ article.team.name }}</span>{% endblock %}
+{% block content %}
+<article class="panel faq-article">
+  <p class="eyebrow-team">{% icon "book-open" 14 %}{{ article.team.name }}</p>
+  <h1>{{ article.question }}</h1>
+  <div class="faq-answer">{{ article.answer|linebreaks }}</div>
+  <footer class="faq-feedback">
+    <p>{% translate "Did this fix the problem?" %}</p>
+    <form method="post" action="{% url 'web:faq-solved' article.pk %}">{% csrf_token %}<button class="button ghost">{% icon "thumbs-up" 16 %}{% translate "Yes, it is fixed" %}</button></form>
+    <a class="button" href="{% url 'web:new' %}?title={{ article.question|urlencode }}&amp;targets=team:{{ article.team.code }}">{% icon "send" 16 %}{% blocktranslate with team=article.team.name %}No, send a ticket to {{ team }}{% endblocktranslate %}</a>
+  </footer>
+</article>
+{% endblock %}

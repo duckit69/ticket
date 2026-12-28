@@ -1,5 +1,6 @@
-// TV board: keep the clock running and swap in fresh content every 30 s
-// without reloading the page (no white flash on the TV).
+// TV board: keep the clock running, and swap in fresh content without reloading the
+// page (no white flash on the TV): within a few seconds of any ticket change (it asks
+// /live/ "anything new?" every 4 s), and every 30 s anyway so waiting times move on.
 (function () {
   "use strict";
 
@@ -10,6 +11,7 @@
   var clock = document.getElementById("clock");
   var date = document.getElementById("date");
   var stale = document.getElementById("stale");
+  var live = document.getElementById("live");
 
   function tick() {
     var now = new Date();
@@ -31,13 +33,34 @@
         }
         document.getElementById("board").replaceWith(fresh);
         stale.hidden = true;
+        live.classList.remove("off");
       })
       .catch(function () {
         stale.hidden = false;
+        live.classList.add("off");
       });
   }
 
+  var liveUrl = body.dataset.liveUrl;
+  var seen = null;
+  function check() {
+    if (!liveUrl) return;
+    fetch(liveUrl, { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) {
+        if (r.redirected) { window.location.reload(); return null; }
+        return r.ok ? r.json() : null;
+      })
+      .then(function (data) {
+        if (!data) return;
+        if (seen !== null && data.event !== seen) refresh();
+        seen = data.event;
+      })
+      .catch(function () { stale.hidden = false; live.classList.add("off"); });
+  }
+
   tick();
+  check();
   setInterval(tick, 15000);
+  setInterval(check, 4000);
   setInterval(refresh, refreshMs);
 })();

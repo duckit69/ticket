@@ -137,7 +137,10 @@ def test_send_back_returns_to_the_person_who_did_the_previous_step(org, template
 
 def test_send_back_from_first_step_waits_for_the_creator(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Printer broken", targets=[Target(team=org.it)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Printer broken",
+        targets=[Target(team=org.it)],
     )
     ticket = services.send_back(org.it_sami, ticket, step_at(ticket, 0).pk, "Which printer?")
     assert ticket.status == TicketStatus.WAITING_ON_REQUESTER
@@ -184,7 +187,10 @@ def test_ticket_sent_to_a_person_is_theirs_at_once(org):
 
 def test_forward_adds_the_next_step(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Contract question", targets=[Target(team=org.it)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Contract question",
+        targets=[Target(team=org.it)],
     )
     ticket = services.complete_step(
         org.it_sami,
@@ -205,7 +211,10 @@ def test_skip_only_for_skippable_steps_and_managers(org, templates):
     draft.publish()
 
     ticket = services.create_ticket(
-        actor=org.store_boss, title="New scanner", template_key="equipment-request"
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="New scanner",
+        template_key="equipment-request",
     )
     step = step_at(ticket, 0)
     with pytest.raises(NotAllowed):
@@ -222,7 +231,10 @@ def test_skip_only_for_skippable_steps_and_managers(org, templates):
 
 def test_reopen_gives_the_ticket_back_to_the_last_step(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Screen", targets=[Target(team=org.it)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Screen",
+        targets=[Target(team=org.it)],
     )
     ticket = services.complete_step(org.it_sami, ticket, step_at(ticket, 0).pk)
     assert ticket.status == TicketStatus.RESOLVED
@@ -237,7 +249,10 @@ def test_reopen_gives_the_ticket_back_to_the_last_step(org):
 
 def test_cancel_by_creator_only(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Light", targets=[Target(team=org.it)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Light",
+        targets=[Target(team=org.it)],
     )
     with pytest.raises(NotAllowed):
         services.cancel(org.it_sami, ticket)
@@ -251,7 +266,10 @@ def test_cancel_by_creator_only(org):
 
 def test_update_title_by_creator(org):
     ticket = services.create_ticket(
-        actor=org.store_boss, title="Ligt", targets=[Target(team=org.it)]
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Ligt",
+        targets=[Target(team=org.it)],
     )
     ticket = services.update_ticket(org.store_boss, ticket, {"title": "Light"})
     assert ticket.title == "Light"
@@ -263,7 +281,9 @@ def test_update_title_by_creator(org):
 
 
 def test_auto_close_after_days(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     ticket = services.complete_step(org.it_sami, ticket, step_at(ticket, 0).pk)
     assert services.auto_close_resolved(timezone.now() - timedelta(days=7)) == 0
     assert services.auto_close_resolved(timezone.now() + timedelta(seconds=1)) == 1

@@ -1,1 +1,1 @@
-<span class="pill s-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+{% load web %}<span class="pill s-{{ ticket.status }}">{% if ticket.status == 'open' %}{% icon "circle" 12 %}{% elif ticket.status == 'in_progress' %}{% icon "clock-circle" 12 %}{% elif ticket.status == 'waiting_on_requester' %}{% icon "circle-pause" 12 %}{% elif ticket.status == 'resolved' %}{% icon "circle-check" 12 %}{% elif ticket.status == 'closed' %}{% icon "check" 12 %}{% else %}{% icon "circle-x" 12 %}{% endif %}{{ ticket.get_status_display }}</span>

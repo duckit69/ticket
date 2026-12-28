@@ -136,7 +136,9 @@ def test_login_is_rate_limited_against_password_guessing(db):
 
 def test_event_feed_with_cursor(org, wall_app):
     _, key = wall_app
-    services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     client = key_client(key)
 
     page = client.get("/api/v1/events/", {"limit": 1}).data
@@ -162,7 +164,9 @@ def test_event_feed_needs_scope_or_super_admin(org, api):
 
 
 def test_team_is_notified_and_creator_asked_to_confirm(org, api):
-    ticket = services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     sami = api(org.it_sami)
     inbox = sami.get("/api/v1/notifications/").data
     assert inbox["count"] == 1
@@ -182,13 +186,17 @@ def test_team_is_notified_and_creator_asked_to_confirm(org, api):
 
 
 def test_notification_text_follows_language(org, api):
-    services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     english = api(org.it_sami).get("/api/v1/notifications/", HTTP_ACCEPT_LANGUAGE="en").data
     assert "is waiting for Informatique" in english["results"][0]["message"]
 
 
 def test_comment_notifies_creator_and_assignee(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     services.claim_step(org.it_sami, ticket, ticket.steps.get().pk)
     services.add_comment(org.store_boss, ticket, "Any news?")
     assert Notification.objects.filter(user=org.it_sami, event__type="ticket.commented").exists()
@@ -199,7 +207,9 @@ def test_comment_notifies_creator_and_assignee(org):
 
 
 def test_assigned_person_and_sent_back_creator_are_notified(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     step = ticket.steps.get()
     services.assign_step(org.it_boss, ticket, step.pk, org.it_sami)
     assert Notification.objects.filter(user=org.it_sami, event__type="step.assigned").exists()
@@ -211,7 +221,12 @@ def test_assigned_person_and_sent_back_creator_are_notified(org):
 
 
 def test_board_api(org, api, templates):
-    services.create_ticket(actor=org.store_boss, title="Till frozen", targets=[Target(team=org.it)])
+    services.create_ticket(
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Till frozen",
+        targets=[Target(team=org.it)],
+    )
     services.create_ticket(actor=org.hr_boss, title="Secret", template_key="offboarding")
     board = api(org.it_tv).get("/api/v1/boards/IT/").data
     assert board["waiting"] == 1 and board["in_progress"] == 0
@@ -224,7 +239,12 @@ def test_board_api(org, api, templates):
 
 
 def test_board_page_in_arabic(org):
-    services.create_ticket(actor=org.store_boss, title="Till frozen", targets=[Target(team=org.it)])
+    services.create_ticket(
+        actor=org.store_boss,
+        requested_by="Lina Benali",
+        title="Till frozen",
+        targets=[Target(team=org.it)],
+    )
     browser = Client()
     assert browser.get("/board/IT/").status_code == 302  # login first
     browser.force_login(org.it_tv)
@@ -262,7 +282,9 @@ def test_import_org(db, tmp_path: Path):
 
 
 def test_close_command(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     services.complete_step(org.it_sami, ticket, ticket.steps.get().pk)
     call_command("close_resolved_tickets", days=0, verbosity=0)
     ticket.refresh_from_db()
@@ -273,7 +295,9 @@ def test_close_command(org):
 
 
 def test_french_is_the_default_language(org, api):
-    services.create_ticket(actor=org.store_boss, title="A", targets=[Target(team=org.it)])
+    services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="A", targets=[Target(team=org.it)]
+    )
     inbox = api(org.it_sami).get("/api/v1/notifications/").data
     assert inbox["results"][0]["message"].endswith("attend Informatique.")
 

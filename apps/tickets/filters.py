@@ -2,6 +2,7 @@
 Filters for GET /api/v1/tickets/
 
   ?status=open&status=in_progress   one or more statuses
+  ?priority=urgent                  low, normal or urgent
   ?type=onboarding                  template key, or "general"
   ?store=011                        store code (Cegid)
   ?waiting_in=IT                    a step is active in this team now
@@ -13,11 +14,12 @@ Filters for GET /api/v1/tickets/
 import django_filters
 from django.db.models import Q
 
-from .models import Ticket, TicketStatus, TicketStep
+from .models import Priority, Ticket, TicketStatus, TicketStep
 
 
 class TicketFilter(django_filters.FilterSet):
     status = django_filters.MultipleChoiceFilter(choices=TicketStatus.choices)
+    priority = django_filters.MultipleChoiceFilter(choices=Priority.choices)
     type = django_filters.CharFilter(method="filter_type")
     store = django_filters.CharFilter(field_name="store__code")
     creator_team = django_filters.CharFilter(field_name="creator_team__code")

@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "apps.workflows",
     "apps.tickets",
     "apps.notifications",
+    "apps.helpdesk",
     "apps.web",
 ]
 
@@ -69,6 +70,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.accounts.middleware.ChoosePasswordMiddleware",
+    "apps.accounts.middleware.TvScreenOnlyMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -76,8 +79,16 @@ ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 AUTH_USER_MODEL = "accounts.User"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# One sign-in page for everyone (the admin's own page redirects to it); after signing
+# out, everyone comes back to it.
 LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "web:home"
+LOGOUT_REDIRECT_URL = "login"
+
+# Managers of these teams may add people and stores from the app (super admins always can).
+PEOPLE_MANAGER_TEAMS = env_list("PEOPLE_MANAGER_TEAMS", "HR")
+# The team whose members can follow stores (area managers); see import_stores.
+SUPERVISORS_TEAM = env("SUPERVISORS_TEAM", "SUP")
 
 TEMPLATES = [
     {
@@ -200,17 +211,26 @@ SPECTACULAR_SETTINGS = {
 
 # A resolved ticket closes by itself if the creator does not confirm in time.
 AUTO_CLOSE_RESOLVED_AFTER_DAYS = int(env("AUTO_CLOSE_RESOLVED_AFTER_DAYS", "7"))
+# Closed or cancelled tickets leave the web lists after this many days (still found by
+# number, the "archived" filter and the API), and are deleted, files included, after a year.
+ARCHIVE_CLOSED_AFTER_DAYS = int(env("ARCHIVE_CLOSED_AFTER_DAYS", "4"))
+DELETE_CLOSED_AFTER_DAYS = int(env("DELETE_CLOSED_AFTER_DAYS", "365"))
 # Replayed answers for Idempotency-Key are kept this long.
 IDEMPOTENCY_KEY_TTL_HOURS = int(env("IDEMPOTENCY_KEY_TTL_HOURS", "48"))
 TICKET_ID_PREFIX = env("TICKET_ID_PREFIX", "TCK")
 
 # --- Security (production) --------------------------------------------------
 
+# DJANGO_HTTPS=0 runs on plain http (a pilot on the company network only): cookies are then
+# sent without the "secure" flag and nothing is redirected to https. Passwords travel
+# unencrypted on the network, so switch it back on (the default) before going wider.
+HTTPS = env_bool("DJANGO_HTTPS", True)
+
 if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SECURE = HTTPS
+    CSRF_COOKIE_SECURE = HTTPS
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = env_bool("DJANGO_SSL_REDIRECT", True)
+    SECURE_SSL_REDIRECT = HTTPS and env_bool("DJANGO_SSL_REDIRECT", True)
     SECURE_REDIRECT_EXEMPT = [r"^healthz$"]  # Docker health check calls plain http
     SECURE_HSTS_SECONDS = int(env("DJANGO_HSTS_SECONDS", "0"))
     SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("DJANGO_HSTS_SUBDOMAINS", False)

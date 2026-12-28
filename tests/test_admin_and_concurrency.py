@@ -54,6 +54,7 @@ def test_admin_template_pages_open(admin_browser, templates):
     )
     ticket = services.create_ticket(
         actor=User.objects.get(username="store_boss"),
+        requested_by="Lina Benali",
         title="x",
         targets=[Target(team=template.versions.first().steps.first().team)],
     )
@@ -98,7 +99,9 @@ needs_postgres = pytest.mark.skipif(
 @needs_postgres
 @pytest.mark.django_db(transaction=True)
 def test_two_people_claim_at_the_same_moment(org):
-    ticket = services.create_ticket(actor=org.store_boss, title="x", targets=[Target(team=org.it)])
+    ticket = services.create_ticket(
+        actor=org.store_boss, requested_by="Lina Benali", title="x", targets=[Target(team=org.it)]
+    )
     step_id = ticket.steps.get().pk
     start = threading.Barrier(2)
     results = {}
@@ -133,7 +136,10 @@ def test_ticket_numbers_never_repeat_under_load(org):
         start.wait()
         try:
             ticket = services.create_ticket(
-                actor=org.store_boss, title="x", targets=[Target(team=org.it)]
+                actor=org.store_boss,
+                requested_by="Lina Benali",
+                title="x",
+                targets=[Target(team=org.it)],
             )
             ids.append(ticket.public_id)
         finally:

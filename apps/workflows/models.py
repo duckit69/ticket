@@ -21,6 +21,11 @@ from .fields import validate_field_spec
 
 
 class WorkflowTemplate(models.Model):
+    class StartedBy(models.TextChoices):
+        ANYONE = "anyone", _("Departments and stores")
+        STORES = "stores", _("Stores only")
+        DEPARTMENTS = "departments", _("Departments only")
+
     key = models.SlugField(
         _("key"), unique=True, help_text=_("Stable id used by the API, e.g. onboarding")
     )
@@ -31,7 +36,24 @@ class WorkflowTemplate(models.Model):
         default=False,
         help_text=_("Members do not see these tickets in their queue; the manager assigns them."),
     )
+    started_by = models.CharField(
+        _("who can send it"),
+        max_length=20,
+        choices=StartedBy.choices,
+        default=StartedBy.ANYONE,
+        help_text=_("Who sees this process in New ticket."),
+    )
     is_active = models.BooleanField(_("active"), default=True)
+    owner_team = models.ForeignKey(
+        Team,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="owned_workflows",
+        limit_choices_to={"kind": Team.Kind.DEPARTMENT},
+        verbose_name=_("managed by"),
+        help_text=_("The managers of this department may edit it. Empty: super admins only."),
+    )
 
     class Meta:
         verbose_name = _("workflow template")
@@ -39,6 +61,14 @@ class WorkflowTemplate(models.Model):
 
     def __str__(self):
         return self.name
+
+    def can_be_started_from(self, team: Team | None) -> bool:
+        """Super admins without a team may start anything."""
+        if team is None or self.started_by == self.StartedBy.ANYONE:
+            return True
+        if self.started_by == self.StartedBy.STORES:
+            return team.is_store
+        return not team.is_store
 
     def current_version(self) -> "TemplateVersion | None":
         return self.versions.filter(published_at__isnull=False).order_by("-number").first()
@@ -55,6 +85,15 @@ class TemplateVersion(models.Model):
     published_at = models.DateTimeField(_("published at"), null=True, blank=True)
     notes = models.CharField(
         _("notes"), max_length=200, blank=True, help_text=_("What changed in this version")
+    )
+    request_fields = models.JSONField(
+        _("request form"),
+        default=list,
+        blank=True,
+        help_text=_(
+            "What the sender fills in when creating the ticket, e.g. the new workers "
+            '(a "rows" field). Same format as a step\'s form.'
+        ),
     )
 
     class Meta:
@@ -81,10 +120,18 @@ class TemplateVersion(models.Model):
         self.published_at = timezone.now()
         self.save(update_fields=["published_at"])
 
+    def clean(self):
+        validate_field_spec(self.request_fields)
+        stored = TemplateVersion.objects.filter(pk=self.pk).first() if self.pk else None
+        if stored and stored.is_published and stored.request_fields != self.request_fields:
+            raise ValidationError("Published versions cannot change. Create a new draft.")
+
     def copy_as_draft(self) -> "TemplateVersion":
         """Start the next version from this one, so you only edit what changes."""
         last = self.template.versions.order_by("-number").first()
-        draft = TemplateVersion.objects.create(template=self.template, number=last.number + 1)
+        draft = TemplateVersion.objects.create(
+            template=self.template, number=last.number + 1, request_fields=self.request_fields
+        )
         for step in self.steps.all():
             step.pk = None
             step.version = draft

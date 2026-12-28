@@ -1,10 +1,11 @@
 {% extends "web/base.html" %}{% load i18n web %}
 {% block title %}{% translate "All tickets" %}{% endblock %}
+{% block crumbs %}<span>{% translate "All tickets" %}</span>{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
     <h1>{% translate "All tickets" %}</h1>
-    <p class="sub">{% blocktranslate count n=page.paginator.count %}{{ n }} ticket you can see{% plural %}{{ n }} tickets you can see{% endblocktranslate %}</p>
+    <p class="sub" id="live-count" data-live>{% blocktranslate count n=page.paginator.count %}{{ n }} ticket you can see{% plural %}{{ n }} tickets you can see{% endblocktranslate %}</p>
   </div>
 </div>
 
@@ -38,10 +39,12 @@
   <label class="grow">{% translate "Search" %}
     <input type="search" name="search" value="{{ filters.search|default:'' }}" placeholder="{% translate 'Title or ticket number' %}">
   </label>
+  <label class="check" title="{% blocktranslate count n=archive_days %}Closed more than {{ n }} day ago{% plural %}Closed more than {{ n }} days ago{% endblocktranslate %}"><input type="checkbox" name="archived" value="1" {% if show_archived %}checked{% endif %}> {% translate "Include archived" %}</label>
   <button class="button">{% icon "filter" 16 %}{% translate "Apply" %}</button>
   {% if query %}<a class="button ghost" href="{% url 'web:list' %}">{% translate "Clear" %}</a>{% endif %}
 </form>
 
+<div id="live-list" data-live>
 {% if page.object_list %}
 <div class="table-wrap">
 <table class="tickets">
@@ -62,14 +65,13 @@
       <td class="nowrap"><a class="ticket-id" href="{% url 'web:ticket' ticket.public_id %}">{{ ticket.public_id }}</a></td>
       <td class="request">
         <a href="{% url 'web:ticket' ticket.public_id %}">{{ ticket.title }}</a>
-        {% if ticket.description %}<span class="excerpt">{{ ticket.description|truncatechars:90 }}</span>{% endif %}
         <span class="tags">{% include "web/_type_tag.html" %}</span>
       </td>
-      <td><bdi>{% if ticket.creator_team %}{{ ticket.creator_team.name }}{% else %}{{ ticket.creator }}{% endif %}</bdi></td>
+      <td>{% with sender=ticket.creator_team.name|default:ticket.creator.get_full_name|default:ticket.creator.username %}<span class="person"><span class="avatar small" aria-hidden="true">{{ sender|initials }}</span><bdi>{{ sender }}</bdi></span>{% endwith %}</td>
       <td>{% include "web/_where.html" %}</td>
       <td>{% include "web/_pill.html" %}</td>
-      <td>{% if ticket.pk in handled %}{% for step in ticket.steps.all %}{% if step.state == 'active' and step.claimed_by %}<span class="avatar small t{{ step.claimed_by.username|tint }}" title="{{ step.claimed_by }}">{{ step.claimed_by|initials }}</span>{% endif %}{% endfor %}{% endif %}</td>
-      <td class="nowrap muted" title="{{ ticket.updated_at }}">{{ ticket.updated_at|waited }}</td>
+      <td>{% if ticket.pk in handled %}{% for step in ticket.steps.all %}{% if step.state == 'active' and step.claimed_by %}<span class="person"><span class="avatar small" aria-hidden="true">{{ step.claimed_by|initials }}</span><bdi>{{ step.claimed_by }}</bdi></span>{% endif %}{% endfor %}{% endif %}</td>
+      <td class="nowrap muted" title="{% blocktranslate with t=ticket.updated_at|waited %}{{ t }} ago{% endblocktranslate %}">{{ ticket.updated_at|date:"j M, H:i" }}</td>
     </tr>
     {% endfor %}
   </tbody>
@@ -82,4 +84,5 @@
   <a class="button ghost" href="{% url 'web:list' %}">{% translate "Clear the filters" %}</a>
 </div>
 {% endif %}
+</div>
 {% endblock %}

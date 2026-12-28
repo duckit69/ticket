@@ -94,3 +94,11 @@ def can_act_as_creator(user, ticket: Ticket) -> bool:
 
 def can_view_board(user, team: Team) -> bool:
     return user.is_superuser or role_in(user, team) is not None
+
+
+def can_set_priority(user, ticket: Ticket) -> bool:
+    """The creator, or someone working in a team the ticket is waiting on."""
+    if user.is_superuser or is_creator(user, ticket):
+        return True
+    teams = ticket.steps.filter(state=TicketStep.State.ACTIVE, team__isnull=False).values("team")
+    return Membership.objects.filter(user=user, team__in=teams, role__in=WORKING_ROLES).exists()

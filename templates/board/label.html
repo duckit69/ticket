@@ -1,5 +1,5 @@
-{% load i18n %}<li class="row{% if row.late %} late{% endif %}">
+{% load i18n %}<li class="row{% if row.late %} late{% endif %}{% if row.priority == 'urgent' %} urgent{% endif %}">
   <span class="waited" title="{% translate 'Waiting for' %}">{{ row.waited }}</span>
-  <p class="title">{% if row.new %}<span class="new" title="{% translate 'new' %}"></span>{% endif %}{% if row.confidential %}{% translate "Confidential ticket" %}{% else %}<bdi>{{ row.title }}</bdi>{% endif %}</p>
+  <p class="title">{% if row.priority == 'urgent' %}<span class="urgent-mark">{% translate "Urgent" %}</span>{% endif %}{% if row.new %}<span class="new" title="{% translate 'new' %}"></span>{% endif %}{% if row.confidential %}{% translate "Confidential ticket" %}{% else %}<bdi>{{ row.title }}</bdi>{% endif %}</p>
   <p class="meta">{% if row.claimed_by %}<bdi class="who">{{ row.claimed_by }}</bdi>{{ sep }}{% endif %}<bdi>{{ row.sent_by }}</bdi>{% if row.step != team.name %}{{ sep }}<bdi>{{ row.step }}</bdi>{% endif %}{{ sep }}<bdi>{{ row.ticket }}</bdi></p>
 </li>

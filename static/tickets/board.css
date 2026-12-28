@@ -1,50 +1,67 @@
 /*
- * Department TV board, read from across the room.
- * White page, two lists, no boxes. The waiting time leads each row because it is
- * what the team acts on. Red time = waited more than a day; blue dot = arrived in
- * the last 10 minutes. Sizes use vw so a 32" or a 65" TV, 1080p or 4K, looks the same.
+ * Department TV board, read from across the room, in the app's helpdesk look.
+ * Pale page, two white columns. The waiting time leads each row because it is what the
+ * team acts on. Red time = waited more than a day; indigo dot = arrived in the last
+ * 10 minutes. Sizes use vw so a 32" or a 65" TV, 1080p or 4K, looks the same.
  */
 
-html {
-  background: var(--paper);
-}
+html { background: #f7f8fb; }
 
 body {
   margin: 0;
   min-height: 100vh;
-  padding: 3.2vw 4vw;
+  padding: 2.6vw 3.4vw;
   font-family: var(--text);
   font-size: clamp(16px, 1.1vw, 40px);
   color: var(--ink);
-  background: var(--paper);
+  background:
+    radial-gradient(70vw 30vw at 50% -12vw, #ecebfb 0%, rgba(236, 235, 251, 0) 70%),
+    #f7f8fb;
+  -webkit-font-smoothing: antialiased;
 }
 
 .top {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 2vw;
-  margin-bottom: 3.6vw;
+  margin-bottom: 2.4vw;
 }
+
+.headline { display: flex; align-items: center; gap: 1em; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  border-radius: 0.8em;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0.4em 1em rgba(72, 56, 191, 0.28);
+}
+.brand-mark .icon { width: 1.6em; height: 1.6em; }
+.org { margin: 0 0 0.15em; font-size: 0.95em; font-weight: 500; color: var(--ink-soft); }
 
 .team {
   margin: 0;
-  font-size: 2.4em;
-  font-weight: 500;
+  font-family: var(--display);
+  font-size: 2.3em;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
 }
 
 .clock {
+  display: grid;
+  justify-items: end;
   margin: 0;
-  text-align: end;
   line-height: 1.2;
 }
 
 .clock time {
-  display: block;
-  font-size: 2.4em;
-  font-weight: 300;
+  font-family: var(--display);
+  font-size: 2.3em;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -54,25 +71,67 @@ body {
   color: var(--ink-soft);
 }
 
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin-top: 0.4em;
+  padding: 0.15em 0.7em;
+  border-radius: 999px;
+  background: #e3f6ea;
+  color: #19784a;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.live i {
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 2s ease-in-out infinite;
+}
+.live.off { background: #fdecee; color: var(--late); }
+.live.off i { animation: none; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+
 .columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 5vw;
+  gap: 2vw;
+}
+
+.column {
+  padding: 1.2em 1.5em 0.6em;
+  border: 1px solid #e4e5ec;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(18, 19, 28, 0.04);
 }
 
 .column h2 {
   display: flex;
-  align-items: baseline;
-  gap: 0.5em;
+  align-items: center;
+  gap: 0.55em;
   margin: 0;
-  padding-bottom: 0.7em;
-  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.8em;
+  border-bottom: 1px solid #e4e5ec;
+  font-family: var(--text);
   font-size: 1.25em;
-  font-weight: 500;
+  font-weight: 600;
 }
+.column h2 .dot { width: 0.6em; height: 0.6em; border-radius: 50%; background: #1d5fd0; }
+.in-progress h2 .dot { background: #6a3fc8; }
 
 .column h2 .count {
-  font-weight: 300;
+  margin-inline-start: auto;
+  min-width: 2em;
+  padding: 0.05em 0.6em;
+  border: 1px solid #e4e5ec;
+  border-radius: 999px;
+  background: #f3f4f9;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-align: center;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
@@ -85,31 +144,34 @@ body {
 
 .row {
   display: grid;
-  grid-template-columns: 6.4em 1fr;
-  column-gap: 1.4em;
-  padding: 1.05em 0;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: 6.2em 1fr;
+  column-gap: 1.2em;
+  padding: 1em 0;
+  border-bottom: 1px solid #eceef3;
 }
+.row:last-child { border-bottom: 0; }
 
 .row .waited {
   grid-row: span 2;
-  font-size: 1.7em;
-  font-weight: 300;
+  font-family: var(--display);
+  font-size: 1.6em;
+  font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  color: var(--ink-soft);
 }
 
 .row.late .waited {
   color: var(--late);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .row .title {
   margin: 0;
-  font-size: 1.35em;
-  font-weight: 500;
+  font-size: 1.3em;
+  font-weight: 600;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
@@ -121,6 +183,7 @@ body {
   margin-inline-end: 0.45em;
   border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 0 0.2em rgba(72, 56, 191, 0.18);
   vertical-align: 0.15em;
 }
 
@@ -131,23 +194,28 @@ body {
 
 .row .meta .who {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .empty,
 .more {
   margin: 0;
-  padding: 1.05em 0;
+  padding: 1.1em 0;
   color: var(--ink-soft);
 }
 
 .stale {
   position: fixed;
   inset-block-end: 2vw;
-  inset-inline-end: 4vw;
+  inset-inline-end: 3.4vw;
   margin: 0;
+  padding: 0.4em 0.9em;
+  border-radius: 999px;
+  background: #fdecee;
   color: var(--late);
 }
+
+@media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
 
 /* Portrait screens and small windows: one column */
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
@@ -157,9 +225,77 @@ body {
   }
   .columns {
     grid-template-columns: 1fr;
-    gap: 36px;
+    gap: 20px;
   }
   .top {
-    margin-bottom: 28px;
+    margin-bottom: 22px;
   }
 }
+
+/* --- Merged look: slate band on top, flat panels with a title strip -------- */
+html { background: #eceef1; }
+body { background: #eceef1; }
+.top {
+  margin: -2.6vw -3.4vw 2.2vw;
+  padding: 1.5vw 3.4vw;
+  background: #414a59;
+  color: #fff;
+  box-shadow: inset 0 -0.3em 0 #363e4b;
+}
+.brand-mark { border-radius: 0.3em; background: #dd5555; box-shadow: none; }
+.org, .clock small { color: #c3c9d3; }
+.live { background: rgba(32, 184, 197, 0.18); color: #7fe3ec; }
+.live.off { background: rgba(221, 85, 85, 0.22); color: #ffb3b3; }
+.column { padding: 0 1.5em 0.6em; border-radius: 0.3em; border-top: 0.25em solid #0d6f78; }
+.in-progress { border-top-color: #414a59; }
+.column h2 { margin: 0 -1.5em; padding: 0.75em 1.5em; background: #f4f5f7; }
+.column h2 .dot { display: none; }
+.column h2 .count { border-radius: 0.25em; background: #fff; }
+.row.urgent { box-shadow: inset 0.3em 0 0 #dd5555; padding-inline-start: 0.8em; margin-inline-start: -0.8em; }
+[dir="rtl"] .row.urgent { box-shadow: inset -0.3em 0 0 #dd5555; }
+.urgent-mark {
+  display: inline-block;
+  margin-inline-end: 0.5em;
+  padding: 0.05em 0.45em;
+  border-radius: 0.2em;
+  background: #dd5555;
+  color: #fff;
+  font-size: 0.7em;
+  font-weight: 700;
+  vertical-align: 0.15em;
+}
+.row .title .new { background: #20b8c5; box-shadow: 0 0 0 0.2em rgba(32, 184, 197, 0.22); }
+@media (max-aspect-ratio: 1/1), (max-width: 760px) {
+  .top { margin: -20px -20px 22px; padding: 16px 20px; }
+}
+
+/* sign-out for whoever set up the TV: small and pale, next to "Live" in the header */
+.clock-tools { display: inline-flex; align-items: center; gap: 0.6em; margin-top: 0.4em; }
+.clock-tools .live { margin-top: 0; }
+.tv-signout { margin: 0; }
+.tv-signout button {
+  padding: 0.15em 0.7em;
+  border: 1px solid #5d6677;
+  border-radius: 0.25em;
+  background: transparent;
+  color: #aab1bd;
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+.tv-signout button:hover, .tv-signout button:focus-visible { color: #fff; border-color: #aab1bd; }
+
+/* sign out: barely visible from across the room, clear on hover or keyboard focus */
+.tv-sign-out { position: fixed; inset-block-end: 0.8vw; inset-inline-start: 1vw; margin: 0; }
+.tv-sign-out button {
+  padding: 0.3em 0.8em;
+  border: 1px solid transparent;
+  border-radius: 0.25em;
+  background: transparent;
+  font: inherit;
+  font-size: 0.75em;
+  color: #949ba7;
+  opacity: 0.45;
+  cursor: pointer;
+}
+.tv-sign-out button:hover, .tv-sign-out button:focus-visible { opacity: 1; border-color: #c9cdd4; background: #fff; color: #262b33; }

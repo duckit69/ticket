@@ -64,6 +64,8 @@ def _event_item(event, viewer, tracking: bool) -> dict:
         Type.REOPENED: _("Reopened by the requester"),
         Type.CLOSED: _("Closed automatically") if payload.get("automatic") else _("Closed"),
         Type.CANCELLED: _("Cancelled"),
+        Type.PRIORITY_CHANGED: _("Priority changed to %(priority)s")
+        % {"priority": _priority_label(payload.get("after"))},
     }
     return {
         "kind": "event",
@@ -76,6 +78,12 @@ def _event_item(event, viewer, tracking: bool) -> dict:
         else event.actor,
         "mine": mine,
     }
+
+
+def _priority_label(value) -> str:
+    from apps.tickets.models import Priority
+
+    return str(Priority(value).label) if value in Priority.values else str(value)
 
 
 def _full_name(username: str) -> str:

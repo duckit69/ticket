@@ -1,0 +1,72 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{% translate "People" %}{% endblock %}
+{% block crumbs %}<span>{% translate "People" %}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% translate "People" %}</h1>
+    <p class="sub">{% translate "Everyone who can sign in, their teams and roles. Stores share one account each." %}</p>
+  </div>
+  <div class="head-actions">
+    <a class="button ghost" href="{% url 'web:store-new' %}">{% icon "store" 16 %}{% translate "Add a store" %}</a>
+    <a class="button" href="{% url 'web:person-new' %}">{% icon "plus" 16 %}{% translate "Add a person" %}</a>
+  </div>
+</div>
+
+<form class="filters" method="get">
+  <label class="grow">{% translate "Search" %}
+    <input type="search" name="q" value="{{ chosen.q }}" placeholder="{% translate 'Name, username or email' %}">
+  </label>
+  <label>{% translate "Team" %}
+    <select name="team">
+      <option value="">{% translate "All teams" %}</option>
+      {% for t in teams %}<option value="{{ t.code }}" {% if chosen.team == t.code %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% translate "Kind" %}
+    <select name="kind">
+      <option value="">{% translate "Departments and stores" %}</option>
+      <option value="department" {% if chosen.kind == 'department' %}selected{% endif %}>{% translate "Departments" %}</option>
+      <option value="store" {% if chosen.kind == 'store' %}selected{% endif %}>{% translate "Stores" %}</option>
+    </select>
+  </label>
+  <button class="button">{% icon "filter" 16 %}{% translate "Apply" %}</button>
+  {% if query %}<a class="button ghost" href="{% url 'web:people' %}">{% translate "Clear" %}</a>{% endif %}
+</form>
+
+{% if page.object_list %}
+<div class="table-wrap">
+<table class="tickets people">
+  <thead>
+    <tr>
+      <th scope="col">{% translate "Name" %}</th>
+      <th scope="col">{% translate "Username" %}</th>
+      <th scope="col">{% translate "Teams and roles" %}</th>
+      <th scope="col">{% translate "Last sign-in" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for p in page %}
+    <tr{% if not p.is_active %} class="inactive"{% endif %}>
+      <td class="request">
+        <a href="{% url 'web:person' p.pk %}"><bdi>{{ p.get_full_name|default:p.username }}</bdi></a>
+        {% if p.email %}<span class="excerpt">{{ p.email }}</span>{% endif %}
+        {% if not p.is_active or p.is_superuser or p.must_change_password %}<span class="tags">
+          {% if not p.is_active %}<span class="tag plain">{% translate "Deactivated" %}</span>{% endif %}
+          {% if p.is_superuser %}<span class="tag lock">{% translate "Super admin" %}</span>{% endif %}
+          {% if p.must_change_password %}<span class="tag t2">{% translate "Temporary password" %}</span>{% endif %}
+        </span>{% endif %}
+      </td>
+      <td class="nowrap muted">{{ p.username }}</td>
+      <td>{% for m in p.memberships.all %}<span class="role-chip"><bdi>{{ m.team.name }}</bdi> · {{ m.get_role_display }}</span>{% empty %}<span class="muted">—</span>{% endfor %}</td>
+      <td class="nowrap muted">{% if p.last_login %}{{ p.last_login|waited }}{% else %}{% translate "Never" %}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% include "web/_pager.html" %}
+{% else %}
+<div class="empty-state"><p>{% translate "Nobody matches this search." %}</p></div>
+{% endif %}
+{% endblock %}

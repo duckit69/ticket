@@ -1,14 +1,15 @@
 {% extends "web/base.html" %}{% load i18n static web %}
 {% block title %}{{ ticket.public_id }}{% endblock %}
+{% block crumbs %}<a href="{% url 'web:list' %}">{% translate "All tickets" %}</a>{% icon "chevron-right" 14 %}<span class="mono">{{ ticket.public_id }}</span>{% endblock %}
 {% block content %}
 <div class="ticket-head">
-  <p class="crumbs"><a href="{% url 'web:list' %}">{% translate "Tickets" %}</a> / <span class="ticket-id">{{ ticket.public_id }}</span></p>
-  <h1>{{ ticket.title }}</h1>
-  <div class="head-meta">{% include "web/_pill.html" %}{% include "web/_type_tag.html" %}</div>
+  <h1><span class="ticket-id">{{ ticket.public_id }}</span>{{ ticket.title }}</h1>
+  <div class="head-meta" id="live-head" data-live>{% include "web/_pill.html" %}{% include "web/_priority.html" %}{% include "web/_type_tag.html" %}</div>
 </div>
+{% if archived %}<p class="archived-note">{% icon "archive" 16 %}{% blocktranslate with day=deleted_on|date:"j F Y" %}Archived: it no longer appears in the lists. It will be deleted on {{ day }}.{% endblocktranslate %}</p>{% endif %}
 
 {# The route: where the ticket goes, where it is now #}
-<ol class="route" aria-label="{% translate 'Route of the ticket' %}">
+<ol class="route" id="live-route" data-live aria-label="{% translate 'Route of the ticket' %}">
   <li class="stop done"><span class="stop-dot">{% icon "check" 14 %}</span><span class="stop-name"><bdi>{% if ticket.creator_team %}{{ ticket.creator_team.name }}{% else %}{{ ticket.creator }}{% endif %}</bdi></span><span class="stop-note">{% translate "Sent" %}</span></li>
   {% for stop in route %}
   <li class="stop {{ stop.state }}"{% if stop.state == 'current' %} aria-current="step"{% endif %}>
@@ -22,14 +23,26 @@
 <div class="ticket-grid">
   <div class="ticket-main">
 
-    {% if ticket.description or request_files %}
+    {% if ticket.description or request_files or request_answers %}
     <section class="panel">
       <h2 class="panel-title">{% translate "Request" %}</h2>
+      {% include "web/_answers.html" with answers=request_answers %}
       {% if ticket.description %}<p class="description">{{ ticket.description|linebreaksbr }}</p>{% endif %}
       {% include "web/_files.html" with files=request_files %}
     </section>
     {% endif %}
 
+    {% if step_answers %}
+    <section class="panel step-answers">
+      <h2 class="panel-title">{% translate "Filled in by the teams" %}</h2>
+      {% for item in step_answers %}
+      <h3>{{ item.step.name }} <span class="muted">· {{ item.step.queue_label }}{% if item.step.completed_by %}, {{ item.step.completed_by }}{% endif %}</span></h3>
+      {% include "web/_answers.html" with answers=item.answers %}
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <div id="live-steps" data-live="careful">
     {# What I can do on each active step #}
     {% for a in step_actions %}
     <section class="panel step-panel">
@@ -59,12 +72,13 @@
       </div>
 
       {% if a.work %}
-      <details class="action-form" {% if a.step.claimed_by_id == user.pk %}open{% endif %}>
+      <details class="action-form" {% if a.step.claimed_by_id == user.pk %}open data-open-default{% endif %}>
         <summary>{% icon "check" 16 %}{% translate "Finish this step" %}</summary>
         <form method="post" action="{% url 'web:action' ticket.public_id 'complete' %}">
           {% csrf_token %}<input type="hidden" name="step" value="{{ a.step.pk }}"><input type="hidden" name="version" value="{{ ticket.version }}">
           {% for field in a.step.fields %}{% include "web/_step_field.html" %}{% endfor %}
           <label>{% translate "Comment for the requester (optional)" %}<textarea name="comment" rows="2"></textarea></label>
+          {% include "web/_saved_replies.html" %}
           <label>{% translate "Then send it to (optional)" %}
             <select name="forward_to">
               <option value="">{% translate "Nobody else: continue the route" %}</option>
@@ -131,12 +145,15 @@
     </section>
     {% endif %}
 
+    </div>
+
     {# Activity: history and comments together #}
     <section class="panel">
       <h2 class="panel-title">{% translate "Activity" %}</h2>
       <form class="comment-form" method="post" action="{% url 'web:action' ticket.public_id 'comment' %}" enctype="multipart/form-data">
         {% csrf_token %}
         <label class="visually-hidden" for="comment-body">{% translate "Comment" %}</label>
+        {% if handler %}{% include "web/_saved_replies.html" %}{% endif %}
         <textarea id="comment-body" name="body" rows="2" placeholder="{% translate 'Write a comment…' %}"></textarea>
         {% include "web/_file_input.html" %}
         <div class="comment-tools">
@@ -144,7 +161,7 @@
           <button class="button">{% icon "message-square" 16 %}{% translate "Comment" %}</button>
         </div>
       </form>
-      <ol class="timeline">
+      <ol class="timeline" id="live-timeline" data-live>
         {% for item in activity %}
         {% if item.kind == 'comment' %}
         <li class="t-comment{% if item.internal %} internal{% endif %}">
@@ -164,11 +181,13 @@
   </div>
 
   <aside class="ticket-side">
-    <section class="panel">
+    <section class="panel" id="live-facts" data-live>
       <dl class="facts">
         <dt>{% translate "Status" %}</dt><dd>{% include "web/_pill.html" %}</dd>
         <dt>{% translate "Where it is" %}</dt><dd>{% include "web/_where.html" %}</dd>
-        <dt>{% translate "Sent by" %}</dt><dd><bdi>{{ ticket.creator }}</bdi>{% if ticket.creator_team %}<br><span class="muted">{{ ticket.creator_team.name }}</span>{% endif %}</dd>
+        <dt>{% translate "Priority" %}</dt><dd>{% if can_set_priority %}<form class="inline-priority" method="post" action="{% url 'web:action' ticket.public_id 'priority' %}">{% csrf_token %}<input type="hidden" name="version" value="{{ ticket.version }}"><select name="priority" aria-label="{% translate 'Priority' %}" onchange="this.form.requestSubmit()">{% for value, label in priorities %}<option value="{{ value }}" {% if ticket.priority == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><noscript><button class="button small ghost">{% translate "Save" %}</button></noscript></form>{% else %}{% include "web/_priority.html" with always=True %}{% endif %}</dd>
+        {% if ticket.requested_by_name %}<dt>{% translate "Requested by" %}</dt><dd><bdi>{{ ticket.requested_by_name }}</bdi></dd>{% endif %}
+        <dt>{% translate "Sent by" %}</dt><dd><bdi>{{ ticket.creator }}</bdi>{% if ticket.creator_team and ticket.creator_team.name != ticket.creator.get_full_name %}<br><span class="muted">{{ ticket.creator_team.name }}</span>{% endif %}</dd>
         {% if ticket.store %}<dt>{% translate "Store" %}</dt><dd>{{ ticket.store.code }} <span class="muted">{{ ticket.store.name }}</span></dd>{% endif %}
         <dt>{% translate "Created" %}</dt><dd>{{ ticket.created_at|date:"j M Y, H:i" }}</dd>
         <dt>{% translate "Updated" %}</dt><dd>{{ ticket.updated_at|date:"j M Y, H:i" }}</dd>
@@ -195,4 +214,4 @@
   </aside>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'web/files.js' %}"></script>{% endblock %}
+{% block scripts %}<script src="{% static 'web/files.js' %}"></script><script src="{% static 'web/saved_replies.js' %}"></script>{% endblock %}

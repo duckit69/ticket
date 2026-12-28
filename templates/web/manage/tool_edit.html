@@ -1,0 +1,31 @@
+{% extends "web/base.html" %}{% load i18n web %}
+{% block title %}{{ spec.title }}{% endblock %}
+{% block crumbs %}<a href="{% url 'web:tools' kind %}">{{ spec.title }}</a>{% icon "chevron-right" 14 %}<span>{% if item %}{% translate "Edit" %}{% else %}{{ spec.new }}{% endif %}</span>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if item %}{% if kind == 'replies' %}{{ item.title }}{% else %}{{ item.question }}{% endif %}{% else %}{{ spec.new }}{% endif %}</h1>
+    {% if kind == 'replies' %}<p class="sub">{% translate "In the text, {requester} becomes the requester's name and {ticket} the ticket number." %}</p>{% endif %}
+  </div>
+</div>
+<form method="post" class="panel form-panel narrow-form" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="form-error" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>{% endif %}
+  {% for field in form %}
+  {% if field.widget_type == 'checkbox' %}
+  <label class="check">{{ field }} {{ field.label }}</label>
+  {% else %}
+  <label><span>{{ field.label }}{% if field.field.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</span>
+    {{ field }}
+    {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+    {% for e in field.errors %}<small class="field-error">{{ e }}</small>{% endfor %}
+  </label>
+  {% endif %}
+  {% endfor %}
+  <div class="form-actions">
+    <button class="button">{% translate "Save" %}</button>
+    <a class="button ghost" href="{% url 'web:tools' kind %}">{% translate "Cancel" %}</a>
+    {% if item %}<button class="button ghost danger-text push" name="delete" value="1" formnovalidate onclick="return confirm(this.dataset.ask)" data-ask="{% translate 'Delete it for good?' %}">{% icon "trash-2" 16 %}{% translate "Delete" %}</button>{% endif %}
+  </div>
+</form>
+{% endblock %}

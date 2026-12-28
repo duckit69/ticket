@@ -1,0 +1,102 @@
+{% extends "web/base.html" %}{% load i18n static web %}
+{% block title %}{% if template %}{{ template.name }}{% else %}{% translate "New process" %}{% endif %}{% endblock %}
+{% block crumbs %}<a href="{% url 'web:workflows' %}">{% translate "Processes" %}</a>{% icon "chevron-right" 14 %}<span>{% if template %}{{ template.name }}{% else %}{% translate "New process" %}{% endif %}</span>{% endblock %}
+{% block content %}
+<form method="post" id="workflow-form" class="workflow-form" novalidate>
+  {% csrf_token %}
+  <div class="page-head">
+    <div>
+      <h1>{% if template %}{{ template.name }}{% else %}{% translate "New process" %}{% endif %}</h1>
+      <p class="sub">{% if version and not version.is_published %}<span class="tag draft">{% blocktranslate with n=version.number %}Draft v{{ n }}{% endblocktranslate %}</span> {% translate "not used yet: publish it to apply it to new tickets." %}{% elif published %}{% blocktranslate with n=published.number %}New tickets use version {{ n }}. Your changes become a draft until you publish them.{% endblocktranslate %}{% else %}{% translate "Describe the steps; publish when it is ready." %}{% endif %}</p>
+    </div>
+    <div class="head-tools">
+      <button class="button ghost" name="save" value="1">{% translate "Save draft" %}</button>
+      <button class="button" name="publish" value="1">{% icon "check" 16 %}{% translate "Publish" %}</button>
+    </div>
+  </div>
+
+  <div class="wf-grid">
+    <div class="wf-main">
+      <section class="panel">
+        <header class="panel-bar"><h2>{% translate "The route" %}</h2><span class="muted">{% translate "Who does what, in order" %}</span></header>
+        <ol class="route wf-route" id="wf-route" aria-label="{% translate 'Route of the ticket' %}"></ol>
+        <ol class="wf-steps" id="wf-steps"></ol>
+        <button type="button" class="button ghost" id="wf-add-step">{% icon "plus" 16 %}{% translate "Add a step" %}</button>
+      </section>
+
+      <section class="panel">
+        <header class="panel-bar"><h2>{% translate "Request form" %}</h2><span class="muted">{% translate "What the sender fills in when creating the ticket" %}</span></header>
+        <div class="field-builder" id="wf-request"></div>
+      </section>
+    </div>
+
+    <aside class="wf-side">
+      <section class="panel form-panel">
+        <header class="panel-bar"><h2>{% translate "About" %}</h2></header>
+        <label><span>{% translate "Name" %} <span class="required" aria-hidden="true">*</span></span><input name="name" required maxlength="120" value="{{ initial.name }}" placeholder="{% translate 'e.g. Cegid account creation' %}"></label>
+        <label><span>{% translate "Description" %}</span><textarea name="description" rows="3" placeholder="{% translate 'Shown under the name in New ticket' %}">{{ initial.description }}</textarea></label>
+        <label><span>{% translate "Who can send it" %}</span>
+          <select name="started_by">{% for value, label in started_by %}<option value="{{ value }}" {% if initial.started_by == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </label>
+        <label><span>{% translate "Managed by" %}</span>
+          <select name="owner">{% if user.is_superuser %}<option value="">{% translate "Super admins only" %}</option>{% endif %}{% for t in owners %}<option value="{{ t.code }}" {% if initial.owner == t.code %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select>
+          <small class="muted">{% translate "The managers of this department may edit the process." %}</small>
+        </label>
+        <label class="check"><input type="checkbox" name="is_confidential" {% if initial.is_confidential %}checked{% endif %}> {% icon "lock" 14 %}{% translate "Confidential: only managers see these tickets and assign them" %}</label>
+        <label class="check"><input type="checkbox" name="is_active" {% if initial.is_active %}checked{% endif %}> {% translate "Active: shown in New ticket" %}</label>
+        <label><span>{% translate "What changed (optional)" %}</span><input name="notes" maxlength="200" value="{{ initial.notes }}" placeholder="{% translate 'e.g. IT step added' %}"></label>
+      </section>
+      <p class="small-print muted">{% translate "Never ask for passwords in a form: tickets are read by several people and kept for a year." %}</p>
+    </aside>
+  </div>
+
+  <input type="hidden" name="steps" id="wf-steps-json">
+  <input type="hidden" name="request_fields" id="wf-request-json">
+</form>
+
+<template id="wf-step-template">
+  <li class="wf-step">
+    <div class="wf-step-head">
+      <span class="wf-number"></span>
+      <input class="wf-name" maxlength="120" aria-label="{% translate 'Step name' %}" placeholder="{% translate 'Step name, e.g. HR confirms' %}">
+      <select class="wf-target" aria-label="{% translate 'Who does it' %}">
+        <option value="">{% translate "Who does it?" %}</option>
+        {% for t in targets %}<option value="{{ t.value }}">{{ t.label }}</option>{% endfor %}
+        <option value="store">{% translate "The ticket's store" %}</option>
+      </select>
+      <span class="wf-moves">
+        <button type="button" class="icon-button" data-move="-1" title="{% translate 'Move up' %}" aria-label="{% translate 'Move up' %}">{% icon "arrow-up" 16 %}</button>
+        <button type="button" class="icon-button" data-move="1" title="{% translate 'Move down' %}" aria-label="{% translate 'Move down' %}">{% icon "arrow-down" 16 %}</button>
+        <button type="button" class="icon-button" data-remove title="{% translate 'Remove' %}" aria-label="{% translate 'Remove the step' %}">{% icon "trash-2" 16 %}</button>
+      </span>
+    </div>
+    <div class="wf-step-options">
+      <label class="check wf-parallel"><input type="checkbox" class="wf-with-previous"> {% translate "At the same time as the step before" %}</label>
+      <label class="check"><input type="checkbox" class="wf-skippable"> {% translate "The manager may skip it" %}</label>
+    </div>
+    <details class="wf-fields">
+      <summary>{% icon "list" 14 %}<span class="wf-fields-label"></span></summary>
+      <div class="field-builder"></div>
+    </details>
+  </li>
+</template>
+
+<template id="wf-field-template">
+  <div class="fb-row">
+    <input class="fb-label" maxlength="120" aria-label="{% translate 'Question' %}" placeholder="{% translate 'Question, e.g. Store e-mail' %}">
+    <select class="fb-type" aria-label="{% translate 'Answer type' %}">{% for t in field_types %}<option value="{{ t.value }}">{{ t.label }}</option>{% endfor %}</select>
+    <label class="check fb-required-wrap"><input type="checkbox" class="fb-required"> {% translate "Required" %}</label>
+    <span class="wf-moves">
+      <button type="button" class="icon-button" data-move="-1" aria-label="{% translate 'Move up' %}">{% icon "arrow-up" 14 %}</button>
+      <button type="button" class="icon-button" data-move="1" aria-label="{% translate 'Move down' %}">{% icon "arrow-down" 14 %}</button>
+      <button type="button" class="icon-button" data-remove aria-label="{% translate 'Remove' %}">{% icon "trash-2" 14 %}</button>
+    </span>
+    <input class="fb-choices" hidden aria-label="{% translate 'Choices' %}" placeholder="{% translate 'Choices, separated by commas: Vendeur, Caissier, Gérant' %}">
+    <div class="fb-columns" hidden><p class="hint">{% translate "Columns of the table (one line per person or item):" %}</p><div class="field-builder"></div></div>
+  </div>
+</template>
+
+{{ initial|json_script:"wf-initial" }}
+{{ texts|json_script:"wf-text" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'web/workflow.js' %}"></script>{% endblock %}
