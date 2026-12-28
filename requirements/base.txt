@@ -1,5 +1,5 @@
 # Runtime dependencies (pinned). Upgrade with care: Dependabot opens PRs for these.
-Django==5.2.20
+Django==6.1.4
 djangorestframework==3.18.3
 djangorestframework-simplejwt==5.5.1
 django-filter==26.2
