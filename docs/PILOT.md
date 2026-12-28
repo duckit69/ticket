@@ -37,10 +37,10 @@ the `bash ...` scripts need WSL (from PowerShell: `wsl bash deploy/make-env.sh`)
    IMPORT="-v $PWD/import:/app/import"
    docker compose run --rm $IMPORT web python manage.py import_stores import/stores.csv --temporary-codes --new-passwords import/passwords-stores.csv
    docker compose run --rm $IMPORT web python manage.py import_staff import/personnel_comptes.csv --new-passwords import/passwords-staff.csv
-   docker compose run --rm web python manage.py seed_templates
    ```
    Hand out the temporary passwords from the two `passwords-*.csv` files, then delete them.
-   Everyone chooses their own password at the first sign-in.
+   Everyone chooses their own password at the first sign-in. Department managers then create
+   their processes in Gestion → Démarches (a new database has none).
 5. Check on the laptop: `curl.exe http://localhost/healthz` (PowerShell) answers `{"status": "ok"}`.
 
 ## 2. Once: make it reachable from the other computers

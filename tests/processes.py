@@ -1,14 +1,12 @@
 """
-Create the starting templates: onboarding, offboarding, equipment request,
-Cegid account request (sent by a store).
+The four processes the tests use: onboarding, offboarding, equipment request and
+Cegid account request (sent by a store). Test data only: in the app, department
+managers create processes in Gestion → Démarches.
 
-    python manage.py seed_templates
-
-Safe to run again: a template that already exists is left alone, so your
-edits in the admin are never overwritten. Teams HR and IT are created if missing.
+Safe to run twice: a process that already exists is left alone. Teams HR and IT
+are created if missing.
 """
 
-from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.accounts.models import Team
@@ -180,49 +178,44 @@ TEMPLATES.append(
 DEFAULT_TEAMS = {"HR": "Ressources humaines", "IT": "Informatique"}
 
 
-class Command(BaseCommand):
-    help = "Create the default workflow templates if they do not exist."
+@transaction.atomic
+def install_processes():
+    teams = {
+        code: Team.objects.get_or_create(
+            code=code, defaults={"name": name, "kind": Team.Kind.DEPARTMENT}
+        )[0]
+        for code, name in DEFAULT_TEAMS.items()
+    }
 
-    @transaction.atomic
-    def handle(self, *args, **options):
-        teams = {
-            code: Team.objects.get_or_create(
-                code=code, defaults={"name": name, "kind": Team.Kind.DEPARTMENT}
-            )[0]
-            for code, name in DEFAULT_TEAMS.items()
-        }
+    for spec in TEMPLATES:
+        template, created = WorkflowTemplate.objects.get_or_create(
+            key=spec["key"],
+            defaults={
+                "name": spec["name"],
+                "is_confidential": spec["confidential"],
+                "started_by": spec.get("started_by", WorkflowTemplate.StartedBy.ANYONE),
+                # the first department in the process manages it
+                "owner_team": next(
+                    (teams[t] for t, _name, _fields in spec["steps"] if t in teams), None
+                ),
+            },
+        )
+        if not created:
+            continue
 
-        for spec in TEMPLATES:
-            template, created = WorkflowTemplate.objects.get_or_create(
-                key=spec["key"],
-                defaults={
-                    "name": spec["name"],
-                    "is_confidential": spec["confidential"],
-                    "started_by": spec.get("started_by", WorkflowTemplate.StartedBy.ANYONE),
-                    # the first department in the process manages it
-                    "owner_team": next(
-                        (teams[t] for t, _name, _fields in spec["steps"] if t in teams), None
-                    ),
-                },
+        version = TemplateVersion.objects.create(
+            template=template,
+            number=1,
+            notes="Initial",
+            request_fields=spec.get("request", []),
+        )
+        for position, (target, name, fields) in enumerate(spec["steps"]):
+            StepDefinition.objects.create(
+                version=version,
+                position=position,
+                name=name,
+                team=None if target == STORE else teams[target],
+                goes_to_ticket_store=target == STORE,
+                fields=fields,
             )
-            if not created:
-                self.stdout.write(f"{template.name}: already exists, left unchanged.")
-                continue
-
-            version = TemplateVersion.objects.create(
-                template=template,
-                number=1,
-                notes="Initial",
-                request_fields=spec.get("request", []),
-            )
-            for position, (target, name, fields) in enumerate(spec["steps"]):
-                StepDefinition.objects.create(
-                    version=version,
-                    position=position,
-                    name=name,
-                    team=None if target == STORE else teams[target],
-                    goes_to_ticket_store=target == STORE,
-                    fields=fields,
-                )
-            version.publish()
-            self.stdout.write(self.style.SUCCESS(f"{template.name}: created and published."))
+        version.publish()

@@ -31,7 +31,6 @@ echo <github-token-with-read:packages> | docker login ghcr.io -u <github-user> -
 IMAGE=ghcr.io/<owner>/tradifoot-tickets:latest docker compose up -d db redis
 IMAGE=ghcr.io/<owner>/tradifoot-tickets:latest docker compose run --rm web python manage.py migrate
 IMAGE=ghcr.io/<owner>/tradifoot-tickets:latest docker compose run --rm web python manage.py createsuperuser
-IMAGE=ghcr.io/<owner>/tradifoot-tickets:latest docker compose run --rm web python manage.py seed_templates
 IMAGE=ghcr.io/<owner>/tradifoot-tickets:latest docker compose up -d
 curl http://localhost:8000/healthz         # {"status": "ok"}
 ```

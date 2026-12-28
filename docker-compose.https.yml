@@ -1,2 +1,0 @@
-# No longer used: the HTTPS proxy (Caddy) is now in docker-compose.yml, turned on by
-# COMPOSE_PROFILES=https in .env. This file can be deleted.

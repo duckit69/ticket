@@ -2,14 +2,14 @@
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.core.management import call_command
 
 from apps.workflows.fields import clean_step_data, validate_field_spec
 from apps.workflows.models import StepDefinition, TemplateVersion, WorkflowTemplate
+from tests.processes import install_processes
 
 
-def test_seed_is_safe_to_run_twice(templates):
-    call_command("seed_templates", verbosity=0)
+def test_processes_are_installed_once(templates):
+    install_processes()
     assert WorkflowTemplate.objects.count() == 4
     assert TemplateVersion.objects.filter(template__key="onboarding").count() == 1
 

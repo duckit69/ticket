@@ -9,10 +9,10 @@ Shared test data: a small company.
 
 import pytest
 from django.core.cache import cache
-from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Membership, Team, User
+from tests.processes import install_processes
 
 Role = Membership.Role
 
@@ -59,7 +59,7 @@ def org(db):
 
 @pytest.fixture
 def templates(org):
-    call_command("seed_templates", verbosity=0)
+    install_processes()
 
 
 @pytest.fixture

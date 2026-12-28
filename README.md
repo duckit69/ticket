@@ -38,25 +38,18 @@ export DJANGO_DEBUG=1               # SQLite + in-memory cache, no setup needed
 python manage.py migrate
 python manage.py compilemessages
 python manage.py createsuperuser    # your super admin account (separate from your daily account)
-python manage.py seed_templates     # onboarding, offboarding, equipment request
 python manage.py runserver
 ```
 
 Then open:
 
 - http://localhost:8000/ – the web app (board, tickets, new ticket)
-- http://localhost:8000/admin/ – teams, people, templates, API keys
+- http://localhost:8000/admin/ – teams, people, processes, API keys
 - http://localhost:8000/api/docs/ – interactive API documentation
 - http://localhost:8000/board/IT/ – a department TV board
 
-To try it with realistic fake data (5 departments, 8 stores, 19 people, 23 tickets at every stage):
-
-```bash
-python manage.py seed_demo            # prints the demo logins; password Demo-2026!
-python manage.py seed_demo --reset    # start the demo again from scratch
-```
-
-Only works with `DJANGO_DEBUG=1`, so it can never touch production.
+A new database starts empty: add departments and people (below or on the People page), then
+department managers create their processes in **Gestion → Démarches**.
 
 Import teams and people from CSV instead of typing them (see the command's help for the columns):
 
